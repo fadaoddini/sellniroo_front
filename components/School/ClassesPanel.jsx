@@ -618,7 +618,14 @@ export default function ClassesPanel({ teachers = [], students = [], onNotify })
               className={styles.clsSchedIdentity}
               style={{ '--cls-color': selected.color || '#2d5a45' }}
             >
-              <div className={styles.clsDoorBadge}>
+              <div
+                className={styles.clsDoorBadge}
+                style={{
+                  backgroundColor: selected.color || '#2d5a45',
+                  backgroundImage: `linear-gradient(160deg, ${selected.color || '#2d5a45'}, #111827)`,
+                  color: '#ffffff',
+                }}
+              >
                 <span className={styles.clsDoorGrade}>{selected.grade_label}</span>
                 <strong className={styles.clsDoorSection}>{selected.section}</strong>
               </div>
@@ -747,7 +754,14 @@ export default function ClassesPanel({ teachers = [], students = [], onNotify })
                     style={{ '--cls-color': c.color || '#2d5a45' }}
                   >
                     <div className={styles.clsDoorPlate}>
-                      <div className={styles.clsDoorBadge}>
+                      <div
+                        className={styles.clsDoorBadge}
+                        style={{
+                          backgroundColor: c.color || '#2d5a45',
+                          backgroundImage: `linear-gradient(160deg, ${c.color || '#2d5a45'}, #111827)`,
+                          color: '#ffffff',
+                        }}
+                      >
                         <span className={styles.clsDoorGrade}>{c.grade_label || grade}</span>
                         <strong className={styles.clsDoorSection}>{c.section}</strong>
                       </div>
@@ -813,6 +827,11 @@ export default function ClassesPanel({ teachers = [], students = [], onNotify })
                       <button
                         type="button"
                         className={styles.clsDoorPrimary}
+                        style={{
+                          backgroundColor: c.color || '#2d5a45',
+                          backgroundImage: `linear-gradient(135deg, ${c.color || '#2d5a45'} 0%, #111827 100%)`,
+                          color: '#ffffff',
+                        }}
                         onClick={() => openSchedule(c)}
                       >
                         <CalendarDays size={13} strokeWidth={2} />

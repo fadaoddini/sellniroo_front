@@ -13806,24 +13806,32 @@ button.ttSlotEmpty.ttSlotClick:hover .ttEmptyMark {
   gap: 0.65rem;
   border-radius: 16px;
   border: 1px solid var(--line, #e5e7eb);
-  border-color: color-mix(in srgb, var(--cls-color) 22%, var(--line, #e5e7eb));
-  background: #ffffff;
-  background-image: linear-gradient(165deg, var(--cls-color) 0%, #ffffff 55%);
+  background-color: #ffffff;
   background-image: linear-gradient(
     165deg,
-    color-mix(in srgb, var(--cls-color) 10%, #fff) 0%,
-    #fff 42%
+    rgba(45, 90, 69, 0.12) 0%,
+    #ffffff 48%
   );
   overflow: hidden;
   box-shadow: 0 8px 24px rgba(20, 24, 31, 0.05);
   transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
 }
 
+@supports (color: color-mix(in srgb, red, blue)) {
+  .clsDoor {
+    border-color: color-mix(in srgb, var(--cls-color) 22%, var(--line, #e5e7eb));
+    background-image: linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--cls-color) 10%, #fff) 0%,
+      #fff 42%
+    );
+  }
+}
+
 .clsDoor:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 28px rgba(20, 24, 31, 0.08);
-  border-color: var(--cls-color);
-  border-color: color-mix(in srgb, var(--cls-color) 40%, var(--line, #e5e7eb));
+  border-color: var(--cls-color, #2d5a45);
 }
 
 .clsDoorPlate {
@@ -13838,15 +13846,9 @@ button.ttSlotEmpty.ttSlotClick:hover .ttEmptyMark {
   width: 64px;
   min-height: 72px;
   border-radius: 14px;
-  /* fallback برای کروم بدون color-mix — متن سفید باید همیشه روی رنگ دیده شود */
-  background: var(--cls-color, #2d5a45);
-  background: linear-gradient(160deg, var(--cls-color, #2d5a45), #111827);
-  background: linear-gradient(
-    160deg,
-    var(--cls-color),
-    color-mix(in srgb, var(--cls-color) 55%, #111)
-  );
-  color: #fff;
+  background: #2d5a45;
+  background-image: linear-gradient(160deg, #2d5a45, #111827);
+  color: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -13919,7 +13921,6 @@ button.ttSlotEmpty.ttSlotClick:hover .ttEmptyMark {
 
 .clsDoorFacts li svg {
   color: var(--cls-color, #2d5a45);
-  color: color-mix(in srgb, var(--cls-color) 75%, #555);
 }
 
 .clsDoorFacts li span {
@@ -13950,19 +13951,17 @@ button.ttSlotEmpty.ttSlotClick:hover .ttEmptyMark {
   height: 6px;
   border-radius: 999px;
   background: #eef1f4;
-  background: color-mix(in srgb, var(--ink) 7%, #fff);
   overflow: hidden;
 }
 
 .clsFillBar {
   height: 100%;
   border-radius: inherit;
-  background: var(--cls-color, #2d5a45);
-  background: linear-gradient(90deg, var(--cls-color), #ffffff);
-  background: linear-gradient(
+  background-color: var(--cls-color, #2d5a45);
+  background-image: linear-gradient(
     90deg,
-    var(--cls-color),
-    color-mix(in srgb, var(--cls-color) 50%, #fff)
+    var(--cls-color, #2d5a45),
+    #9ec5b2
   );
   transition: width 0.25s ease;
   min-width: 2px;
@@ -13991,21 +13990,16 @@ button.ttSlotEmpty.ttSlotClick:hover .ttEmptyMark {
   padding: 0 0.7rem;
   font: inherit;
   font-size: 0.74rem;
-  font-weight: 750;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  color: #fff;
-  /* بدون color-mix پس‌زمینه کامل باطل می‌شد و متن سفید نامرئی می‌ماند */
-  background: var(--cls-color, #2d5a45);
-  background: linear-gradient(135deg, var(--cls-color, #2d5a45), #111827);
-  background: linear-gradient(
-    135deg,
-    var(--cls-color),
-    color-mix(in srgb, var(--cls-color) 55%, #111)
-  );
+  color: #ffffff;
+  /* فقط هگز ثابت — بدون color-mix و بدون وابستگی اجباری به var در computed time */
+  background: #2d5a45;
+  background-image: linear-gradient(135deg, #2d5a45 0%, #111827 100%);
   transition: transform 0.1s ease, filter 0.12s ease;
 }
 
@@ -14020,9 +14014,9 @@ button.ttSlotEmpty.ttSlotClick:hover .ttEmptyMark {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--ink);
+  border: 1px solid var(--line, #e5e7eb);
+  background: var(--surface, #fff);
+  color: var(--ink, #1f2937);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -14031,17 +14025,17 @@ button.ttSlotEmpty.ttSlotClick:hover .ttEmptyMark {
 }
 
 .clsDoorGhost:hover {
-  background: var(--surface-2);
-  border-color: color-mix(in srgb, var(--cls-color) 30%, var(--line));
+  background: var(--surface-2, #f3f4f6);
+  border-color: #2d5a45;
 }
 
 .clsDoorDanger {
   color: #991b1b;
-  border-color: color-mix(in srgb, #b91c1c 22%, var(--line));
+  border-color: #f1c5c5;
 }
 
 .clsDoorDanger:hover {
-  background: color-mix(in srgb, #b91c1c 10%, #fff);
+  background: #fef2f2;
 }
 
 @media (max-width: 640px) {
