@@ -5,19 +5,26 @@ import Link from 'next/link'
 import {
   ChevronDown,
   ChevronUp,
+  Copy,
+  Eye,
+  LayoutGrid,
+  Menu,
   Monitor,
+  Palette,
   Smartphone,
+  SlidersHorizontal,
+  UserRound,
 } from 'lucide-react'
 import {
-  SITE_TOP_NAV_COLOR_FIELDS,
-  SITE_TOP_NAV_DEVICES,
-  SITE_TOP_NAV_MARGIN_FIELDS,
-  SITE_TOP_NAV_MOBILE_MODES,
   SITE_TOP_NAV_ALIGNS,
-  SITE_TOP_NAV_SPACE_FIELDS,
-  SITE_TOP_NAV_RADIUS_CORNERS,
-  DEFAULT_SITE_TOP_NAV_WIDGET_SETTINGS,
+  SITE_TOP_NAV_BAR_COLORS,
+  SITE_TOP_NAV_DEVICES,
+  SITE_TOP_NAV_DRAWER_COLORS,
+  SITE_TOP_NAV_MOBILE_MODES,
   SITE_TOP_NAV_MOBILE_STYLE_OPTIONS,
+  SITE_TOP_NAV_PROFILE_COLORS,
+  SITE_TOP_NAV_PROFILE_MENU_COLORS,
+  DEFAULT_SITE_TOP_NAV_WIDGET_SETTINGS,
   buildSiteTopNavViewportPatch,
   getSiteTopNavVisibilityFlags,
   normalizeMobileCenterItemId,
@@ -31,12 +38,31 @@ import {
   sortHeaderMenuItems,
 } from '@/services/headerMenu'
 import WidgetSiteMenuThemes from './WidgetSiteMenuThemes'
+import {
+  BoxRadiusEditor,
+  BoxSpacingEditor,
+  LogoDropZone,
+} from './WidgetBarLayoutEditors'
 import styles from './AdminWeb.module.css'
+
+const TABS = [
+  { id: 'display', label: 'عناصر', Icon: Eye },
+  { id: 'layout', label: 'چیدمان', Icon: SlidersHorizontal },
+  { id: 'colors', label: 'رنگ', Icon: Palette },
+  { id: 'menu', label: 'منو', Icon: Menu },
+  { id: 'mobile', label: 'موبایل', Icon: LayoutGrid },
+  { id: 'profile', label: 'پروفایل', Icon: UserRound },
+]
+
+const WIDTH_OPTIONS = [
+  { id: 'container', label: 'کانتینر' },
+  { id: 'full', label: 'تمام‌عرض' },
+]
 
 function Toggle({ checked, onChange, label, hint }) {
   return (
-    <label className={styles.wsRow}>
-      <span className={styles.wsRowText}>
+    <label className={styles.bnToggle}>
+      <span className={styles.bnToggleText}>
         <span>{label}</span>
         {hint ? <small>{hint}</small> : null}
       </span>
@@ -82,7 +108,7 @@ function Seg({ options, value, onChange }) {
         const on = value === opt.id
         return (
           <button
-            key={opt.id}
+            key={String(opt.id)}
             type="button"
             className={`${styles.wsSegBtn} ${on ? styles.wsSegBtnActive : ''}`}
             onClick={() => onChange(opt.id)}
@@ -153,21 +179,17 @@ function TextField({ label, value, onChange, placeholder, dir }) {
   )
 }
 
-function Accordion({ id, title, openId, setOpenId, children }) {
-  const open = openId === id
+function Section({ title, hint, children }) {
   return (
-    <div className={`${styles.wsAcc} ${open ? styles.wsAccOpen : ''}`}>
-      <button
-        type="button"
-        className={styles.wsAccHead}
-        onClick={() => setOpenId(open ? null : id)}
-        aria-expanded={open}
-      >
-        <span>{title}</span>
-        <ChevronDown size={14} />
-      </button>
-      {open ? <div className={styles.wsAccBody}>{children}</div> : null}
-    </div>
+    <section className={styles.bnSection}>
+      {title ? (
+        <header className={styles.bnSectionHead}>
+          <h4>{title}</h4>
+          {hint ? <p>{hint}</p> : null}
+        </header>
+      ) : null}
+      {children}
+    </section>
   )
 }
 
@@ -177,7 +199,7 @@ export default function WidgetSiteTopNavSettings({
 }) {
   const rawSettings = raw || DEFAULT_SITE_TOP_NAV_WIDGET_SETTINGS
   const [device, setDevice] = useState('desktop')
-  const [openId, setOpenId] = useState('essentials')
+  const [tab, setTab] = useState('display')
   const [headerItems, setHeaderItems] = useState([])
   const visibility = getSiteTopNavVisibilityFlags(rawSettings)
   const settings = normalizeSiteTopNavSettings(rawSettings, {
@@ -272,8 +294,23 @@ export default function WidgetSiteTopNavSettings({
     setDevice('mobile')
   }
 
+  const setAllRadius = (v) => {
+    const vp = device === 'mobile' ? 'mobile' : 'desktop'
+    const current = snapshotSiteTopNavViewportSettings(rawSettings, vp)
+    onChange({
+      [vp]: {
+        ...current,
+        radius: v,
+        radius_tl: v,
+        radius_tr: v,
+        radius_br: v,
+        radius_bl: v,
+      },
+    })
+  }
+
   return (
-    <div className={styles.wsMinimal}>
+    <div className={styles.bnPanel}>
       <WidgetSiteMenuThemes
         settings={rawSettings}
         onChange={(next) => {
@@ -281,565 +318,635 @@ export default function WidgetSiteTopNavSettings({
         }}
       />
 
-      <div
-        className={styles.wsSeg}
-        style={{ gridTemplateColumns: '1fr 1fr', marginBottom: 8 }}
-      >
+      <div className={styles.bnDeviceRow}>
         {SITE_TOP_NAV_DEVICES.map((d) => {
           const on = device === d.id
+          const visible =
+            d.id === 'desktop'
+              ? !!visibility.show_on_desktop
+              : !!visibility.show_on_mobile
+          const Icon = d.id === 'desktop' ? Monitor : Smartphone
           return (
             <button
               key={d.id}
               type="button"
-              className={`${styles.wsSegBtn} ${on ? styles.wsSegBtnActive : ''}`}
+              className={`${styles.bnDeviceBtn} ${on ? styles.bnDeviceOn : ''}`}
               onClick={() => setDevice(d.id)}
             >
-              {d.id === 'desktop' ? (
-                <Monitor size={14} style={{ marginInlineEnd: 4 }} />
-              ) : (
-                <Smartphone size={14} style={{ marginInlineEnd: 4 }} />
-              )}
-              {d.label}
+              <Icon size={14} strokeWidth={1.8} />
+              <span className={styles.bnDeviceMeta}>
+                <strong>{d.label}</strong>
+                <em>{visible ? 'نمایش روشن' : 'مخفی'}</em>
+              </span>
+              <span
+                className={`${styles.wsSwitch} ${
+                  visible ? styles.wsSwitchOn : ''
+                }`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <input
+                  type="checkbox"
+                  checked={visible}
+                  onChange={(e) =>
+                    patch(
+                      d.id === 'desktop'
+                        ? 'show_on_desktop'
+                        : 'show_on_mobile',
+                      e.target.checked,
+                    )
+                  }
+                  aria-label={
+                    d.id === 'desktop'
+                      ? 'نمایش در دسکتاپ'
+                      : 'نمایش در موبایل'
+                  }
+                />
+                <i />
+              </span>
             </button>
           )
         })}
       </div>
+
       {device === 'mobile' ? (
         <button
           type="button"
-          className={styles.wsGhostLink}
-          style={{
-            border: 'none',
-            background: 'none',
-            cursor: 'pointer',
-            padding: 0,
-            marginBottom: '0.45rem',
-          }}
+          className={styles.bnCopyBtn}
           onClick={copyDesktopToMobile}
         >
-          کپی از دسکتاپ روی موبایل
+          <Copy size={12} strokeWidth={2} />
+          کپی تنظیمات دسکتاپ روی موبایل
         </button>
       ) : null}
 
-      <Accordion
-        id="essentials"
-        title="عرض و رفتار"
-        openId={openId}
-        setOpenId={setOpenId}
-      >
-        <p className={styles.wsMiniLabel}>عرض نوار منو</p>
-        <Seg
-          options={[
-            { id: 'container', label: 'Container' },
-            { id: 'full', label: 'تمام‌عرض' },
-          ]}
-          value={settings.full_bleed ? 'full' : 'container'}
-          onChange={(id) => patch('full_bleed', id === 'full')}
-        />
-        <p className={styles.wsHint}>
-          {settings.full_bleed
-            ? 'نوار لبه به لبه صفحه؛ لینک‌ها داخل عرض محتوا می‌مانند.'
-            : 'کل نوار داخل عرض Container می‌ماند — با «عرض سکشن = Container» هماهنگ است.'}
-        </p>
-        <div className={styles.wsStack}>
-          <Toggle
-            checked={!!settings.sticky}
-            onChange={(v) => patch('sticky', v)}
-            label="چسبان هنگام اسکرول"
-          />
-          <Toggle
-            checked={!!settings.show_logo}
-            onChange={(v) => patch('show_logo', v)}
-            label="نمایش لوگو"
-          />
-          <Toggle
-            checked={!!settings.use_site_logo}
-            onChange={(v) => patch('use_site_logo', v)}
-            label="لوگو از تنظیمات سایت"
-            hint="/site-settings"
-          />
-          <Toggle
-            checked={!!settings.show_nav}
-            onChange={(v) => patch('show_nav', v)}
-            label="نمایش لینک‌های منو"
-          />
-          <Toggle
-            checked={!!settings.show_cta}
-            onChange={(v) => patch('show_cta', v)}
-            label="دکمه CTA"
-          />
-          <Toggle
-            checked={!!visibility.show_on_desktop}
-            onChange={(v) => patch('show_on_desktop', v)}
-            label="نمایش در دسکتاپ"
-          />
-          <Toggle
-            checked={!!visibility.show_on_mobile}
-            onChange={(v) => patch('show_on_mobile', v)}
-            label="نمایش در موبایل"
-          />
-        </div>
-        <div className={styles.wsLabelRow}>
-          <p className={styles.wsMiniLabel}>لینک‌ها</p>
-          <Link href="/header-menu?tab=links" className={styles.wsGhostLink}>
-            مدیریت
-          </Link>
-        </div>
-      </Accordion>
+      <div className={styles.bnTabs} role="tablist" aria-label="بخش تنظیمات">
+        {TABS.map(({ id, label, Icon }) => {
+          const on = tab === id
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              className={`${styles.bnTab} ${on ? styles.bnTabOn : ''}`}
+              onClick={() => setTab(id)}
+              title={label}
+            >
+              <Icon size={14} strokeWidth={1.85} />
+              <span>{label}</span>
+            </button>
+          )
+        })}
+      </div>
 
-      <Accordion
-        id="mobileNav"
-        title="موبایل"
-        openId={openId}
-        setOpenId={setOpenId}
-      >
-        <div className={styles.wsStack}>
-          <Toggle
-            checked={!!settings.mobile_bottom_nav}
-            onChange={(v) => patch('mobile_bottom_nav', v)}
-            label="منوی پایین موبایل"
-            hint="/header-menu?tab=mobile"
-          />
-          <Toggle
-            checked={!!settings.mobile_show_top}
-            onChange={(v) => patch('mobile_show_top', v)}
-            label="نوار بالا در موبایل"
-            hint="خاموش = فقط منوی پایین"
-          />
-        </div>
+      <div className={styles.bnBody} role="tabpanel">
+        {tab === 'display' ? (
+          <div className={styles.bnStack}>
+            <Section title="عناصر نوار">
+              <div className={styles.bnStack}>
+                <Toggle
+                  checked={!!settings.show_logo}
+                  onChange={(v) => patch('show_logo', v)}
+                  label="لوگو"
+                />
+                <Toggle
+                  checked={!!settings.show_nav}
+                  onChange={(v) => patch('show_nav', v)}
+                  label="لینک‌های منو"
+                />
+                <Toggle
+                  checked={!!settings.show_cta}
+                  onChange={(v) => patch('show_cta', v)}
+                  label="دکمه CTA"
+                />
+                <Toggle
+                  checked={!!settings.filter_by_modules}
+                  onChange={(v) => patch('filter_by_modules', v)}
+                  label="فیلتر با ماژول‌ها"
+                />
+              </div>
+            </Section>
 
-        {settings.mobile_bottom_nav ? (
-          <>
-            <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-              ظاهر منوی پایین
-            </p>
-            <p className={styles.wsHint}>
-              بعد از انتخاب، چیدمان صفحه را ذخیره کنید. اگر «مثل داشبورد» است،
-              استایل را از /header-menu تب موبایل ذخیره کنید.
-            </p>
-            <div className={styles.wsMobileStyleGrid}>
-              {SITE_TOP_NAV_MOBILE_STYLE_OPTIONS.map((opt) => {
-                const active =
-                  (mobileNavStyle == null && opt.id == null) ||
-                  mobileNavStyle === opt.id
-                return (
-                  <button
-                    key={String(opt.id)}
-                    type="button"
-                    className={`${styles.wsMobileStyleCard} ${
-                      active ? styles.wsMobileStyleCardOn : ''
-                    }`}
-                    onClick={() =>
-                      onChange({
-                        mobile_bottom_nav: true,
-                        mobile_nav_style: opt.id,
-                        ...(opt.id !== 'center_circle'
-                          ? { mobile_center_item_id: null }
-                          : {}),
-                      })
-                    }
-                  >
-                    <strong>{opt.label}</strong>
-                    <span>{opt.hint}</span>
-                  </button>
-                )
-              })}
-            </div>
-
-            {mobileNavStyle === 'center_circle' ? (
-              <>
-                <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-                  آیتم دایره وسط
-                </p>
-                <select
-                  className={styles.wsSelect}
-                  value={mobileCenterItemId ?? ''}
-                  onChange={(e) => {
-                    const v = e.target.value
-                    onChange({
-                      mobile_center_item_id:
-                        v === '' ? null : Number(v),
-                    })
+            {settings.show_logo ? (
+              <Section title="لوگو و برند">
+                <LogoDropZone
+                  onSaved={() => {
+                    if (!settings.use_site_logo) patch('use_site_logo', true)
                   }}
-                >
-                  <option value="">خودکار / مثل داشبورد</option>
-                  {centerCandidateItems.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.label_fa || item.label_en || item.href}
-                    </option>
-                  ))}
-                </select>
-              </>
+                />
+                <TextField
+                  label="لینک لوگو"
+                  value={settings.logo_href}
+                  onChange={(v) => patch('logo_href', v)}
+                  placeholder="/"
+                  dir="ltr"
+                />
+              </Section>
             ) : null}
 
-            <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-              آیتم‌های منوی پایین
-            </p>
-            <div className={styles.wsStack}>
-              <Toggle
-                checked={manualMobileItems}
-                onChange={enableManualMobileItems}
-                label="انتخاب دستی از داشبورد"
-                hint="خاموش = همهٔ آیتم‌های فعال به ترتیب تب موبایل"
-              />
-            </div>
+            {settings.show_cta ? (
+              <Section title="CTA">
+                <TextField
+                  label="متن"
+                  value={settings.cta_label}
+                  onChange={(v) => patch('cta_label', v)}
+                />
+                <TextField
+                  label="لینک"
+                  value={settings.cta_href}
+                  onChange={(v) => patch('cta_href', v)}
+                  placeholder="/post-job"
+                  dir="ltr"
+                />
+              </Section>
+            ) : null}
+          </div>
+        ) : null}
 
-            {manualMobileItems ? (
-              <div className={styles.wsNavPickList}>
-                {mobileCatalog.length === 0 ? (
-                  <p className={styles.wsHint}>
-                    هنوز آیتمی در منوی هدر نیست. از داشبورد اضافه کنید.
-                  </p>
-                ) : (
-                  mobileCatalog.map((item) => {
-                    const id = Number(item.id)
-                    const checked = selectedMobileIds.includes(id)
-                    const orderIdx = checked
-                      ? selectedMobileIds.indexOf(id)
-                      : -1
-                    const inactive = item.is_active === false
-                    return (
-                      <div
-                        key={item.id}
-                        className={`${styles.wsNavPickRow} ${
-                          inactive ? styles.wsNavPickRowOff : ''
-                        }`}
-                      >
-                        <label className={styles.wsNavPickCheck}>
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            disabled={inactive}
-                            onChange={(e) =>
-                              toggleMobileNavId(id, e.target.checked)
-                            }
-                          />
-                          <span>
-                            {item.label_fa || item.label_en || item.href}
-                            {inactive ? ' (غیرفعال)' : ''}
-                          </span>
-                        </label>
-                        {checked ? (
-                          <div className={styles.wsNavPickOrder}>
-                            <span>{orderIdx + 1}</span>
-                            <button
-                              type="button"
-                              className={styles.wsTinyBtn}
-                              aria-label="بالا"
-                              disabled={orderIdx <= 0}
-                              onClick={() => moveMobileNavId(id, -1)}
-                            >
-                              <ChevronUp size={12} />
-                            </button>
-                            <button
-                              type="button"
-                              className={styles.wsTinyBtn}
-                              aria-label="پایین"
-                              disabled={
-                                orderIdx < 0 ||
-                                orderIdx >= selectedMobileIds.length - 1
-                              }
-                              onClick={() => moveMobileNavId(id, 1)}
-                            >
-                              <ChevronDown size={12} />
-                            </button>
-                          </div>
-                        ) : null}
-                      </div>
-                    )
-                  })
-                )}
-                {selectedMobileIds?.length > 5 ? (
-                  <p className={styles.wsHint}>
-                    معمولاً تا ۵ آیتم در نوار پایین نمایش داده می‌شود
-                  </p>
+        {tab === 'layout' ? (
+          <div className={styles.bnStack}>
+            <Section title="عرض">
+              <Seg
+                options={WIDTH_OPTIONS}
+                value={settings.full_bleed ? 'full' : 'container'}
+                onChange={(id) => patch('full_bleed', id === 'full')}
+              />
+            </Section>
+            <Section title="رفتار">
+              <div className={styles.bnStack}>
+                <Toggle
+                  checked={!!settings.sticky}
+                  onChange={(v) => patch('sticky', v)}
+                  label="چسبان"
+                />
+                <Toggle
+                  checked={!!settings.shadow}
+                  onChange={(v) => patch('shadow', v)}
+                  label="سایه"
+                />
+              </div>
+              <div className={styles.wsPxGrid}>
+                <PxField
+                  label="ارتفاع"
+                  value={settings.height}
+                  onChange={(v) => patch('height', v)}
+                  min={40}
+                  max={120}
+                />
+                <PxField
+                  label="آفست"
+                  value={settings.sticky_offset}
+                  onChange={(v) => patch('sticky_offset', v)}
+                  max={120}
+                />
+                <PxField
+                  label="بلور"
+                  value={settings.blur}
+                  onChange={(v) => patch('blur', v)}
+                  max={40}
+                />
+                <PxField
+                  label="بردر"
+                  value={settings.border_width}
+                  onChange={(v) => patch('border_width', v)}
+                  max={4}
+                />
+                {settings.show_logo ? (
+                  <PxField
+                    label="لوگو"
+                    value={settings.logo_height}
+                    onChange={(v) => patch('logo_height', v)}
+                    min={20}
+                    max={72}
+                  />
                 ) : null}
               </div>
-            ) : null}
+            </Section>
 
-            <Link href="/header-menu?tab=mobile" className={styles.wsGhostLink}>
-              مدیریت آیتم‌ها و ظاهر در داشبورد
-            </Link>
-          </>
-        ) : (
-          <Link href="/header-menu?tab=mobile" className={styles.wsGhostLink}>
-            تنظیم ظاهر منوی پایین در داشبورد
-          </Link>
-        )}
-      </Accordion>
-
-      <Accordion id="content" title="محتوا و برند" openId={openId} setOpenId={setOpenId}>
-        <div className={styles.wsStack}>
-          <Toggle
-            checked={!!settings.use_site_logo}
-            onChange={(v) => patch('use_site_logo', v)}
-            label="لوگو از ظاهر منو"
-            hint="از /header-menu?tab=desktop"
-          />
-          <Toggle
-            checked={!!settings.filter_by_modules}
-            onChange={(v) => patch('filter_by_modules', v)}
-            label="فیلتر لینک‌ها با ماژول‌های فعال"
-          />
-        </div>
-        <div className={styles.wsLabelRow}>
-          <p className={styles.wsMiniLabel}>آیتم‌های منو</p>
-          <Link href="/header-menu?tab=links" className={styles.wsGhostLink}>
-            مدیریت لینک‌ها
-          </Link>
-        </div>
-        <Link href="/header-menu?tab=desktop" className={styles.wsGhostLink}>
-          ظاهر دسکتاپ
-        </Link>
-        <Link href="/header-menu?tab=mobile" className={styles.wsGhostLink}>
-          ظاهر موبایل
-        </Link>
-        <TextField
-          label="لینک لوگو"
-          value={settings.logo_href}
-          onChange={(v) => patch('logo_href', v)}
-          placeholder="/"
-          dir="ltr"
-        />
-        <TextField
-          label="نام سایت (فارسی)"
-          value={settings.site_name_fa}
-          onChange={(v) => patch('site_name_fa', v)}
-        />
-        <TextField
-          label="نام سایت (انگلیسی)"
-          value={settings.site_name_en}
-          onChange={(v) => patch('site_name_en', v)}
-          dir="ltr"
-        />
-        <TextField
-          label="متن CTA"
-          value={settings.cta_label}
-          onChange={(v) => patch('cta_label', v)}
-        />
-        <TextField
-          label="لینک CTA"
-          value={settings.cta_href}
-          onChange={(v) => patch('cta_href', v)}
-          placeholder="/post-job"
-          dir="ltr"
-        />
-      </Accordion>
-
-      <Accordion id="layout" title="چیدمان و فاصله" openId={openId} setOpenId={setOpenId}>
-        <div className={styles.wsStack}>
-          <Toggle
-            checked={!!settings.full_bleed}
-            onChange={(v) => patch('full_bleed', v)}
-            label="تمام‌عرض صفحه"
-            hint={
-              settings.full_bleed
-                ? 'لبه به لبه — مناسب دسکتاپ'
-                : 'کارت inset با فاصله — مناسب موبایل'
-            }
-          />
-          <Toggle
-            checked={!!settings.sticky}
-            onChange={(v) => patch('sticky', v)}
-            label="چسبان (sticky)"
-          />
-          <Toggle
-            checked={!!settings.shadow}
-            onChange={(v) => patch('shadow', v)}
-            label="سایه"
-          />
-        </div>
-        <div className={styles.wsPxGrid}>
-          <PxField
-            label="ارتفاع"
-            value={settings.height}
-            onChange={(v) => patch('height', v)}
-            min={40}
-            max={120}
-          />
-          <PxField
-            label="آفست sticky"
-            value={settings.sticky_offset}
-            onChange={(v) => patch('sticky_offset', v)}
-            max={120}
-          />
-          <PxField
-            label="بلور"
-            value={settings.blur}
-            onChange={(v) => patch('blur', v)}
-            max={40}
-          />
-          <PxField
-            label="ضخامت بردر"
-            value={settings.border_width}
-            onChange={(v) => patch('border_width', v)}
-            max={4}
-          />
-          <PxField
-            label="ارتفاع لوگو"
-            value={settings.logo_height}
-            onChange={(v) => patch('logo_height', v)}
-            min={20}
-            max={72}
-          />
-        </div>
-        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-          گردی گوشه‌ها
-        </p>
-        <div className={styles.wsPxGrid}>
-          <PxField
-            label="همه"
-            value={settings.radius}
-            onChange={(v) => {
-              const vp = device === 'mobile' ? 'mobile' : 'desktop'
-              const current = snapshotSiteTopNavViewportSettings(
-                rawSettings,
-                vp,
-              )
-              onChange({
-                [vp]: {
-                  ...current,
-                  radius: v,
-                  radius_tl: v,
-                  radius_tr: v,
-                  radius_br: v,
-                  radius_bl: v,
-                },
-              })
-            }}
-            max={48}
-          />
-          {SITE_TOP_NAV_RADIUS_CORNERS.map((f) => (
-            <PxField
-              key={f.key}
-              label={f.label}
-              value={settings[f.key]}
-              onChange={(v) => patch(f.key, v)}
+            <BoxRadiusEditor
+              all={settings.radius}
+              tl={settings.radius_tl}
+              tr={settings.radius_tr}
+              br={settings.radius_br}
+              bl={settings.radius_bl}
+              onChangeAll={setAllRadius}
+              onChangeCorner={(corner, v) => patch(`radius_${corner}`, v)}
               max={48}
             />
-          ))}
-        </div>
-        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-          Padding
-        </p>
-        <div className={styles.wsPxGrid}>
-          {SITE_TOP_NAV_SPACE_FIELDS.map((f) => (
-            <PxField
-              key={f.key}
-              label={f.label}
-              value={settings[f.key]}
-              onChange={(v) => patch(f.key, v)}
-            />
-          ))}
-        </div>
-        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-          Margin
-        </p>
-        <div className={styles.wsPxGrid}>
-          {SITE_TOP_NAV_MARGIN_FIELDS.map((f) => (
-            <PxField
-              key={f.key}
-              label={f.label}
-              value={settings[f.key]}
-              onChange={(v) => patch(f.key, v)}
-            />
-          ))}
-        </div>
-      </Accordion>
 
-      <Accordion id="nav" title="منو و لینک‌ها" openId={openId} setOpenId={setOpenId}>
-        <div className={styles.wsStack}>
-          <Toggle
-            checked={!!settings.show_nav}
-            onChange={(v) => patch('show_nav', v)}
-            label="نمایش لینک‌های منو"
-          />
-          <Toggle
-            checked={!!settings.show_icons}
-            onChange={(v) => patch('show_icons', v)}
-            label="آیکن کنار لینک"
-          />
-          <Toggle
-            checked={!!settings.show_labels}
-            onChange={(v) => patch('show_labels', v)}
-            label="متن لینک"
-          />
-          <Toggle
-            checked={!!settings.underline}
-            onChange={(v) => patch('underline', v)}
-            label="خط زیر هاور"
-          />
-          <Toggle
-            checked={!!settings.show_cta}
-            onChange={(v) => patch('show_cta', v)}
-            label="دکمه CTA"
-          />
-        </div>
-        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-          تراز منو
-        </p>
-        <Seg
-          options={SITE_TOP_NAV_ALIGNS}
-          value={settings.nav_align}
-          onChange={(v) => patch('nav_align', v)}
-        />
-        {device === 'mobile' ? (
-          <>
-            <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-              حالت موبایل
-            </p>
-            <Seg
-              options={SITE_TOP_NAV_MOBILE_MODES}
-              value={settings.mobile_mode}
-              onChange={(v) => patch('mobile_mode', v)}
+            <BoxSpacingEditor
+              label="Padding"
+              mode="padding"
+              top={settings.padding_top}
+              right={settings.padding_right}
+              bottom={settings.padding_bottom}
+              left={settings.padding_left}
+              onChange={(side, v) => patch(`padding_${side}`, v)}
             />
-          </>
+
+            <BoxSpacingEditor
+              label={
+                settings.full_bleed
+                  ? 'Margin (تمام‌عرض: چپ/راست بی‌اثر)'
+                  : 'Margin'
+              }
+              mode="margin"
+              top={settings.margin_top}
+              right={settings.margin_right}
+              bottom={settings.margin_bottom}
+              left={settings.margin_left}
+              onChange={(side, v) => patch(`margin_${side}`, v)}
+            />
+          </div>
         ) : null}
-        <div className={styles.wsPxGrid}>
-          <PxField
-            label="فاصله لینک‌ها"
-            value={settings.nav_gap}
-            onChange={(v) => patch('nav_gap', v)}
-            max={32}
-          />
-          <PxField
-            label="گردی لینک"
-            value={settings.link_radius}
-            onChange={(v) => patch('link_radius', v)}
-            max={24}
-          />
-          <PxField
-            label="اندازه فونت"
-            value={settings.font_size}
-            onChange={(v) => patch('font_size', v)}
-            min={10}
-            max={20}
-          />
-          {device === 'mobile' && settings.mobile_mode === 'drawer' ? (
-            <PxField
-              label="عرض کشو"
-              value={settings.drawer_width}
-              onChange={(v) => patch('drawer_width', v)}
-              min={220}
-              max={420}
-            />
-          ) : null}
-        </div>
-      </Accordion>
 
-      <Accordion id="colors" title="رنگ‌ها" openId={openId} setOpenId={setOpenId}>
-        <div className={`${styles.wsColorList} ${styles.wsColorListSpaced}`}>
-          {SITE_TOP_NAV_COLOR_FIELDS.map((f) => (
-            <ColorRow
-              key={f.key}
-              label={f.label}
-              value={settings[f.key]}
-              onChange={(v) => patch(f.key, v)}
-              allowTransparent={f.key === 'color_bg' || f.key === 'color_border'}
-            />
-          ))}
-        </div>
-      </Accordion>
+        {tab === 'colors' ? (
+          <div className={styles.bnStack}>
+            <Section title="نوار">
+              <div className={styles.wsColorList}>
+                {SITE_TOP_NAV_BAR_COLORS.map((f) => (
+                  <ColorRow
+                    key={f.key}
+                    label={f.label}
+                    value={settings[f.key]}
+                    onChange={(v) => patch(f.key, v)}
+                    allowTransparent={
+                      f.key === 'color_bg' || f.key === 'color_border'
+                    }
+                  />
+                ))}
+              </div>
+            </Section>
+            <Section title="کشو">
+              <div className={styles.wsColorList}>
+                {SITE_TOP_NAV_DRAWER_COLORS.map((f) => (
+                  <ColorRow
+                    key={f.key}
+                    label={f.label}
+                    value={settings[f.key]}
+                    onChange={(v) => patch(f.key, v)}
+                  />
+                ))}
+              </div>
+            </Section>
+          </div>
+        ) : null}
+
+        {tab === 'menu' ? (
+          <div className={styles.bnStack}>
+            <Section title="ظاهر">
+              <div className={styles.bnStack}>
+                <Toggle
+                  checked={!!settings.show_icons}
+                  onChange={(v) => patch('show_icons', v)}
+                  label="آیکن کنار لینک"
+                />
+                <Toggle
+                  checked={!!settings.show_labels}
+                  onChange={(v) => patch('show_labels', v)}
+                  label="متن لینک"
+                />
+                <Toggle
+                  checked={!!settings.underline}
+                  onChange={(v) => patch('underline', v)}
+                  label="خط زیر هاور"
+                />
+              </div>
+              <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
+                تراز
+              </p>
+              <Seg
+                options={SITE_TOP_NAV_ALIGNS}
+                value={settings.nav_align}
+                onChange={(v) => patch('nav_align', v)}
+              />
+              <div className={`${styles.wsPxGrid} ${styles.wsMiniLabelSpaced}`}>
+                <PxField
+                  label="فاصله"
+                  value={settings.nav_gap}
+                  onChange={(v) => patch('nav_gap', v)}
+                  max={32}
+                />
+                <PxField
+                  label="گردی"
+                  value={settings.link_radius}
+                  onChange={(v) => patch('link_radius', v)}
+                  max={24}
+                />
+                <PxField
+                  label="فونت"
+                  value={settings.font_size}
+                  onChange={(v) => patch('font_size', v)}
+                  min={10}
+                  max={20}
+                />
+              </div>
+              <div className={styles.wsLabelRow}>
+                <p className={styles.wsMiniLabel}>آیتم‌ها</p>
+                <Link
+                  href="/header-menu?tab=links"
+                  className={styles.wsGhostLink}
+                >
+                  مدیریت
+                </Link>
+              </div>
+            </Section>
+          </div>
+        ) : null}
+
+        {tab === 'mobile' ? (
+          <div className={styles.bnStack}>
+            <Section title="نوار بالا">
+              <div className={styles.bnStack}>
+                <Toggle
+                  checked={!!settings.mobile_show_top}
+                  onChange={(v) => patch('mobile_show_top', v)}
+                  label="نوار بالا در موبایل"
+                  hint="خاموش = فقط منوی پایین"
+                />
+              </div>
+              {settings.mobile_show_top ? (
+                <>
+                  <p
+                    className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}
+                  >
+                    حالت منوی بالا
+                  </p>
+                  <Seg
+                    options={SITE_TOP_NAV_MOBILE_MODES}
+                    value={settings.mobile_mode}
+                    onChange={(v) => patch('mobile_mode', v)}
+                  />
+                  {settings.mobile_mode === 'drawer' ? (
+                    <div className={styles.wsPxGrid}>
+                      <PxField
+                        label="عرض کشو"
+                        value={settings.drawer_width}
+                        onChange={(v) => patch('drawer_width', v)}
+                        min={220}
+                        max={420}
+                      />
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+            </Section>
+
+            <Section title="منوی پایین">
+              <Toggle
+                checked={!!settings.mobile_bottom_nav}
+                onChange={(v) => patch('mobile_bottom_nav', v)}
+                label="منوی پایین موبایل"
+              />
+            </Section>
+
+            {settings.mobile_bottom_nav ? (
+              <>
+                <Section title="ظاهر">
+                  <div className={styles.wsMobileStyleGrid}>
+                    {SITE_TOP_NAV_MOBILE_STYLE_OPTIONS.map((opt) => {
+                      const active =
+                        (mobileNavStyle == null && opt.id == null) ||
+                        mobileNavStyle === opt.id
+                      return (
+                        <button
+                          key={String(opt.id)}
+                          type="button"
+                          className={`${styles.wsMobileStyleCard} ${
+                            active ? styles.wsMobileStyleCardOn : ''
+                          }`}
+                          onClick={() =>
+                            onChange({
+                              mobile_bottom_nav: true,
+                              mobile_nav_style: opt.id,
+                              ...(opt.id !== 'center_circle'
+                                ? { mobile_center_item_id: null }
+                                : {}),
+                            })
+                          }
+                        >
+                          <strong>{opt.label}</strong>
+                          <span>{opt.hint}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </Section>
+
+                {mobileNavStyle === 'center_circle' ? (
+                  <Section title="آیتم دایره وسط">
+                    <select
+                      className={styles.wsSelect}
+                      value={mobileCenterItemId ?? ''}
+                      onChange={(e) => {
+                        const v = e.target.value
+                        onChange({
+                          mobile_center_item_id: v === '' ? null : Number(v),
+                        })
+                      }}
+                    >
+                      <option value="">خودکار / مثل داشبورد</option>
+                      {centerCandidateItems.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.label_fa || item.label_en || item.href}
+                        </option>
+                      ))}
+                    </select>
+                  </Section>
+                ) : null}
+
+                <Section title="آیتم‌های منوی پایین">
+                  <Toggle
+                    checked={manualMobileItems}
+                    onChange={enableManualMobileItems}
+                    label="انتخاب دستی از داشبورد"
+                    hint="خاموش = همهٔ آیتم‌های فعال"
+                  />
+                  {manualMobileItems ? (
+                    <div className={styles.wsNavPickList}>
+                      {mobileCatalog.length === 0 ? (
+                        <p className={styles.wsHint}>
+                          هنوز آیتمی در منوی هدر نیست.
+                        </p>
+                      ) : (
+                        mobileCatalog.map((item) => {
+                          const id = Number(item.id)
+                          const checked = selectedMobileIds.includes(id)
+                          const orderIdx = checked
+                            ? selectedMobileIds.indexOf(id)
+                            : -1
+                          const inactive = item.is_active === false
+                          return (
+                            <div
+                              key={item.id}
+                              className={`${styles.wsNavPickRow} ${
+                                inactive ? styles.wsNavPickRowOff : ''
+                              }`}
+                            >
+                              <label className={styles.wsNavPickCheck}>
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  disabled={inactive}
+                                  onChange={(e) =>
+                                    toggleMobileNavId(id, e.target.checked)
+                                  }
+                                />
+                                <span>
+                                  {item.label_fa || item.label_en || item.href}
+                                  {inactive ? ' (غیرفعال)' : ''}
+                                </span>
+                              </label>
+                              {checked ? (
+                                <div className={styles.wsNavPickOrder}>
+                                  <span>{orderIdx + 1}</span>
+                                  <button
+                                    type="button"
+                                    className={styles.wsTinyBtn}
+                                    aria-label="بالا"
+                                    disabled={orderIdx <= 0}
+                                    onClick={() => moveMobileNavId(id, -1)}
+                                  >
+                                    <ChevronUp size={12} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className={styles.wsTinyBtn}
+                                    aria-label="پایین"
+                                    disabled={
+                                      orderIdx < 0 ||
+                                      orderIdx >= selectedMobileIds.length - 1
+                                    }
+                                    onClick={() => moveMobileNavId(id, 1)}
+                                  >
+                                    <ChevronDown size={12} />
+                                  </button>
+                                </div>
+                              ) : null}
+                            </div>
+                          )
+                        })
+                      )}
+                    </div>
+                  ) : null}
+                  <Link
+                    href="/header-menu?tab=mobile"
+                    className={styles.wsGhostLink}
+                  >
+                    مدیریت در داشبورد
+                  </Link>
+                </Section>
+              </>
+            ) : (
+              <Link
+                href="/header-menu?tab=mobile"
+                className={styles.wsGhostLink}
+              >
+                تنظیم ظاهر منوی پایین در داشبورد
+              </Link>
+            )}
+          </div>
+        ) : null}
+
+        {tab === 'profile' ? (
+          <div className={styles.bnStack}>
+            <Section title="نمایش">
+              <div className={styles.bnStack}>
+                <Toggle
+                  checked={!!rawSettings.show_date}
+                  onChange={(v) => patch('show_date', v)}
+                  label="تاریخ"
+                />
+                <Toggle
+                  checked={rawSettings.guest_visible !== false}
+                  onChange={(v) => patch('guest_visible', v)}
+                  label="دکمه مهمان"
+                />
+              </div>
+              <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
+                حالت
+              </p>
+              <Seg
+                options={[
+                  { id: 'hidden', label: 'مخفی' },
+                  { id: 'avatar', label: 'آواتار' },
+                  { id: 'name', label: 'نام' },
+                  { id: 'both', label: 'هر دو' },
+                ]}
+                value={rawSettings.profile_mode || 'hidden'}
+                onChange={(v) => patch('profile_mode', v)}
+              />
+              {(rawSettings.profile_mode || 'hidden') !== 'hidden' ? (
+                <>
+                  <p
+                    className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}
+                  >
+                    شکل آواتار
+                  </p>
+                  <Seg
+                    options={[
+                      { id: 'circle', label: 'دایره' },
+                      { id: 'rounded', label: 'گرد' },
+                    ]}
+                    value={rawSettings.avatar_shape || 'circle'}
+                    onChange={(v) => patch('avatar_shape', v)}
+                  />
+                </>
+              ) : null}
+            </Section>
+
+            {(rawSettings.profile_mode || 'hidden') !== 'hidden' ||
+            rawSettings.show_date ||
+            rawSettings.guest_visible !== false ? (
+              <Section title="رنگ روی نوار">
+                <div className={styles.wsColorList}>
+                  {SITE_TOP_NAV_PROFILE_COLORS.map((f) => (
+                    <ColorRow
+                      key={f.key}
+                      label={f.label}
+                      value={rawSettings[f.key] ?? ''}
+                      onChange={(v) => patch(f.key, v)}
+                      allowTransparent={f.key === 'color_profile_bg'}
+                    />
+                  ))}
+                </div>
+              </Section>
+            ) : null}
+
+            {(rawSettings.profile_mode || 'hidden') !== 'hidden' ? (
+              <Section title="منوی بازشونده">
+                <div className={styles.wsColorList}>
+                  {SITE_TOP_NAV_PROFILE_MENU_COLORS.map((f) => (
+                    <ColorRow
+                      key={f.key}
+                      label={f.label}
+                      value={rawSettings[f.key] || ''}
+                      onChange={(v) => patch(f.key, v)}
+                    />
+                  ))}
+                </div>
+              </Section>
+            ) : null}
+
+            {rawSettings.guest_visible !== false ? (
+              <Section title="مهمان">
+                <TextField
+                  label="متن"
+                  value={rawSettings.guest_label || ''}
+                  onChange={(v) => patch('guest_label', v)}
+                />
+                <TextField
+                  label="لینک"
+                  value={rawSettings.guest_href || ''}
+                  onChange={(v) => patch('guest_href', v)}
+                  placeholder="/login"
+                  dir="ltr"
+                />
+              </Section>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }

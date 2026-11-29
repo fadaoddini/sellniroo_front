@@ -368,15 +368,17 @@
   opacity: 0.92;
 }
 
-/* صفحه /repairs — پالت صدرا + Iran / Bold / Extra */
+/* صفحه /repairs — تم چیدمان صفحه (--page-*) + پیش‌فرض صدرا */
 .hub {
-  --rp-ink: #1e3b2f;
-  --rp-muted: #7f8c6a;
-  --rp-line: color-mix(in srgb, #7f8c6a 28%, transparent);
-  --rp-accent: #c8b48a;
-  --rp-accent-deep: #1e3b2f;
-  --rp-soft: #f5f0e6;
-  --rp-surface: #ffffff;
+  --rp-ink: var(--page-ink, #1e3b2f);
+  --rp-muted: var(--page-muted, #7f8c6a);
+  --rp-line: var(--page-line, color-mix(in srgb, #7f8c6a 28%, transparent));
+  --rp-accent: var(--page-accent-2, var(--page-accent, #c8b48a));
+  --rp-accent-deep: var(--page-accent, #1e3b2f);
+  --rp-soft: var(--page-wash, #f5f0e6);
+  --rp-surface: var(--page-card-bg, #ffffff);
+  --rp-btn: var(--page-btn-bg, var(--rp-ink));
+  --rp-btn-text: var(--page-btn-text, #f5f0e6);
   --rp-font: var(--font-iran, 'iran', Tahoma, sans-serif);
   --rp-bold: var(--font-iran-bold, 'iran_bold', 'iran', Tahoma, sans-serif);
   --rp-extra: var(--font-iran-extra, 'iran_extra', 'iran', Tahoma, sans-serif);
@@ -468,9 +470,9 @@
   margin-bottom: 1.15rem;
   padding: 0.28rem;
   border-radius: 12px;
-  background: color-mix(in srgb, #ffffff 88%, #f5f0e6);
+  background: color-mix(in srgb, var(--rp-surface) 88%, var(--rp-soft));
   border: 1px solid var(--rp-line);
-  box-shadow: 0 10px 28px color-mix(in srgb, #1e3b2f 6%, transparent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--rp-ink) 6%, transparent);
   box-sizing: border-box;
 }
 
@@ -506,24 +508,24 @@
 }
 
 .hubTab:hover {
-  background: color-mix(in srgb, #c8b48a 22%, #f5f0e6);
+  background: color-mix(in srgb, var(--rp-accent) 22%, var(--rp-soft));
   color: var(--rp-ink);
 }
 
 .hubTabOn {
-  background: var(--rp-ink);
-  color: #f5f0e6;
-  box-shadow: 0 8px 18px color-mix(in srgb, #1e3b2f 22%, transparent);
+  background: var(--rp-btn);
+  color: var(--rp-btn-text);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--rp-btn) 28%, transparent);
 }
 
 .hubTabOn svg {
   opacity: 1;
-  color: #c8b48a;
+  color: var(--rp-accent);
 }
 
 .hubTabOn:hover {
-  background: #163028;
-  color: #f5f0e6;
+  background: var(--rp-accent-deep);
+  color: var(--rp-btn-text);
   filter: none;
 }
 
@@ -588,7 +590,7 @@
   border-radius: 12px;
   padding: 0.9rem 0.95rem;
   margin-bottom: 0.7rem;
-  box-shadow: 0 8px 22px color-mix(in srgb, #1e3b2f 5%, transparent);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--rp-ink) 5%, transparent);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
@@ -597,8 +599,8 @@
 
 .asideCard:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, #c8b48a 55%, #7f8c6a);
-  box-shadow: 0 12px 26px color-mix(in srgb, #1e3b2f 8%, transparent);
+  border-color: color-mix(in srgb, var(--rp-accent) 55%, var(--rp-muted));
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--rp-ink) 8%, transparent);
 }
 
 .asideEyebrow {
@@ -645,9 +647,9 @@
   align-items: center;
   gap: 0.35rem;
   appearance: none;
-  border: 1px solid color-mix(in srgb, #c8b48a 55%, transparent);
-  background: var(--rp-ink);
-  color: #f5f0e6;
+  border: 1px solid color-mix(in srgb, var(--rp-accent) 55%, transparent);
+  background: var(--rp-btn);
+  color: var(--rp-btn-text);
   font-family: var(--rp-bold);
   font-size: 0.74rem;
   font-weight: 700;
@@ -661,21 +663,21 @@
 }
 
 .asideLink:hover {
-  background: #163028;
-  border-color: #c8b48a;
+  background: var(--rp-accent-deep);
+  border-color: var(--rp-accent);
   transform: translateY(-1px);
 }
 
-/* ─── /repairs/track/[token] — پالت صدرا ─── */
+/* ─── /repairs/track/[token] — تم چیدمان صفحه + پیش‌فرض صدرا ─── */
 .trackPage {
-  --tp-ink: #1e3b2f;
-  --tp-muted: #7f8c6a;
-  --tp-line: color-mix(in srgb, #7f8c6a 26%, transparent);
-  --tp-accent: #c8b48a;
-  --tp-deep: #1e3b2f;
-  --tp-gold: #c8b48a;
-  --tp-soft: #f5f0e6;
-  --tp-ok: #1e3b2f;
+  --tp-ink: var(--page-ink, #1e3b2f);
+  --tp-muted: var(--page-muted, #7f8c6a);
+  --tp-line: var(--page-line, color-mix(in srgb, #7f8c6a 26%, transparent));
+  --tp-accent: var(--page-accent-2, var(--page-accent, #c8b48a));
+  --tp-deep: var(--page-accent, #1e3b2f);
+  --tp-gold: var(--page-accent-2, #c8b48a);
+  --tp-soft: var(--page-wash, #f5f0e6);
+  --tp-ok: var(--page-accent, #1e3b2f);
   --tp-bad: #8b3a3a;
   --rp-font: var(--font-iran, 'iran', Tahoma, sans-serif);
   --rp-bold: var(--font-iran-bold, 'iran_bold', 'iran', Tahoma, sans-serif);

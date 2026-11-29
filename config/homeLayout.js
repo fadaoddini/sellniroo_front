@@ -2,6 +2,8 @@
 import { templateById } from './sectionTemplates'
 import { createDefaultSiteTopNavSettings } from './siteTopNavWidgetSettings'
 import { createDefaultPostJobButtonSettings } from './postJobButtonWidgetSettings'
+import { createDefaultCustomButtonSettings } from './customButtonWidgetSettings'
+import { createDefaultSecondhandMarketSettings } from './secondhandMarketWidgetSettings'
 import { createDefaultHeroWithMenuSettings } from './heroWithMenuSettings'
 import { createDefaultSchoolTopStudentsSettings } from './schoolTopStudentsWidgetSettings'
 import { createDefaultSchoolClassLeadersSettings } from './schoolClassLeadersWidgetSettings'
@@ -24,6 +26,10 @@ import {
   createDefaultDeepSliderSettings,
   isDeepSliderWidgetType,
 } from './deepSliderSettings'
+import {
+  createDefaultOrbitCarouselSettings,
+  isOrbitCarouselWidgetType,
+} from './orbitCarouselWidgetSettings'
 import {
   createDefaultInventoryWidgetSettings,
   isInventoryWidgetType,
@@ -79,6 +85,7 @@ export function createWidgetInstance(type, settings = {}) {
     base = {
       title_text: 'جدیدترین محصولات',
       display_mode: 'recycler',
+      recycler_preset: 'latest_float',
       image_shape: 'rounded',
       image_overflow: 'half_top',
       image_placement: 'top',
@@ -148,6 +155,26 @@ export function createWidgetInstance(type, settings = {}) {
     Object.keys(base).length === 0
   ) {
     base = createDefaultPostJobButtonSettings()
+  }
+  if (type === 'custom_button' && Object.keys(base).length === 0) {
+    base = createDefaultCustomButtonSettings()
+  }
+  if (
+    (type === 'secondhand_market' || type === 'marketplace') &&
+    Object.keys(base).length === 0
+  ) {
+    base = {
+      ...createDefaultSecondhandMarketSettings(),
+      title_text: 'بازارچه دست دوم',
+      display_mode: 'recycler',
+      image_shape: 'rounded',
+      image_overflow: 'half_top',
+      image_placement: 'top',
+      image_size: 112,
+      image_radius: 18,
+      padding_top: 16,
+      padding_bottom: 28,
+    }
   }
   // تنظیمات پیش‌فرض ویجت‌های منو
   if (
@@ -328,6 +355,9 @@ export function createWidgetInstance(type, settings = {}) {
   if (isDeepSliderWidgetType(type) && Object.keys(base).length === 0) {
     base = createDefaultDeepSliderSettings()
   }
+  if (isOrbitCarouselWidgetType(type) && Object.keys(base).length === 0) {
+    base = createDefaultOrbitCarouselSettings()
+  }
   if (isVideoArchiveWidgetType(type) && Object.keys(base).length === 0) {
     base = createDefaultVideoArchiveWidgetSettings(type)
   }
@@ -337,6 +367,7 @@ export function createWidgetInstance(type, settings = {}) {
   if (type === 'cta_contact' && Object.keys(base).length === 0) {
     base = {
       show_on_mobile: true,
+      show_on_desktop: true,
       section_full: true,
       layout: 'info_form',
       max_width: 960,
@@ -349,6 +380,7 @@ export function createWidgetInstance(type, settings = {}) {
       show_bg_grid: false,
       show_bg_orb: true,
       use_site_theme: true,
+      theme_id: 'cta_site_cream',
       eyebrow_text: '',
       form_title: '',
       form_subtitle: '',
@@ -371,6 +403,9 @@ export function createWidgetInstance(type, settings = {}) {
       channel_bg: 'color-mix(in srgb, #FEF3E2 10%, transparent)',
       title_size: 22,
       desc_size: 13,
+      title_font: 'iran_extra',
+      body_font: 'iran',
+      form_font: 'iran_bold',
       form_radius: 16,
       input_radius: 10,
       button_radius: 10,
@@ -975,6 +1010,22 @@ export function normalizeHomeLayout(raw) {
         }
       : undefined
 
+  // تم محتوای صفحه داخلی (سایدبار/کارت/متن) — جدا از هدر
+  let content_theme
+  if (base.content_theme && typeof base.content_theme === 'object') {
+    const ct = base.content_theme
+    const id = String(ct.id || ct.theme_id || '').trim()
+    const colors =
+      ct.colors && typeof ct.colors === 'object' ? { ...ct.colors } : null
+    if (id || colors) {
+      content_theme = {
+        ...(id ? { id } : {}),
+        ...(ct.name ? { name: String(ct.name).slice(0, 80) } : {}),
+        ...(colors ? { colors } : {}),
+      }
+    }
+  }
+
   return {
     version: 2,
     page_width,
@@ -982,6 +1033,7 @@ export function normalizeHomeLayout(raw) {
     gutter,
     ...(page_background ? { page_background } : {}),
     ...(chrome ? { chrome } : {}),
+    ...(content_theme ? { content_theme } : {}),
     ...(base.chrome_over_hero ? { chrome_over_hero: true } : {}),
     rows,
   }

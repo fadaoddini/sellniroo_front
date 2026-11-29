@@ -133,7 +133,7 @@ export default function WidgetThemeChips({
               const on = activeId === theme.id
               const swatch = theme.swatch?.length
                 ? theme.swatch
-                : ['#888', '#aaa', '#ccc']
+                : ['#888', '#aaa', '#ccc', '#eee']
               return (
                 <div key={theme.id} className={styles.themeChipWrap}>
                   <button
@@ -142,8 +142,13 @@ export default function WidgetThemeChips({
                     onClick={() => onApply(theme)}
                     title={theme.name}
                   >
-                    <span className={styles.themeChipSwatch} aria-hidden>
-                      {swatch.slice(0, 3).map((c, i) => (
+                    <span
+                      className={`${styles.themeChipSwatch} ${
+                        swatch.length >= 4 ? styles.themeChipSwatch4 : ''
+                      }`}
+                      aria-hidden
+                    >
+                      {swatch.slice(0, 4).map((c, i) => (
                         <i key={`${theme.id}-${i}`} style={{ background: c || '#999' }} />
                       ))}
                     </span>

@@ -1,0 +1,486 @@
+.wrap {
+  --n: 5;
+  --cell-max: 48px;
+  --cell: clamp(28px, calc(68vw / var(--n)), var(--cell-max));
+  --gap: 4px;
+  --red: #e11d48;
+  --white: #f8fafc;
+  --board-span: calc(var(--cell) * var(--n) + var(--gap) * (var(--n) + 1));
+  /* فضای امن برای چرخش ۴۵° تا روی کنترل‌ها نیفتد */
+  --orbit: calc(var(--board-span) * 0.22 + 1.25rem);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.stage {
+  position: relative;
+  padding: var(--orbit);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(251, 113, 133, 0.18), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(56, 189, 248, 0.12), transparent 50%),
+    linear-gradient(165deg, #1e293b 0%, #0f172a 48%, #020617 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 28px 50px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: visible;
+}
+
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 22px;
+  pointer-events: none;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+}
+
+.orbit {
+  width: var(--board-span);
+  height: var(--board-span);
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.rotor {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--cell));
+  grid-template-rows: repeat(var(--n), var(--cell));
+  gap: var(--gap);
+  padding: var(--gap);
+  width: var(--board-span);
+  height: var(--board-span);
+  box-sizing: border-box;
+  background: linear-gradient(160deg, #334155 0%, #0f172a 55%, #020617 100%);
+  border: 2px solid rgba(248, 250, 252, 0.22);
+  border-radius: 14px;
+  /* حس سه‌بعدی فقط با سایه — بدون rotateX تا کلیک خراب نشود */
+  box-shadow:
+    0 22px 34px rgba(0, 0, 0, 0.55),
+    0 8px 0 #020617,
+    0 10px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.4),
+    inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+
+.cell {
+  width: var(--cell);
+  height: var(--cell);
+  min-width: var(--cell);
+  min-height: var(--cell);
+  max-width: var(--cell);
+  max-height: var(--cell);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 5px;
+  padding: 0;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  background: #000;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.35),
+    0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.35);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    transparent 42%,
+    rgba(0, 0, 0, 0.12) 100%
+  );
+}
+
+.interactive .cell {
+  cursor: pointer;
+}
+
+.interactive .cell:hover {
+  outline: 2px solid #38bdf8;
+  outline-offset: 0;
+  z-index: 2;
+  filter: brightness(1.08);
+}
+
+.interactive .cell:active {
+  filter: brightness(0.95);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.45),
+    0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+/* fills */
+.fillEmpty {
+  background: linear-gradient(160deg, #1a1a1a 0%, #000000 55%, #0a0a0a 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 2px 6px rgba(0, 0, 0, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.fillWhite {
+  background: linear-gradient(160deg, #ffffff 0%, #e2e8f0 100%);
+}
+
+.fillRed {
+  background: linear-gradient(160deg, #fb7185 0%, var(--red) 55%, #9f1239 100%);
+}
+
+.fillTriNwRed {
+  background: linear-gradient(135deg, var(--red) 50%, var(--white) 50%);
+}
+
+.fillTriNwWhite {
+  background: linear-gradient(135deg, var(--white) 50%, var(--red) 50%);
+}
+
+.fillTriNeRed {
+  background: linear-gradient(45deg, var(--white) 50%, var(--red) 50%);
+}
+
+.fillTriNeWhite {
+  background: linear-gradient(45deg, var(--red) 50%, var(--white) 50%);
+}
+
+.fillRectHTopRed {
+  background: linear-gradient(180deg, var(--red) 50%, var(--white) 50%);
+}
+
+.fillRectHTopWhite {
+  background: linear-gradient(180deg, var(--white) 50%, var(--red) 50%);
+}
+
+.fillRectVLeftRed {
+  background: linear-gradient(90deg, var(--red) 50%, var(--white) 50%);
+}
+
+.fillRectVLeftWhite {
+  background: linear-gradient(90deg, var(--white) 50%, var(--red) 50%);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: center;
+  max-width: min(100%, 20rem);
+  padding-top: 0.15rem;
+}
+
+.toolBtn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 10px;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+
+.toolOn {
+  border-color: #38bdf8;
+  box-shadow:
+    0 0 0 2px rgba(56, 189, 248, 0.45),
+    0 8px 16px rgba(0, 0, 0, 0.3);
+  transform: translateY(-1px);
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid rgba(15, 23, 42, 0.35);
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.rotateBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+  margin-top: 0.15rem;
+}
+
+.rotBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.5rem 0.9rem;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: linear-gradient(135deg, #fb923c, #e11d48);
+  color: #fff;
+  box-shadow:
+    0 10px 20px rgba(225, 29, 72, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.rotBtn:active {
+  transform: scale(0.97);
+}
+
+.angle {
+  min-width: 3.6rem;
+  text-align: center;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.84rem;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+  padding: 0.4rem 0.7rem;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+
+/* ─── دیالوگ انتخاب مربع ─── */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeIn 0.18s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.dialog {
+  width: min(420px, 100%);
+  border-radius: 22px;
+  padding: 1rem 1rem 1.15rem;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.18), transparent 55%),
+    linear-gradient(165deg, #1e293b 0%, #0f172a 55%, #020617 100%);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  color: #f8fafc;
+  font-family: var(--font-iran), Tahoma, sans-serif;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.dialogHead h3 {
+  margin: 0;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.95rem;
+}
+
+.closeBtn {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: rgba(148, 163, 184, 0.15);
+  color: #e2e8f0;
+}
+
+.pickerGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.pickerSimple {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem 0.55rem;
+  align-items: start;
+}
+
+.pickSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.pickItem,
+.pickSquare {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border: 2px solid rgba(148, 163, 184, 0.28);
+  border-radius: 12px;
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  background: #020617;
+  box-shadow:
+    0 10px 18px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  color: #e2e8f0;
+  font-family: inherit;
+}
+
+.pickSquare:hover,
+.pickItem:hover {
+  border-color: #38bdf8;
+}
+
+.pickSquareSpin {
+  cursor: default;
+}
+
+.pickFaceBtn {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  position: relative;
+  z-index: 1;
+}
+
+.pickSpinStage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.pickOn {
+  border-color: #f97316;
+  box-shadow:
+    0 0 0 2px rgba(249, 115, 22, 0.45),
+    0 12px 22px rgba(0, 0, 0, 0.35);
+}
+
+.pickFace {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+}
+
+.pickLabel {
+  display: block;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #cbd5e1;
+  line-height: 1.2;
+}
+
+.spinFab {
+  position: absolute;
+  bottom: 4px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: rgba(15, 23, 42, 0.92);
+  color: #e2e8f0;
+  padding: 0;
+}
+
+.spinFabL {
+  left: 4px;
+}
+
+.spinFabR {
+  right: 4px;
+}
+
+.spinFab:hover {
+  border-color: #38bdf8;
+  color: #38bdf8;
+}
+
+.dialogHint {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+@media (max-width: 520px) {
+  .pickerGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pickerSimple {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

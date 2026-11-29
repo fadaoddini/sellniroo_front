@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import PageBuilderRenderer from '@/components/layout/PageBuilderRenderer'
 import {
   createDefaultModulePageLayout,
@@ -21,15 +21,36 @@ import {
   composeWithSiteChrome,
   layoutHasChromeOpts,
 } from '@/config/siteChrome'
+import {
+  findPageContentTheme,
+  getLayoutContentTheme,
+  pageContentThemeToCssVars,
+} from '@/config/pageContentThemes'
+
+/** اگر صفحه تم نداشت، پیش‌فرض استاندارد */
+function resolvePageContentTheme(pageKey, layout) {
+  const fromLayout = getLayoutContentTheme(layout)
+  if (fromLayout) return fromLayout
+  if (pageKey === 'repairs') {
+    return findPageContentTheme('content_ruby_green')
+  }
+  return null
+}
 import { fetchSiteSettings } from '@/services/siteSettings'
 import { fetchSiteModules } from '@/services/siteModules'
 import { normalizeNewsListLayout } from '@/config/homeLayout'
 
 const ModulePageShellContext = createContext(false)
+const ModulePageContentThemeContext = createContext(null)
 
 /** آیا این درخت داخل پوستهٔ صفحهٔ ماژول است (برای جلوگیری از کروم دوبل) */
 export function useModulePageShell() {
   return useContext(ModulePageShellContext)
+}
+
+/** تم چیدمان صفحه (سایدبار / کارت / نوشته) از adminsettings?tab=pages */
+export function useModulePageContentTheme() {
+  return useContext(ModulePageContentThemeContext)
 }
 
 function layoutHasAnyWidget(layout) {
@@ -73,6 +94,7 @@ export default function ModulePageShell({
   const def = getModulePageDef(pageKey)
   const empty = createDefaultModulePageLayout(pageKey)
   const [layout, setLayout] = useState(empty)
+  const [contentTheme, setContentTheme] = useState(null)
 
   useEffect(() => {
     if (nested) return undefined
@@ -84,6 +106,9 @@ export default function ModulePageShell({
           pageKey,
         ),
       )
+      if (!cancelled) {
+        setContentTheme(resolvePageContentTheme(pageKey, pageLayout))
+      }
       const keepOwn = pageKeepsOwnChrome(def, moduleMap)
 
       if (keepOwn) {
@@ -154,11 +179,14 @@ export default function ModulePageShell({
         fetchSiteModules({ force: true }).catch(() => ({ map: {} })),
       ])
         .then(([s, mods]) => {
-          if (!cancelled) setLayout(resolve(s, mods?.map || {}, ev.detail))
+          if (cancelled) return
+          setLayout(resolve(s, mods?.map || {}, ev.detail))
         })
         .catch(() => {
           if (!cancelled) {
-            setLayout(normalizeModulePageLayout(ev.detail, pageKey))
+            const L = normalizeModulePageLayout(ev.detail, pageKey)
+            setContentTheme(getLayoutContentTheme(L))
+            setLayout(L)
           }
         })
     }
@@ -168,7 +196,8 @@ export default function ModulePageShell({
         fetchSiteModules({ force: true }).catch(() => ({ map: {} })),
       ])
         .then(([s, mods]) => {
-          if (!cancelled) setLayout(resolve(s, mods?.map || {}))
+          if (cancelled) return
+          setLayout(resolve(s, mods?.map || {}))
         })
         .catch(() => {})
     }
@@ -212,17 +241,43 @@ export default function ModulePageShell({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageKey, nested])
 
+  const resolvedTheme = useMemo(
+    () => contentTheme || resolvePageContentTheme(pageKey, layout),
+    [contentTheme, layout, pageKey],
+  )
+
+  const themeVars = useMemo(() => {
+    if (!resolvedTheme) return null
+    return pageContentThemeToCssVars(resolvedTheme)
+  }, [resolvedTheme])
+
   if (nested) {
     return children
   }
 
   return (
     <ModulePageShellContext.Provider value={true}>
-      <PageBuilderRenderer
-        layout={normalizeModulePageLayout(layout, pageKey)}
-        articleSlot={children}
-        fallback={fallback || children}
-      />
+      <ModulePageContentThemeContext.Provider value={resolvedTheme}>
+        <div
+          className="modulePageThemeRoot"
+          style={
+            themeVars
+              ? {
+                  ...themeVars,
+                  background: themeVars['--page-bg'] || undefined,
+                }
+              : undefined
+          }
+          data-page-theme={themeVars ? '1' : undefined}
+          data-page-theme-id={resolvedTheme?.id || undefined}
+        >
+          <PageBuilderRenderer
+            layout={normalizeModulePageLayout(layout, pageKey)}
+            articleSlot={children}
+            fallback={fallback || children}
+          />
+        </div>
+      </ModulePageContentThemeContext.Provider>
     </ModulePageShellContext.Provider>
   )
 }

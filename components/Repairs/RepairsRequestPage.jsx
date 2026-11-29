@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import {
   ClipboardList,
@@ -9,7 +9,9 @@ import {
   Wrench,
 } from 'lucide-react'
 import ModuleGate from '@/components/modules/ModuleGate'
-import ModulePageShell from '@/components/layout/ModulePageShell'
+import ModulePageShell, {
+  useModulePageContentTheme,
+} from '@/components/layout/ModulePageShell'
 import { SITE_MODULE_KEYS } from '@/config/siteModules'
 import {
   RepairsRequestWidget,
@@ -18,10 +20,14 @@ import {
   RepairsTrackWidget,
 } from '@/components/Repairs/RepairsWidgets'
 import { SADRA_PALETTE } from '@/config/sadraTheme'
+import {
+  findPageContentTheme,
+  pageContentThemeToRepairsColors,
+} from '@/config/pageContentThemes'
 import styles from './Repairs.module.css'
 
-/** پالت صدرا — جنگل / زیتون / شن / کرم */
-const THEME = {
+/** پالت صدرا — پیش‌فرض وقتی تم چیدمان انتخاب نشده */
+const BASE_THEME = {
   ink: SADRA_PALETTE.forest,
   muted: SADRA_PALETTE.sage,
   eyebrow_color: SADRA_PALETTE.sage,
@@ -45,116 +51,124 @@ const THEME = {
   margin_bottom: 0,
 }
 
-const REQUEST_THEME = {
-  ...THEME,
-  eyebrow_text: 'تعمیر در محل',
-  title: 'فرم درخواست تعمیر',
-  subtitle: 'مشخصات دستگاه و آدرس را پر کنید تا نوبت بازدید ثبت شود',
-  show_panel: true,
-  show_eyebrow: true,
-  show_deposit_hint: true,
-  show_brand_fields: true,
-  show_serial: true,
-  submit_label: 'ثبت درخواست و پرداخت رزرو',
-  max_width: 720,
-}
+const DEFAULT_RUBY = findPageContentTheme('content_ruby_green')
+const DEFAULT_RUBY_COLORS =
+  pageContentThemeToRepairsColors(DEFAULT_RUBY) || BASE_THEME
 
-const TEAM_THEME = {
-  ...THEME,
-  eyebrow_text: 'تکنسین‌ها',
-  title: 'تکنسین‌های فعال',
-  subtitle: 'افرادی که برای تعمیر دستگاه به محل شما اعزام می‌شوند',
-  show_eyebrow: true,
-  show_specialty: true,
-  show_city: true,
-  show_avatar: true,
-  card_lift: false,
-  card_bg: 'transparent',
-  card_border: 'rgba(127, 140, 106, 0.26)',
-  card_padding: 8,
-  card_radius: 10,
-  card_min: 220,
-  avatar_size: 42,
-  name_size: 12,
-  title_size: 16,
-  subtitle_size: 12,
-  gap: 8,
-  columns: 3,
-  section_full: true,
-  max_width: 1200,
-  padding_top: 0,
-  padding_right: 0,
-  padding_bottom: 0,
-  padding_left: 0,
-  margin_top: 0,
-  margin_right: 0,
-  margin_bottom: 0,
-  margin_left: 0,
-  limit: 16,
-}
+function buildWidgetThemes(colorTheme) {
+  const THEME = { ...BASE_THEME, ...colorTheme }
 
-const SERVICES_THEME = {
-  ...THEME,
-  eyebrow_text: 'تعرفه',
-  title: 'هزینه خدمات',
-  subtitle: 'اجرت تقریبی است؛ مبلغ نهایی بعد از بازدید اعلام می‌شود',
-  show_eyebrow: true,
-  show_unit: true,
-  show_desc: true,
-  show_price: true,
-  show_cta: true,
-  show_dot: false,
-  card_lift: false,
-  card_bg: '#ffffff',
-  card_border: 'rgba(127, 140, 106, 0.22)',
-  card_padding: 12,
-  card_radius: 12,
-  card_min: 240,
-  title_size: 16,
-  subtitle_size: 12,
-  gap: 10,
-  cta_label: 'درخواست تعمیر',
-  link_base: '/repairs?tab=request',
-  columns: 3,
-  section_full: true,
-  max_width: 1200,
-  padding_top: 0,
-  padding_right: 0,
-  padding_bottom: 0,
-  padding_left: 0,
-  margin_top: 0,
-  margin_right: 0,
-  margin_bottom: 0,
-  margin_left: 0,
-  limit: 24,
-}
-
-const TRACK_THEME = {
-  ...THEME,
-  eyebrow_text: 'پیگیری سفارش',
-  title: 'وضعیت تعمیر من',
-  subtitle:
-    'کد سفارش و موبایل ثبت‌شده را وارد کنید تا وضعیت فعلی نمایش داده شود',
-  show_panel: true,
-  show_eyebrow: true,
-  panel_shadow: false,
-  code_label: 'کد سفارش',
-  mobile_label: 'شماره موبایل',
-  submit_label: 'نمایش وضعیت',
-  code_placeholder: 'مثلاً R-1403-001',
-  mobile_placeholder: '09xxxxxxxxx',
-  result_bg: '#ffffff',
-  panel_from: '#ffffff',
-  panel_to: '#ffffff',
-  panel_border: 'rgba(127, 140, 106, 0.22)',
-  title_size: 16,
-  subtitle_size: 12,
-  panel_radius: 14,
-  panel_padding: 16,
-  section_full: true,
-  max_width: 720,
-  margin_top: 0,
-  margin_bottom: 0,
+  return {
+    request: {
+      ...THEME,
+      eyebrow_text: 'تعمیر در محل',
+      title: 'فرم درخواست تعمیر',
+      subtitle:
+        'مشخصات دستگاه و آدرس را پر کنید تا نوبت بازدید ثبت شود',
+      show_panel: true,
+      show_eyebrow: true,
+      show_deposit_hint: true,
+      show_brand_fields: true,
+      show_serial: true,
+      submit_label: 'ثبت درخواست و پرداخت رزرو',
+      max_width: 720,
+    },
+    team: {
+      ...THEME,
+      eyebrow_text: 'تکنسین‌ها',
+      title: 'تکنسین‌های فعال',
+      subtitle: 'افرادی که برای تعمیر دستگاه به محل شما اعزام می‌شوند',
+      show_eyebrow: true,
+      show_specialty: true,
+      show_city: true,
+      show_avatar: true,
+      card_lift: false,
+      card_bg: 'transparent',
+      card_border: THEME.card_border,
+      card_padding: 8,
+      card_radius: 10,
+      card_min: 220,
+      avatar_size: 42,
+      name_size: 12,
+      title_size: 16,
+      subtitle_size: 12,
+      gap: 8,
+      columns: 3,
+      section_full: true,
+      max_width: 1200,
+      padding_top: 0,
+      padding_right: 0,
+      padding_bottom: 0,
+      padding_left: 0,
+      margin_top: 0,
+      margin_right: 0,
+      margin_bottom: 0,
+      margin_left: 0,
+      limit: 16,
+    },
+    services: {
+      ...THEME,
+      eyebrow_text: 'تعرفه',
+      title: 'هزینه خدمات',
+      subtitle: 'اجرت تقریبی است؛ مبلغ نهایی بعد از بازدید اعلام می‌شود',
+      show_eyebrow: true,
+      show_unit: true,
+      show_desc: true,
+      show_price: true,
+      show_cta: true,
+      show_dot: false,
+      card_lift: false,
+      card_bg: THEME.card_bg,
+      card_border: THEME.card_border,
+      card_padding: 12,
+      card_radius: 12,
+      card_min: 240,
+      title_size: 16,
+      subtitle_size: 12,
+      gap: 10,
+      cta_label: 'درخواست تعمیر',
+      link_base: '/repairs?tab=request',
+      columns: 3,
+      section_full: true,
+      max_width: 1200,
+      padding_top: 0,
+      padding_right: 0,
+      padding_bottom: 0,
+      padding_left: 0,
+      margin_top: 0,
+      margin_right: 0,
+      margin_bottom: 0,
+      margin_left: 0,
+      limit: 24,
+    },
+    track: {
+      ...THEME,
+      eyebrow_text: 'پیگیری سفارش',
+      title: 'وضعیت تعمیر من',
+      subtitle:
+        'کد سفارش و موبایل ثبت‌شده را وارد کنید تا وضعیت فعلی نمایش داده شود',
+      show_panel: true,
+      show_eyebrow: true,
+      panel_shadow: false,
+      code_label: 'کد سفارش',
+      mobile_label: 'شماره موبایل',
+      submit_label: 'نمایش وضعیت',
+      code_placeholder: 'مثلاً R-1403-001',
+      mobile_placeholder: '09xxxxxxxxx',
+      result_bg: THEME.card_bg,
+      panel_from: THEME.card_bg,
+      panel_to: THEME.card_bg,
+      panel_border: THEME.card_border,
+      title_size: 16,
+      subtitle_size: 12,
+      panel_radius: 14,
+      panel_padding: 16,
+      section_full: true,
+      max_width: 720,
+      margin_top: 0,
+      margin_bottom: 0,
+    },
+  }
 }
 
 const TABS = [
@@ -193,7 +207,13 @@ function resolveInitialTab(searchParams) {
 
 function RepairsPageInner() {
   const searchParams = useSearchParams()
+  const contentTheme = useModulePageContentTheme()
   const [tab, setTab] = useState('request')
+
+  const themes = useMemo(() => {
+    const fromPage = pageContentThemeToRepairsColors(contentTheme)
+    return buildWidgetThemes(fromPage || DEFAULT_RUBY_COLORS)
+  }, [contentTheme])
 
   useEffect(() => {
     setTab(resolveInitialTab(searchParams))
@@ -214,7 +234,12 @@ function RepairsPageInner() {
   }
 
   return (
-    <div className={styles.hub} dir="rtl" data-repairs-page="1">
+    <div
+      className={styles.hub}
+      dir="rtl"
+      data-repairs-page="1"
+      data-content-theme={contentTheme?.id || 'content_ruby_green'}
+    >
       <header className={styles.hubHero}>
         <p className={styles.hubEyebrow}>تعمیر دستگاه لیزر</p>
         <h1>درخواست تعمیر در محل</h1>
@@ -248,7 +273,7 @@ function RepairsPageInner() {
         {tab === 'request' ? (
           <div className={styles.hubRequest}>
             <div>
-              <RepairsRequestWidget settings={REQUEST_THEME} />
+              <RepairsRequestWidget settings={themes.request} />
             </div>
             <aside>
               <div className={styles.asideCard}>
@@ -295,16 +320,16 @@ function RepairsPageInner() {
         ) : null}
 
         {tab === 'team' ? (
-          <RepairsTechniciansWidget settings={TEAM_THEME} />
+          <RepairsTechniciansWidget settings={themes.team} />
         ) : null}
 
         {tab === 'services' ? (
-          <RepairsServicesWidget settings={SERVICES_THEME} />
+          <RepairsServicesWidget settings={themes.services} />
         ) : null}
 
         {tab === 'track' ? (
           <div className={styles.hubTrack}>
-            <RepairsTrackWidget settings={TRACK_THEME} />
+            <RepairsTrackWidget settings={themes.track} />
           </div>
         ) : null}
       </div>

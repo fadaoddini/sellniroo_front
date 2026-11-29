@@ -1172,6 +1172,11 @@ news: {
       endpoint: 'topic-packs/owner-systems/',
       noVersion: true,
     }),
+    systemCategories: () => Config.getApiUrl({
+      segment: 'api',
+      endpoint: 'topic-packs/system-categories/',
+      noVersion: true,
+    }),
     buildBackend: () => Config.getApiUrl({
       segment: 'api',
       endpoint: 'topic-packs/build-backend/',
@@ -2132,6 +2137,62 @@ news: {
       }),
       staffAdjust: (id) => Config.getApiUrl({
         segment: 'api/nobat', endpoint: `v1/staff/${id}/adjust/`, noVersion: true,
+      }),
+    },
+
+    marketplace: {
+      listings: (params = {}) => Config.getApiUrl({
+        segment: 'api',
+        endpoint: 'v1/marketplace/listings/',
+        params,
+        noVersion: true,
+      }),
+      listing: (id) => Config.getApiUrl({
+        segment: 'api',
+        endpoint: `v1/marketplace/listings/${id}/`,
+        noVersion: true,
+      }),
+      myListings: () => Config.getApiUrl({
+        segment: 'api',
+        endpoint: 'v1/marketplace/my/listings/',
+        noVersion: true,
+      }),
+      myListing: (id) => Config.getApiUrl({
+        segment: 'api',
+        endpoint: `v1/marketplace/my/listings/${id}/`,
+        noVersion: true,
+      }),
+      myListingImages: (id) => Config.getApiUrl({
+        segment: 'api',
+        endpoint: `v1/marketplace/my/listings/${id}/images/`,
+        noVersion: true,
+      }),
+      offers: (id, params = {}) => Config.getApiUrl({
+        segment: 'api',
+        endpoint: `v1/marketplace/listings/${id}/offers/`,
+        params,
+        noVersion: true,
+      }),
+      adminListings: (params = {}) => Config.getApiUrl({
+        segment: 'api',
+        endpoint: 'v1/marketplace/admin/listings/',
+        params,
+        noVersion: true,
+      }),
+      adminListing: (id) => Config.getApiUrl({
+        segment: 'api',
+        endpoint: `v1/marketplace/admin/listings/${id}/`,
+        noVersion: true,
+      }),
+      adminApprove: (id) => Config.getApiUrl({
+        segment: 'api',
+        endpoint: `v1/marketplace/admin/listings/${id}/approve/`,
+        noVersion: true,
+      }),
+      adminReject: (id) => Config.getApiUrl({
+        segment: 'api',
+        endpoint: `v1/marketplace/admin/listings/${id}/reject/`,
+        noVersion: true,
       }),
     },
 

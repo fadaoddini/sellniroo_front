@@ -12,6 +12,10 @@ import {
   normalizeShopWidgetSettings,
 } from '@/config/shopWidgetSettings'
 import {
+  isSecondhandMarketWidgetType,
+  normalizeSecondhandMarketSettings,
+} from '@/config/secondhandMarketWidgetSettings'
+import {
   JobFullBoardWidget,
   JobCardsStripWidget,
   JobSearchBarWidget,
@@ -42,6 +46,8 @@ import NewsListMagazineWidget from '@/components/widgets/NewsListMagazineWidget'
 import FeaturedNewsSliderWidget from '@/components/widgets/FeaturedNewsSliderWidget'
 import SiteTopNavWidget from '@/components/widgets/SiteTopNavWidget'
 import PostJobButtonWidget from '@/components/widgets/PostJobButtonWidget'
+import CustomButtonWidget from '@/components/widgets/CustomButtonWidget'
+import SecondhandMarketWidget from '@/components/widgets/SecondhandMarketWidget'
 import PersianDateTimeWidget from '@/components/widgets/PersianDateTimeWidget'
 import SadraPixelTitleWidget from '@/components/widgets/SadraPixelTitleWidget'
 import {
@@ -52,6 +58,7 @@ import {
   BookingStaffWidget,
 } from '@/components/Booking/BookingWidgets'
 import FeatureCardsWidget from '@/components/widgets/FeatureCardsWidget'
+import OrbitCarousel from '@/components/widgets/OrbitCarousel/OrbitCarousel'
 import DeepSlider from '@/components/widgets/DeepSlider/DeepSlider'
 import DeepRevealPin from '@/components/widgets/DeepSlider/DeepRevealPin'
 import {
@@ -244,6 +251,10 @@ function settingsForColumn(instance, constrainBleed, sectionWidth = 'full') {
     raw.section_full = false
     raw.surface_span = 'container'
   }
+  if (constrainBleed && isSecondhandMarketWidgetType(instance.type)) {
+    raw.section_full = false
+    raw.surface_span = 'container'
+  }
   if (constrainBleed && isBookingServicesWidgetType(instance.type)) {
     raw.section_full = false
     raw.surface_span = 'container'
@@ -305,6 +316,7 @@ function isSelfSpacedWidgetType(type) {
     type === 'news_by_category' ||
     type === 'dual_cta_buttons' ||
     type === 'feature_cards' ||
+    type === 'orbit_carousel' ||
     REBO_WIDGET_TYPES.includes(type) ||
     GYM_WIDGET_TYPES.includes(type) ||
     isGymWidgetType(type) ||
@@ -350,6 +362,13 @@ function widgetBleedClass(instance, sectionWidth, constrainBleed) {
     if (shop.section_full) return true
     return (
       shop.surface_mode === 'color' && (shop.surface_span || 'full') === 'full'
+    )
+  }
+  if (isSecondhandMarketWidgetType(type)) {
+    const mkt = normalizeSecondhandMarketSettings(raw)
+    if (mkt.section_full) return true
+    return (
+      mkt.surface_mode === 'color' && (mkt.surface_span || 'full') === 'full'
     )
   }
   if (isBookingFormWidgetType(type)) {
@@ -509,6 +528,8 @@ function renderWidget(instance, { articleSlot, settings, productContext } = {}) 
       return <BookingCtaWidget settings={s} />
     case 'feature_cards':
       return <FeatureCardsWidget settings={s} />
+    case 'orbit_carousel':
+      return <OrbitCarousel settings={s} />
     case 'deep_slider':
       return <DeepSlider settings={s} />
     case 'rebo_hero':
@@ -642,6 +663,13 @@ function renderWidget(instance, { articleSlot, settings, productContext } = {}) 
       return <VideoInstaWidget type={instance.type} settings={s} />
     case 'catalog':
       return <CatalogSlot />
+    case 'secondhand_market':
+    case 'marketplace':
+      return (
+        <ModuleGate moduleKey={SITE_MODULE_KEYS.SECONDHAND_MARKET}>
+          <SecondhandMarketWidget settings={s} />
+        </ModuleGate>
+      )
     case 'softapps_grid':
     case 'softapps_featured':
     case 'softapps_cta':
@@ -730,6 +758,8 @@ function renderWidget(instance, { articleSlot, settings, productContext } = {}) 
     case 'post_job_button':
     case 'post_job_cta':
       return <PostJobButtonWidget settings={s} />
+    case 'custom_button':
+      return <CustomButtonWidget settings={s} />
     case 'nav_bar':
     case 'header_menu':
     case 'hamburger_menu':

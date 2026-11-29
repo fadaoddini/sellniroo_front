@@ -272,6 +272,58 @@ function r4(prefix, n) {
  */
 export const SHOP_RECYCLER_PRESETS = [
   {
+    id: 'latest_float',
+    label: 'جدیدترین · شناور',
+    desc: 'مربع گوشه‌نرم، نصف تصویر بیرون‌زده از بالای کارت',
+    skeleton: 'float',
+    patch: {
+      recycler_preset: 'latest_float',
+      display_mode: 'recycler',
+      use_demo_data: false,
+      show_title: true,
+      title_text: 'جدیدترین محصولات',
+      show_more_link: true,
+      recycler_card_width: 176,
+      gap: 18,
+      card_style: 'elevated',
+      hover_effect: 'lift',
+      ...r4('card_radius', 20),
+      show_image: true,
+      image_shape: 'rounded',
+      image_placement: 'top',
+      image_size: 112,
+      image_ratio: '1_1',
+      image_overflow: 'half_top',
+      ...r4('image_radius', 18),
+      show_product_title: true,
+      show_lid: true,
+      show_price: true,
+      show_discount: true,
+      show_shop: false,
+      show_rating: true,
+      rating_style: 'badge',
+      rating_zone: 'near_price',
+      discount_zone: 'badge',
+      show_add_button: true,
+      show_like: false,
+      cta_style: 'solid',
+      actions_zone: 'bottom',
+      actions_align: 'stretch',
+      btn_height: 34,
+      ...r4('btn_radius', 12),
+      recycler_show_arrows: true,
+      recycler_arrow_place: 'outside',
+      recycler_arrow_style: 'circle',
+      recycler_arrow_match_height: false,
+      recycler_arrow_size: 40,
+      ...r4('recycler_arrow_radius', 999),
+      recycler_show_scrollbar: false,
+      padding_top: 16,
+      padding_bottom: 28,
+      _keep_image_style: true,
+    },
+  },
+  {
     id: 'rebo_style',
     label: 'ربواستایل',
     desc: 'فلش کنار عنوان، کارت نرم، تصویر گوشه‌گرد، دکمه سبز',
@@ -299,6 +351,7 @@ export const SHOP_RECYCLER_PRESETS = [
       image_radius_tr: 12,
       image_radius_br: 12,
       image_radius_bl: 12,
+      _keep_image_style: true,
       show_product_title: true,
       show_lid: true,
       lid_color: '#d1d1d1',
@@ -1125,32 +1178,28 @@ export function normalizeShopWidgetSettings(raw = {}, type = 'featured_products'
   if (type === 'products_recycler' && !(raw && raw.display_mode)) {
     s.display_mode = 'recycler'
   }
-  // جدیدترین محصولات: مربع گوشه‌نرم + نصف بیرون‌زده از بالای کارت
+  // جدیدترین محصولات: پیش‌فرض شناور فقط وقتی کاربر/اسکلتون هنوز مقدار نگذاشته
   if (type === 'latest_products') {
-    if (raw?._keep_image_style !== true) {
-      s.image_shape = 'rounded'
-      s.image_placement = 'top'
-      s.image_ratio = '1_1'
-      s.image_size = Math.max(96, Number(s.image_size) || 112)
+    if (raw?.display_mode == null) s.display_mode = 'recycler'
+    if (raw?.image_shape == null) s.image_shape = 'rounded'
+    if (raw?.image_placement == null) s.image_placement = 'top'
+    if (raw?.image_ratio == null) s.image_ratio = '1_1'
+    if (raw?.image_size == null) s.image_size = 112
+    if (raw?.image_radius == null) {
       s.image_radius = 18
       s.image_radius_tl = 18
       s.image_radius_tr = 18
       s.image_radius_br = 18
       s.image_radius_bl = 18
     }
-    // بیرون‌زدگی را همیشه اعمال کن مگر کاربر صریحاً «بدون بیرون‌زدگی» گذاشته باشد
-    if (raw?.image_overflow !== 'none') {
-      s.image_overflow = 'half_top'
+    if (raw?.image_overflow == null) s.image_overflow = 'half_top'
+    if (raw?.padding_bottom == null) s.padding_bottom = 28
+    if (raw?.padding_top == null) s.padding_top = 16
+    if (raw?.title_text == null || raw?.title_text === '') {
+      s.title_text = s.title_text || 'جدیدترین محصولات'
     }
-    // ارتفاع سکشن: فاصله بیشتر از پایین کارت‌ها
-    if (
-      raw?.padding_bottom == null ||
-      Number(raw.padding_bottom) <= 8
-    ) {
-      s.padding_bottom = 28
-    }
-    if (raw?.padding_top == null || Number(raw.padding_top) <= 8) {
-      s.padding_top = 16
+    if (raw?.recycler_preset == null && raw?.image_overflow == null) {
+      s.recycler_preset = 'latest_float'
     }
   }
   // محصولات مشابه همیشه ریسایکلر افقی (کارت تصویرکنارمتن)

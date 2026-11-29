@@ -62,6 +62,7 @@ import {
   fetchCorporateAppearance,
 } from "@/services/corporateAppearance";
 import { resolveProfileSystemId } from "@/services/profileSystem";
+import { resolveMediaUrl } from "@/utils/imageUrl";
 import NavCartIcon from "./NavCartIcon";
 import NavBarSearch from "./NavBarSearch";
 import styles from "./BreakingNews.module.css";
@@ -70,22 +71,9 @@ function resolveMenuIcon(name) {
   return resolveLucideIcon(name, Home);
 }
 
-/** مثل ویجت منو — مسیر لوگو را برای img/Image آماده می‌کند */
+/** مثل ویجت منو — مسیر نسبی /media را با baseUrl کامل می‌کند */
 function resolveBarLogoSrc(url) {
-  const raw = String(url || "").trim();
-  if (!raw) return "";
-  if (
-    raw.startsWith("http://") ||
-    raw.startsWith("https://") ||
-    raw.startsWith("data:") ||
-    raw.startsWith("/images/")
-  ) {
-    return raw;
-  }
-  const base = Config.baseUrl || "";
-  if (raw.startsWith("/media/")) return `${base}${raw}`;
-  if (raw.startsWith("media/")) return `${base}/${raw}`;
-  return raw;
+  return resolveMediaUrl(url) || "";
 }
 
 /** همان منطق LogoMark ویجت منو */
@@ -1084,7 +1072,13 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
             {!isMobile && isProfileOpen && (
               <div
                 className={`${styles.profileDropdown} ${styles.profileMenuSurface}`}
-                style={themedStyle || undefined}
+                style={{
+                  ...(themedStyle || {}),
+                  background: 'var(--bn-profile-menu-bg, var(--bn-drawer-bg, #fff))',
+                  color: 'var(--bn-profile-menu-text, inherit)',
+                  borderColor:
+                    'var(--bn-profile-menu-border, rgba(0,0,0,0.08))',
+                }}
                 role="menu"
               >
                 <ProfileMenu
@@ -1129,7 +1123,12 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
                       styles.profileMenuSurface,
                       profileClosing ? styles.dialogBoxOut : styles.dialogBoxIn,
                     ].join(" ")}
-                    style={themedStyle || undefined}
+                    style={{
+                      ...(themedStyle || {}),
+                      background:
+                        'var(--bn-profile-menu-bg, var(--bn-drawer-bg, #fff))',
+                      color: 'var(--bn-profile-menu-text, inherit)',
+                    }}
                     onClick={(e) => e.stopPropagation()}
                     role="dialog"
                     aria-modal="true"
@@ -1196,18 +1195,16 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
   const showLogo = configured && !!settings?.show_logo;
   const logoHref = (settings?.logo_href || "/").trim() || "/";
   const logoHeight = Math.max(16, Number(settings?.logo_height) || 40);
-  /* اولویت لوگوی /site-settings — بعد ظاهر شرکتی — بعد آپلود ویجت */
+  /* همیشه لوگوی مشترک تنظیمات سایت (منبع واحد با /site-settings) */
   const ssLogo = siteSettingsLogo || {};
   const rawLogoSrc =
     showLogo && brandReady
       ? resolveBarLogoSrc(
-          settings?.use_site_logo !== false
-            ? ssLogo.logo_display ||
-                ssLogo.logo_url ||
-                appearance.logo_display ||
-                appearance.logo_url ||
-                ""
-            : settings?.logo_url || "",
+          ssLogo.logo_display ||
+            ssLogo.logo_url ||
+            appearance.logo_display ||
+            appearance.logo_url ||
+            "",
         )
       : "";
   const logoSrc =
@@ -1457,7 +1454,7 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
       {configured && settings.show_hamburger && menuSheetOpen && portalReady
         ? createPortal(
             <div
-              className={styles.breakingNewsConfigured}
+              className={styles.menuPortalRoot}
               style={{
                 ...(themedStyle || {}),
                 "--bn-sheet-ms": `${sheetMs}ms`,

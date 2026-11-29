@@ -1,17 +1,21 @@
 /**
- * تم‌های ویجت منو (site_menu) — تم ۱ مدرسه، تم ۲ کاریابی، تم ۳ ربو + سفارشی
+ * تم‌های ویجت منو (site_menu) — پالت‌های استاندارد + تم‌های قدیمی + سفارشی
  */
 import {
   DEFAULT_SITE_TOP_NAV_WIDGET_SETTINGS,
   SITE_TOP_NAV_SHARED_ROOT_KEYS,
   normalizeSiteTopNavSettings,
 } from '@/config/siteTopNavWidgetSettings'
+import { SITE_MENU_PALETTE_THEMES } from './siteMenuPalettes'
 import BUILTIN_PRESETS from './siteMenuThemes.presets.json'
 
-export const SITE_MENU_BUILTIN_THEMES = (BUILTIN_PRESETS || []).map((t) => ({
-  ...t,
-  builtIn: true,
-}))
+export const SITE_MENU_BUILTIN_THEMES = [
+  ...SITE_MENU_PALETTE_THEMES,
+  ...(BUILTIN_PRESETS || []).map((t) => ({
+    ...t,
+    builtIn: true,
+  })),
+]
 
 export function cloneMenuThemeSettings(settings) {
   try {
@@ -29,7 +33,9 @@ export function applySiteMenuTheme(currentSettings, theme) {
       : {}
   const themeSettings = cloneMenuThemeSettings(theme?.settings || {})
   const preserved = {}
+  /* محتوا/لینک‌ها حفظ؛ رنگ‌ها و ظاهر پروفایل از تم بیاید */
   SITE_TOP_NAV_SHARED_ROOT_KEYS.forEach((k) => {
+    if (String(k).startsWith('color_')) return
     if (cur[k] !== undefined) preserved[k] = cur[k]
   })
 
@@ -123,4 +129,10 @@ export function listSiteMenuThemes(customList = []) {
     ...SITE_MENU_BUILTIN_THEMES,
     ...normalizeCustomSiteMenuThemes(customList),
   ]
+}
+
+export function findSiteMenuTheme(themeId, customList = []) {
+  const id = String(themeId || '')
+  if (!id) return null
+  return listSiteMenuThemes(customList).find((t) => t.id === id) || null
 }

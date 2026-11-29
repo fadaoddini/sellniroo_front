@@ -2,21 +2,42 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { ChevronDown, Smartphone } from 'lucide-react'
+import {
+  Eye,
+  LayoutTemplate,
+  Monitor,
+  Palette,
+  Smartphone,
+  Type,
+} from 'lucide-react'
 import {
   CTA_FONTS,
   CTA_LAYOUTS,
   CTA_MARGIN_FIELDS,
   CTA_SPACE_FIELDS,
+  CTA_THEME_FALLBACK_COLORS,
   DEFAULT_CTA_WIDGET_SETTINGS,
   normalizeCtaWidgetSettings,
 } from '@/config/ctaWidgetSettings'
+import WidgetCtaThemes from './WidgetCtaThemes'
 import styles from './AdminWeb.module.css'
+
+const TABS = [
+  { id: 'display', label: 'نمایش', Icon: Eye },
+  { id: 'layout', label: 'اسکلتون', Icon: LayoutTemplate },
+  { id: 'content', label: 'محتوا', Icon: Type },
+  { id: 'colors', label: 'رنگ', Icon: Palette },
+]
+
+/** ایران / ایران‌بولد / ایران‌اکسترا */
+const CTA_IRAN_FONTS = CTA_FONTS.filter((f) =>
+  ['iran', 'iran_bold', 'iran_extra'].includes(f.id),
+)
 
 function Toggle({ checked, onChange, label, hint }) {
   return (
-    <label className={styles.wsRow}>
-      <span className={styles.wsRowText}>
+    <label className={styles.bnToggle}>
+      <span className={styles.bnToggleText}>
         <span>{label}</span>
         {hint ? <small>{hint}</small> : null}
       </span>
@@ -34,9 +55,9 @@ function Toggle({ checked, onChange, label, hint }) {
 
 function PxField({ label, value, onChange, min = 0, max = 240 }) {
   return (
-    <label className={styles.wsPxField}>
+    <label className={styles.bnPx}>
       <span>{label}</span>
-      <span className={styles.wsPxInput}>
+      <span className={styles.bnPxBox}>
         <input
           type="number"
           min={min}
@@ -52,21 +73,63 @@ function PxField({ label, value, onChange, min = 0, max = 240 }) {
   )
 }
 
+function ColorRow({ label, value, onChange, allowTransparent = false }) {
+  const isTransparent = value === 'transparent'
+  const hex =
+    value && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) ? value : '#0b1220'
+  const colorVal =
+    hex.length === 4
+      ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`
+      : hex
+  return (
+    <div className={styles.bnColor}>
+      <span>{label}</span>
+      <div className={styles.bnColorControls}>
+        <input
+          type="color"
+          value={isTransparent ? '#0b1220' : colorVal}
+          disabled={isTransparent}
+          onChange={(e) => onChange(e.target.value)}
+          aria-label={label}
+        />
+        <input
+          type="text"
+          dir="ltr"
+          value={value || ''}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        {allowTransparent ? (
+          <button
+            type="button"
+            className={styles.wsTinyBtn}
+            onClick={() => onChange(isTransparent ? '#FEF3E2' : 'transparent')}
+          >
+            {isTransparent ? 'رنگ' : 'شفاف'}
+          </button>
+        ) : value ? (
+          <button type="button" className={styles.wsTinyBtn} onClick={() => onChange('')}>
+            ×
+          </button>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
 function Seg({ options, value, onChange, cols }) {
+  const n = cols || Math.min(options.length, 3)
   return (
     <div
-      className={styles.wsSeg}
-      style={{
-        gridTemplateColumns: `repeat(${cols || options.length}, 1fr)`,
-      }}
+      className={styles.bnSeg}
+      style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
     >
       {options.map((opt) => {
         const on = value === opt.id
         return (
           <button
-            key={opt.id}
+            key={String(opt.id)}
             type="button"
-            className={`${styles.wsSegBtn} ${on ? styles.wsSegBtnActive : ''}`}
+            className={`${styles.bnSegBtn} ${on ? styles.bnSegOn : ''}`}
             onClick={() => onChange(opt.id)}
           >
             {opt.label}
@@ -77,466 +140,501 @@ function Seg({ options, value, onChange, cols }) {
   )
 }
 
-function ColorRow({ label, value, onChange, allowTransparent = false }) {
-  const isTransparent = value === 'transparent'
-  const hex = value && /^#/.test(value) ? value : '#0b1220'
+function Section({ title, hint, children }) {
   return (
-    <div className={styles.wsColorRow}>
-      <span className={styles.wsColorRowLabel}>{label}</span>
-      <div className={styles.wsColorRowControls}>
-        <input
-          type="color"
-          className={styles.wsColorSwatch}
-          value={isTransparent ? '#0b1220' : hex}
-          disabled={isTransparent}
-          onChange={(e) => onChange(e.target.value)}
-          aria-label={label}
-        />
-        <input
-          type="text"
-          className={styles.wsColorHex}
-          dir="ltr"
-          value={value || ''}
-          placeholder="auto"
-          onChange={(e) => onChange(e.target.value)}
-        />
-        {allowTransparent ? (
-          <button
-            type="button"
-            className={`${styles.wsTinyBtn} ${
-              isTransparent ? styles.wsTinyBtnOn : ''
-            }`}
-            onClick={() => onChange(isTransparent ? '' : 'transparent')}
-          >
-            شفاف
-          </button>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
-function TextField({ label, value, onChange, placeholder }) {
-  return (
-    <label className={styles.wsPxField}>
-      <span>{label}</span>
-      <input
-        type="text"
-        className={styles.wsColorHex}
-        style={{ width: '100%', maxWidth: 'none' }}
-        value={value || ''}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    </label>
-  )
-}
-
-function Accordion({ id, title, openId, setOpenId, children }) {
-  const open = openId === id
-  return (
-    <div className={`${styles.wsAcc} ${open ? styles.wsAccOpen : ''}`}>
-      <button
-        type="button"
-        className={styles.wsAccHead}
-        onClick={() => setOpenId(open ? null : id)}
-        aria-expanded={open}
-      >
-        <span>{title}</span>
-        <ChevronDown size={14} />
-      </button>
-      {open ? <div className={styles.wsAccBody}>{children}</div> : null}
-    </div>
+    <section className={styles.bnSection}>
+      {title ? (
+        <header className={styles.bnSectionHead}>
+          <h4>{title}</h4>
+          {hint ? <p>{hint}</p> : null}
+        </header>
+      ) : null}
+      {children}
+    </section>
   )
 }
 
 export default function WidgetCtaSettings({ settings: raw, onChange }) {
   const settings = normalizeCtaWidgetSettings(
-    raw || DEFAULT_CTA_WIDGET_SETTINGS
+    raw || DEFAULT_CTA_WIDGET_SETTINGS,
   )
-  const [openId, setOpenId] = useState('display')
-  const patch = (key, value) => onChange({ [key]: value })
+  const [tab, setTab] = useState('display')
+  const patch = (key, value) => onChange?.({ [key]: value })
   const patchMany = (obj) => onChange?.(obj)
 
   return (
-    <div className={styles.wsMinimal}>
-      <div
-        className={`${styles.wsMobileCard} ${
-          settings.show_on_mobile ? '' : styles.wsMobileCardOff
-        }`}
-      >
-        <div className={styles.wsMobileMeta}>
-          <Smartphone size={15} strokeWidth={1.75} />
-          <div>
-            <strong>موبایل</strong>
-            <span>
-              {settings.show_on_mobile ? 'نمایش داده می‌شود' : 'مخفی زیر ۷۶۸px'}
+    <div className={styles.bnPanel}>
+      <WidgetCtaThemes
+        settings={raw || settings}
+        onChange={(next) => {
+          if (typeof onChange === 'function' && next && typeof next === 'object') {
+            onChange(next)
+          }
+        }}
+      />
+
+      <div className={styles.bnDeviceRow}>
+        {[
+          {
+            id: 'desktop',
+            label: 'دسکتاپ',
+            Icon: Monitor,
+            key: 'show_on_desktop',
+            on: settings.show_on_desktop !== false,
+          },
+          {
+            id: 'mobile',
+            label: 'موبایل',
+            Icon: Smartphone,
+            key: 'show_on_mobile',
+            on: settings.show_on_mobile,
+          },
+        ].map((d) => (
+          <button
+            key={d.id}
+            type="button"
+            className={`${styles.bnDeviceBtn} ${d.on ? styles.bnDeviceOn : ''}`}
+            onClick={() => patch(d.key, !d.on)}
+          >
+            <d.Icon size={14} strokeWidth={1.8} />
+            <span className={styles.bnDeviceMeta}>
+              <strong>{d.label}</strong>
+              <em>{d.on ? 'نمایش روشن' : 'مخفی'}</em>
             </span>
-          </div>
-        </div>
-        <span
-          className={`${styles.wsSwitch} ${
-            settings.show_on_mobile ? styles.wsSwitchOn : ''
-          }`}
-        >
-          <input
-            type="checkbox"
-            checked={!!settings.show_on_mobile}
-            onChange={(e) => patch('show_on_mobile', e.target.checked)}
-            aria-label="نمایش در موبایل"
-          />
-          <i />
-        </span>
+          </button>
+        ))}
       </div>
 
-      <Accordion id="content" title="محتوا" openId={openId} setOpenId={setOpenId}>
-        <div className={styles.wsLabelRow}>
-          <p className={styles.wsMiniLabel}>متن و کانال‌ها</p>
-          <Link href="/site-settings" className={styles.wsGhostLink}>
-            تنظیمات سایت
-          </Link>
-        </div>
-        <p className={styles.wsHint}>
-          عنوان، توضیح، تلفن و ایمیل از تنظیمات سایت خوانده می‌شود.
-        </p>
-        <div className={styles.wsLabelRow}>
-          <p className={styles.wsMiniLabel}>انواع درخواست</p>
-          <Link href="/request-types" className={styles.wsGhostLink}>
-            مدیریت و ایمپورت پیش‌فرض
-          </Link>
-        </div>
-        <p className={styles.wsHint}>
-          حداقل سه نوع با آیکون Lucide: همکاری، تبلیغات، مشاوره — از صفحهٔ مدیریت
-          ایمپورت کنید.
-        </p>
-        <TextField
-          label="متن بالای عنوان (eyebrow)"
-          value={settings.eyebrow_text}
-          onChange={(v) => patch('eyebrow_text', v)}
-          placeholder="ارتباط با سلنیرو"
-        />
-        <TextField
-          label="عنوان فرم"
-          value={settings.form_title}
-          onChange={(v) => patch('form_title', v)}
-          placeholder="فرم درخواست"
-        />
-        <TextField
-          label="زیرعنوان فرم"
-          value={settings.form_subtitle}
-          onChange={(v) => patch('form_subtitle', v)}
-          placeholder="در کمتر از یک دقیقه ارسال کنید"
-        />
-      </Accordion>
+      <div className={styles.bnTabs} role="tablist" aria-label="تنظیمات تماس و درخواست">
+        {TABS.map(({ id, label, Icon }) => {
+          const on = tab === id
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              className={`${styles.bnTab} ${on ? styles.bnTabOn : ''}`}
+              onClick={() => setTab(id)}
+              title={label}
+            >
+              <Icon size={14} strokeWidth={1.85} />
+              <span>{label}</span>
+            </button>
+          )
+        })}
+      </div>
 
-      <Accordion id="display" title="نمایش" openId={openId} setOpenId={setOpenId}>
-        <p className={styles.wsMiniLabel}>اسکلتون چیدمان (۴ حالت)</p>
-        <p className={styles.wsHint}>
-          افقی یا عمودی — با یک کلیک جای متن و فرم عوض می‌شود.
-        </p>
-        <div className={styles.wsPresetGrid}>
-          {CTA_LAYOUTS.map((preset) => {
-            const on = settings.layout === preset.id
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                className={`${styles.wsPresetCard} ${
-                  on ? styles.wsPresetCardOn : ''
-                }`}
-                onClick={() => patchMany({ layout: preset.id })}
+      <div className={styles.bnBody} role="tabpanel">
+        {tab === 'display' ? (
+          <div className={styles.bnStack}>
+            <Section title="عناصر سکشن">
+              <div className={styles.bnStack}>
+                <Toggle
+                  checked={!!settings.section_full}
+                  onChange={(v) => patch('section_full', v)}
+                  label="سکشن تمام‌عرض"
+                  hint="پس‌زمینه لب‌به‌لب صفحه"
+                />
+                <Toggle
+                  checked={!!settings.show_eyebrow}
+                  onChange={(v) => patch('show_eyebrow', v)}
+                  label="eyebrow"
+                />
+                <Toggle
+                  checked={!!settings.show_channels}
+                  onChange={(v) => patch('show_channels', v)}
+                  label="کانال‌های تماس"
+                />
+                <Toggle
+                  checked={!!settings.show_form}
+                  onChange={(v) => patch('show_form', v)}
+                  label="فرم درخواست"
+                />
+                <Toggle
+                  checked={!!settings.show_email_field}
+                  onChange={(v) => patch('show_email_field', v)}
+                  label="فیلد ایمیل"
+                />
+                <Toggle
+                  checked={!!settings.show_request_type}
+                  onChange={(v) => patch('show_request_type', v)}
+                  label="نوع درخواست"
+                />
+                <Toggle
+                  checked={!!settings.show_bg_grid}
+                  onChange={(v) => patch('show_bg_grid', v)}
+                  label="شبکه پس‌زمینه"
+                />
+                <Toggle
+                  checked={!!settings.show_bg_orb}
+                  onChange={(v) => patch('show_bg_orb', v)}
+                  label="نور تزئینی"
+                />
+                <Toggle
+                  checked={!!settings.form_shadow}
+                  onChange={(v) => patch('form_shadow', v)}
+                  label="سایه کارت فرم"
+                />
+              </div>
+            </Section>
+
+            <Section title="اندازه و فاصله">
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 8,
+                }}
               >
-                <div
-                  className={`${styles.wsPresetSkel} ${
-                    styles[`wsCtaSkel_${preset.skeleton}`] || ''
-                  }`}
-                  aria-hidden
-                >
-                  <i className={styles.wsCtaSkelInfo} />
-                  <i className={styles.wsCtaSkelForm} />
-                </div>
-                <strong>{preset.label}</strong>
-                <small>{preset.desc}</small>
-              </button>
-            )
-          })}
-        </div>
+                <PxField
+                  label="عرض محتوا"
+                  value={settings.max_width}
+                  onChange={(v) => patch('max_width', v)}
+                  min={560}
+                  max={1600}
+                />
+                <PxField
+                  label="فاصله ستون‌ها"
+                  value={settings.columns_gap}
+                  onChange={(v) => patch('columns_gap', v)}
+                  max={80}
+                />
+                <PxField
+                  label="سایز عنوان"
+                  value={settings.title_size}
+                  onChange={(v) => patch('title_size', v)}
+                  min={16}
+                  max={48}
+                />
+                <PxField
+                  label="سایز توضیح"
+                  value={settings.desc_size}
+                  onChange={(v) => patch('desc_size', v)}
+                  min={12}
+                  max={24}
+                />
+                <PxField
+                  label="گردی فرم"
+                  value={settings.form_radius}
+                  onChange={(v) => patch('form_radius', v)}
+                  max={40}
+                />
+                <PxField
+                  label="گردی دکمه"
+                  value={settings.button_radius}
+                  onChange={(v) => patch('button_radius', v)}
+                  max={28}
+                />
+                <PxField
+                  label="گردی اینپوت"
+                  value={settings.input_radius}
+                  onChange={(v) => patch('input_radius', v)}
+                  max={28}
+                />
+                <PxField
+                  label="پدینگ فرم"
+                  value={settings.form_padding}
+                  onChange={(v) => patch('form_padding', v)}
+                  max={48}
+                />
+              </div>
+            </Section>
 
-        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-          فونت عنوان
-        </p>
-        <Seg
-          options={CTA_FONTS}
-          value={settings.title_font || 'edameh'}
-          onChange={(v) => patch('title_font', v)}
-          cols={2}
-        />
-        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-          فونت متن / توضیح
-        </p>
-        <Seg
-          options={CTA_FONTS}
-          value={settings.body_font || 'iran'}
-          onChange={(v) => patch('body_font', v)}
-          cols={2}
-        />
-        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-          فونت فرم
-        </p>
-        <Seg
-          options={CTA_FONTS}
-          value={settings.form_font || 'iran'}
-          onChange={(v) => patch('form_font', v)}
-          cols={2}
-        />
+            <Section title="پدینگ سکشن">
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 8,
+                }}
+              >
+                {CTA_SPACE_FIELDS.map((f) => (
+                  <PxField
+                    key={f.key}
+                    label={f.label}
+                    value={settings[f.key]}
+                    onChange={(v) => patch(f.key, v)}
+                    max={200}
+                  />
+                ))}
+              </div>
+              <p className={styles.bnLabel} style={{ marginTop: 10 }}>
+                مارجین
+              </p>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 8,
+                }}
+              >
+                {CTA_MARGIN_FIELDS.map((f) => (
+                  <PxField
+                    key={f.key}
+                    label={f.label}
+                    value={settings[f.key]}
+                    onChange={(v) => patch(f.key, v)}
+                    max={120}
+                  />
+                ))}
+              </div>
+            </Section>
 
-        <div className={styles.wsStack}>
-          <Toggle
-            checked={!!settings.section_full}
-            onChange={(v) => patch('section_full', v)}
-            label="سکشن تمام‌عرض"
-            hint="پس‌زمینه لبه به لبه صفحه"
-          />
-          <Toggle
-            checked={!!settings.show_eyebrow}
-            onChange={(v) => patch('show_eyebrow', v)}
-            label="نمایش eyebrow"
-          />
-          <Toggle
-            checked={!!settings.show_channels}
-            onChange={(v) => patch('show_channels', v)}
-            label="نمایش کانال‌های تماس"
-          />
-          <Toggle
-            checked={!!settings.show_form}
-            onChange={(v) => patch('show_form', v)}
-            label="نمایش فرم درخواست"
-          />
-          <Toggle
-            checked={!!settings.show_email_field}
-            onChange={(v) => patch('show_email_field', v)}
-            label="فیلد ایمیل در فرم"
-          />
-          <Toggle
-            checked={!!settings.show_request_type}
-            onChange={(v) => patch('show_request_type', v)}
-            label="انتخاب نوع درخواست"
-          />
-          <Toggle
-            checked={!!settings.show_bg_grid}
-            onChange={(v) => patch('show_bg_grid', v)}
-            label="شبکه پس‌زمینه"
-          />
-          <Toggle
-            checked={!!settings.show_bg_orb}
-            onChange={(v) => patch('show_bg_orb', v)}
-            label="نور تزئینی پس‌زمینه"
-          />
-        </div>
-      </Accordion>
+            <Section title="فونت" hint="ایران · ایران‌بولد · ایران‌اکسترا">
+              <p className={styles.bnLabel}>عنوان</p>
+              <Seg
+                options={CTA_IRAN_FONTS}
+                value={
+                  ['iran', 'iran_bold', 'iran_extra'].includes(settings.title_font)
+                    ? settings.title_font
+                    : 'iran_extra'
+                }
+                onChange={(v) => patch('title_font', v)}
+                cols={3}
+              />
+              <p className={styles.bnLabel} style={{ marginTop: 10 }}>
+                متن
+              </p>
+              <Seg
+                options={CTA_IRAN_FONTS}
+                value={
+                  ['iran', 'iran_bold', 'iran_extra'].includes(settings.body_font)
+                    ? settings.body_font
+                    : 'iran'
+                }
+                onChange={(v) => patch('body_font', v)}
+                cols={3}
+              />
+              <p className={styles.bnLabel} style={{ marginTop: 10 }}>
+                فرم
+              </p>
+              <Seg
+                options={CTA_IRAN_FONTS}
+                value={
+                  ['iran', 'iran_bold', 'iran_extra'].includes(settings.form_font)
+                    ? settings.form_font
+                    : 'iran_bold'
+                }
+                onChange={(v) => patch('form_font', v)}
+                cols={3}
+              />
+            </Section>
+          </div>
+        ) : null}
 
-      <Accordion id="colors" title="رنگ‌ها" openId={openId} setOpenId={setOpenId}>
-        <div className={styles.wsStack}>
-          <Toggle
-            checked={!!settings.use_site_theme}
-            onChange={(v) => patch('use_site_theme', v)}
-            label="تم سایت (کرم و طلایی)"
-            hint="#FEF3E2 · #F4AE52 · #D4621A · #2A1A0E"
-          />
-        </div>
-        {settings.use_site_theme ? (
-          <p className={styles.wsHint}>
-            بک‌گراند تیره #2A1A0E، فرم روشن #FEF3E2، اکسنت #F4AE52 و #D4621A.
-            برای رنگ‌های دستی این گزینه را خاموش کنید.
-          </p>
-        ) : (
-          <>
-            <ColorRow
-              label="پس‌زمینه شروع"
-              value={settings.bg_from}
-              onChange={(v) => patch('bg_from', v)}
-            />
-            <ColorRow
-              label="پس‌زمینه پایان"
-              value={settings.bg_to}
-              onChange={(v) => patch('bg_to', v)}
-            />
-            <ColorRow
-              label="نور گرادیان"
-              value={settings.bg_accent}
-              onChange={(v) => patch('bg_accent', v)}
-            />
-            <ColorRow
-              label="رنگ عنوان"
-              value={settings.title_color}
-              onChange={(v) => patch('title_color', v)}
-            />
-            <ColorRow
-              label="رنگ متن"
-              value={settings.text_color}
-              onChange={(v) => patch('text_color', v)}
-            />
-            <ColorRow
-              label="رنگ متن ثانویه"
-              value={settings.muted_color}
-              onChange={(v) => patch('muted_color', v)}
-            />
-            <ColorRow
-              label="اکسنت"
-              value={settings.accent_color}
-              onChange={(v) => patch('accent_color', v)}
-            />
-            <ColorRow
-              label="اکسنت تیره"
-              value={settings.accent_deep}
-              onChange={(v) => patch('accent_deep', v)}
-            />
-            <ColorRow
-              label="کارت فرم (شروع)"
-              value={settings.card_from}
-              onChange={(v) => patch('card_from', v)}
-            />
-            <ColorRow
-              label="کارت فرم (پایان)"
-              value={settings.card_to}
-              onChange={(v) => patch('card_to', v)}
-            />
-            <ColorRow
-              label="بردر کارت"
-              value={settings.card_border}
-              onChange={(v) => patch('card_border', v)}
-            />
-            <ColorRow
-              label="پس‌زمینه اینپوت"
-              value={settings.input_bg}
-              onChange={(v) => patch('input_bg', v)}
-            />
-            <ColorRow
-              label="بردر اینپوت"
-              value={settings.input_border}
-              onChange={(v) => patch('input_border', v)}
-            />
-            <ColorRow
-              label="دکمه ارسال (شروع)"
-              value={settings.button_from}
-              onChange={(v) => patch('button_from', v)}
-            />
-            <ColorRow
-              label="دکمه ارسال (پایان)"
-              value={settings.button_to}
-              onChange={(v) => patch('button_to', v)}
-            />
-            <ColorRow
-              label="متن دکمه"
-              value={settings.button_text}
-              onChange={(v) => patch('button_text', v)}
-            />
-            <ColorRow
-              label="پس‌زمینه کانال تماس"
-              value={settings.channel_bg}
-              onChange={(v) => patch('channel_bg', v)}
-            />
-          </>
-        )}
-      </Accordion>
+        {tab === 'layout' ? (
+          <div className={styles.bnStack}>
+            <Section
+              title="اسکلتون چیدمان"
+              hint="با یک کلیک جای متن و فرم عوض می‌شود."
+            >
+              <div className={styles.wsPresetGrid}>
+                {CTA_LAYOUTS.map((preset) => {
+                  const on = settings.layout === preset.id
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`${styles.wsPresetCard} ${
+                        on ? styles.wsPresetCardOn : ''
+                      }`}
+                      onClick={() => patchMany({ layout: preset.id })}
+                    >
+                      <div
+                        className={`${styles.wsPresetSkel} ${
+                          styles[`wsCtaSkel_${preset.skeleton}`] || ''
+                        }`}
+                        aria-hidden
+                      >
+                        <i className={styles.wsCtaSkelInfo} />
+                        <i className={styles.wsCtaSkelForm} />
+                      </div>
+                      <strong>{preset.label}</strong>
+                      <small>{preset.desc}</small>
+                    </button>
+                  )
+                })}
+              </div>
+            </Section>
+          </div>
+        ) : null}
 
-      <Accordion id="type" title="تایپوگرافی و فرم" openId={openId} setOpenId={setOpenId}>
-        <div className={styles.wsPxGrid}>
-          <PxField
-            label="سایز عنوان"
-            value={settings.title_size}
-            onChange={(v) => patch('title_size', v)}
-            min={16}
-            max={48}
-          />
-          <PxField
-            label="سایز توضیح"
-            value={settings.desc_size}
-            onChange={(v) => patch('desc_size', v)}
-            min={12}
-            max={24}
-          />
-          <PxField
-            label="عرض محتوا"
-            value={settings.max_width}
-            onChange={(v) => patch('max_width', v)}
-            min={640}
-            max={1600}
-          />
-          <PxField
-            label="فاصله دو ستون"
-            value={settings.columns_gap}
-            onChange={(v) => patch('columns_gap', v)}
-            max={80}
-          />
-          <PxField
-            label="گردی فرم"
-            value={settings.form_radius}
-            onChange={(v) => patch('form_radius', v)}
-            max={40}
-          />
-          <PxField
-            label="گردی اینپوت"
-            value={settings.input_radius}
-            onChange={(v) => patch('input_radius', v)}
-            max={28}
-          />
-          <PxField
-            label="گردی دکمه"
-            value={settings.button_radius}
-            onChange={(v) => patch('button_radius', v)}
-            max={28}
-          />
-          <PxField
-            label="گردی کانال"
-            value={settings.channel_radius}
-            onChange={(v) => patch('channel_radius', v)}
-            max={28}
-          />
-          <PxField
-            label="پدینگ فرم"
-            value={settings.form_padding}
-            onChange={(v) => patch('form_padding', v)}
-            max={48}
-          />
-        </div>
-        <div className={styles.wsStack}>
-          <Toggle
-            checked={!!settings.form_shadow}
-            onChange={(v) => patch('form_shadow', v)}
-            label="سایه کارت فرم"
-          />
-        </div>
-      </Accordion>
+        {tab === 'content' ? (
+          <div className={styles.bnStack}>
+            <Section title="متن ویجت">
+              <div className={styles.bnStack}>
+                <label className={styles.bnField}>
+                  <span>eyebrow</span>
+                  <input
+                    type="text"
+                    value={settings.eyebrow_text || ''}
+                    placeholder="ارتباط با سلنیرو"
+                    onChange={(e) => patch('eyebrow_text', e.target.value)}
+                  />
+                </label>
+                <label className={styles.bnField}>
+                  <span>عنوان فرم</span>
+                  <input
+                    type="text"
+                    value={settings.form_title || ''}
+                    placeholder="فرم درخواست"
+                    onChange={(e) => patch('form_title', e.target.value)}
+                  />
+                </label>
+                <label className={styles.bnField}>
+                  <span>زیرعنوان فرم</span>
+                  <input
+                    type="text"
+                    value={settings.form_subtitle || ''}
+                    placeholder="در کمتر از یک دقیقه ارسال کنید"
+                    onChange={(e) => patch('form_subtitle', e.target.value)}
+                  />
+                </label>
+              </div>
+            </Section>
+            <Section
+              title="منبع داده"
+              hint="عنوان، تلفن و ایمیل از تنظیمات سایت می‌آید."
+            >
+              <div className={styles.bnStack}>
+                <Link href="/site-settings" className={styles.wsGhostLink}>
+                  تنظیمات سایت
+                </Link>
+                <Link href="/request-types" className={styles.wsGhostLink}>
+                  مدیریت انواع درخواست
+                </Link>
+              </div>
+            </Section>
+          </div>
+        ) : null}
 
-      <Accordion id="space" title="فاصله (px)" openId={openId} setOpenId={setOpenId}>
-        <p className={styles.wsMiniLabel}>Padding سکشن</p>
-        <div className={styles.wsPxGrid}>
-          {CTA_SPACE_FIELDS.map((f) => (
-            <PxField
-              key={f.key}
-              label={f.label}
-              value={settings[f.key]}
-              onChange={(v) => patch(f.key, v)}
-              max={200}
-            />
-          ))}
-        </div>
-        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-          Margin
-        </p>
-        <div className={styles.wsPxGrid}>
-          {CTA_MARGIN_FIELDS.map((f) => (
-            <PxField
-              key={f.key}
-              label={f.label}
-              value={settings[f.key]}
-              onChange={(v) => patch(f.key, v)}
-              max={120}
-            />
-          ))}
-        </div>
-      </Accordion>
+        {tab === 'colors' ? (
+          <div className={styles.bnStack}>
+            <Section
+              title="رنگ دستی"
+              hint="با انتخاب تم از بالا، رنگ‌ها یکجا اعمال می‌شوند. برای ویرایش دستی، تم سایت را خاموش کنید."
+            >
+              <Toggle
+                checked={!!settings.use_site_theme}
+                onChange={(v) =>
+                  patchMany({
+                    use_site_theme: v,
+                    theme_id: v ? 'cta_site_cream' : settings.theme_id || '',
+                  })
+                }
+                label="تم سایت (کرم و طلایی)"
+                hint="#FEF3E2 · #F4AE52 · #D4621A · #2A1A0E"
+              />
+            </Section>
+            {!settings.use_site_theme ? (
+              <>
+                <Section title="پس‌زمینه">
+                  <div className={styles.bnStack}>
+                    <ColorRow
+                      label="شروع"
+                      value={settings.bg_from}
+                      onChange={(v) => patch('bg_from', v)}
+                    />
+                    <ColorRow
+                      label="پایان"
+                      value={settings.bg_to}
+                      onChange={(v) => patch('bg_to', v)}
+                    />
+                    <ColorRow
+                      label="نور گرادیان"
+                      value={settings.bg_accent}
+                      onChange={(v) => patch('bg_accent', v)}
+                    />
+                  </div>
+                </Section>
+                <Section title="متن">
+                  <div className={styles.bnStack}>
+                    <ColorRow
+                      label="عنوان"
+                      value={settings.title_color}
+                      onChange={(v) => patch('title_color', v)}
+                    />
+                    <ColorRow
+                      label="متن"
+                      value={settings.text_color}
+                      onChange={(v) => patch('text_color', v)}
+                    />
+                    <ColorRow
+                      label="ثانویه"
+                      value={settings.muted_color}
+                      onChange={(v) => patch('muted_color', v)}
+                    />
+                    <ColorRow
+                      label="اکسنت"
+                      value={settings.accent_color}
+                      onChange={(v) => patch('accent_color', v)}
+                    />
+                    <ColorRow
+                      label="اکسنت تیره"
+                      value={settings.accent_deep}
+                      onChange={(v) => patch('accent_deep', v)}
+                    />
+                  </div>
+                </Section>
+                <Section title="فرم و دکمه">
+                  <div className={styles.bnStack}>
+                    <ColorRow
+                      label="کارت (شروع)"
+                      value={settings.card_from}
+                      onChange={(v) => patch('card_from', v)}
+                    />
+                    <ColorRow
+                      label="کارت (پایان)"
+                      value={settings.card_to}
+                      onChange={(v) => patch('card_to', v)}
+                    />
+                    <ColorRow
+                      label="بردر کارت"
+                      value={settings.card_border}
+                      onChange={(v) => patch('card_border', v)}
+                      allowTransparent
+                    />
+                    <ColorRow
+                      label="اینپوت"
+                      value={settings.input_bg}
+                      onChange={(v) => patch('input_bg', v)}
+                    />
+                    <ColorRow
+                      label="دکمه (شروع)"
+                      value={settings.button_from}
+                      onChange={(v) => patch('button_from', v)}
+                    />
+                    <ColorRow
+                      label="دکمه (پایان)"
+                      value={settings.button_to}
+                      onChange={(v) => patch('button_to', v)}
+                    />
+                    <ColorRow
+                      label="متن دکمه"
+                      value={settings.button_text}
+                      onChange={(v) => patch('button_text', v)}
+                    />
+                    <ColorRow
+                      label="کانال تماس"
+                      value={settings.channel_bg}
+                      onChange={(v) => patch('channel_bg', v)}
+                    />
+                  </div>
+                </Section>
+              </>
+            ) : (
+              <p className={styles.bnHint}>
+                پیش‌فرض سایت:{' '}
+                {Object.values(CTA_THEME_FALLBACK_COLORS)
+                  .filter((c) => String(c).startsWith('#'))
+                  .slice(0, 4)
+                  .join(' · ')}
+              </p>
+            )}
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }

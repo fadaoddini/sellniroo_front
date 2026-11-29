@@ -85,6 +85,13 @@ export const PROFILE_SECTION_DEFS = [
     moduleKey: SITE_MODULE_KEYS.SOFTAPPS,
     defaultOn: true,
   },
+  {
+    id: 'marketplace',
+    label: 'بازارچه دست دوم',
+    desc: 'آگهی‌های من و پیشنهادهای قیمت',
+    moduleKey: SITE_MODULE_KEYS.SECONDHAND_MARKET,
+    defaultOn: true,
+  },
 ]
 
 /** سیستم اصلی پروفایل */

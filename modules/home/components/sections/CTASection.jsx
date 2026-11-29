@@ -514,6 +514,7 @@ export default function ContactSection({
         styles.contact,
         ws.section_full ? styles.contactBleed : '',
         ws.show_on_mobile === false ? styles.hideOnMobile : '',
+        ws.show_on_desktop === false ? styles.hideOnDesktop : '',
       ]
         .filter(Boolean)
         .join(' ')}

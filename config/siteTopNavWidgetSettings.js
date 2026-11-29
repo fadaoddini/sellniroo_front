@@ -31,7 +31,7 @@ export const SITE_TOP_NAV_MARGIN_FIELDS = [
   { key: 'margin_left', label: 'چپ' },
 ]
 
-export const SITE_TOP_NAV_COLOR_FIELDS = [
+export const SITE_TOP_NAV_BAR_COLORS = [
   { key: 'color_bg', label: 'پس‌زمینه' },
   { key: 'color_text', label: 'متن لینک' },
   { key: 'color_icon', label: 'آیکن' },
@@ -40,8 +40,40 @@ export const SITE_TOP_NAV_COLOR_FIELDS = [
   { key: 'color_border', label: 'بردر' },
   { key: 'color_cta_bg', label: 'دکمه CTA — پس‌زمینه' },
   { key: 'color_cta_text', label: 'دکمه CTA — متن' },
-  { key: 'color_drawer_bg', label: 'پس‌زمینه کشو' },
   { key: 'color_hamburger', label: 'همبرگری' },
+]
+
+export const SITE_TOP_NAV_DRAWER_COLORS = [
+  { key: 'color_drawer_bg', label: 'پس‌زمینه کشو' },
+  { key: 'color_drawer_text', label: 'متن کشو' },
+  { key: 'color_drawer_icon', label: 'آیکن کشو' },
+  { key: 'color_drawer_hover_bg', label: 'هاور کشو — پس‌زمینه' },
+  { key: 'color_drawer_hover_text', label: 'هاور کشو — متن' },
+]
+
+export const SITE_TOP_NAV_PROFILE_COLORS = [
+  { key: 'color_date', label: 'تاریخ' },
+  { key: 'color_profile_bg', label: 'پس‌زمینه پروفایل' },
+  { key: 'color_profile_text', label: 'متن پروفایل' },
+  { key: 'color_avatar_border', label: 'حاشیه آواتار' },
+  { key: 'color_btn_bg', label: 'دکمه مهمان — پس‌زمینه' },
+  { key: 'color_btn_text', label: 'دکمه مهمان — متن' },
+]
+
+export const SITE_TOP_NAV_PROFILE_MENU_COLORS = [
+  { key: 'color_profile_menu_bg', label: 'پس‌زمینه منو' },
+  { key: 'color_profile_menu_border', label: 'حاشیه منو' },
+  { key: 'color_profile_menu_text', label: 'متن و لینک‌ها' },
+  { key: 'color_profile_menu_muted', label: 'متن فرعی' },
+  { key: 'color_profile_menu_icon', label: 'آیکن‌ها' },
+  { key: 'color_profile_menu_hover_bg', label: 'هاور — پس‌زمینه' },
+  { key: 'color_profile_menu_hover_text', label: 'هاور — متن' },
+  { key: 'color_profile_menu_divider', label: 'خط جداکننده' },
+]
+
+export const SITE_TOP_NAV_COLOR_FIELDS = [
+  ...SITE_TOP_NAV_BAR_COLORS,
+  ...SITE_TOP_NAV_DRAWER_COLORS,
 ]
 
 export const SITE_TOP_NAV_RADIUS_CORNERS = [
@@ -86,6 +118,7 @@ export const SITE_TOP_NAV_SHARED_ROOT_KEYS = new Set([
   'show_on_mobile',
   'show_on_desktop',
   'use_site_logo',
+  'logo_url',
   'logo_href',
   'site_name_fa',
   'site_name_en',
@@ -126,6 +159,14 @@ export const SITE_TOP_NAV_SHARED_ROOT_KEYS = new Set([
   'color_avatar_border',
   'color_btn_bg',
   'color_btn_text',
+  'color_profile_menu_bg',
+  'color_profile_menu_border',
+  'color_profile_menu_text',
+  'color_profile_menu_muted',
+  'color_profile_menu_icon',
+  'color_profile_menu_hover_bg',
+  'color_profile_menu_hover_text',
+  'color_profile_menu_divider',
   /** شناسه تم اعمال‌شده از کتابخانه تم منو */
   'theme_id',
 ])
@@ -163,6 +204,7 @@ export const DEFAULT_SITE_TOP_NAV_WIDGET_SETTINGS = {
   show_on_mobile: true,
   show_on_desktop: true,
   use_site_logo: true,
+  logo_url: '',
   logo_href: '/',
   site_name_fa: '',
   site_name_en: '',
@@ -220,7 +262,35 @@ export const DEFAULT_SITE_TOP_NAV_WIDGET_SETTINGS = {
   color_cta_bg: '#D4621A',
   color_cta_text: '#FEF3E2',
   color_drawer_bg: '#0f1115',
+  color_drawer_text: '#e8eaed',
+  color_drawer_icon: '#f4f5f7',
+  color_drawer_hover_bg: 'rgba(255,255,255,0.08)',
+  color_drawer_hover_text: '#ffffff',
   color_hamburger: '#ffffff',
+
+  show_date: false,
+  date_font_size: 11,
+  date_font_weight: 400,
+  profile_mode: 'hidden',
+  avatar_shape: 'circle',
+  guest_visible: true,
+  guest_label: 'ورود',
+  guest_icon: 'LogIn',
+  guest_href: '/login',
+  color_date: '#a7f3d0',
+  color_profile_bg: 'transparent',
+  color_profile_text: '#ffffff',
+  color_avatar_border: '#10b981',
+  color_btn_bg: '#046c4e',
+  color_btn_text: '#ffffff',
+  color_profile_menu_bg: '',
+  color_profile_menu_border: '',
+  color_profile_menu_text: '',
+  color_profile_menu_muted: '',
+  color_profile_menu_icon: '',
+  color_profile_menu_hover_bg: '',
+  color_profile_menu_hover_text: '',
+  color_profile_menu_divider: '',
 }
 
 /** پیش‌فرض موبایل هنگام ساخت ویجت */
@@ -267,6 +337,10 @@ export const DEFAULT_SITE_TOP_NAV_MOBILE = {
   color_cta_bg: '#D4621A',
   color_cta_text: '#FEF3E2',
   color_drawer_bg: '#0f1115',
+  color_drawer_text: '#e8eaed',
+  color_drawer_icon: '#f4f5f7',
+  color_drawer_hover_bg: 'rgba(255,255,255,0.08)',
+  color_drawer_hover_text: '#ffffff',
   color_hamburger: '#ffffff',
 }
 
@@ -365,6 +439,7 @@ function coerceSiteTopNavSettings(merged, rawRoot = {}) {
     rawRoot.use_site_logo === undefined
       ? true
       : !!rawRoot.use_site_logo
+  s.logo_url = String(rawRoot.logo_url ?? s.logo_url ?? '').trim()
   s.logo_href = String((rawRoot.logo_href ?? s.logo_href) || '/').trim() || '/'
   s.site_name_fa = String((rawRoot.site_name_fa ?? s.site_name_fa) || '')
     .trim()
@@ -421,6 +496,14 @@ function coerceSiteTopNavSettings(merged, rawRoot = {}) {
     'color_avatar_border',
     'color_btn_bg',
     'color_btn_text',
+    'color_profile_menu_bg',
+    'color_profile_menu_border',
+    'color_profile_menu_text',
+    'color_profile_menu_muted',
+    'color_profile_menu_icon',
+    'color_profile_menu_hover_bg',
+    'color_profile_menu_hover_text',
+    'color_profile_menu_divider',
   ].forEach((k) => {
     if (rawRoot[k] !== undefined) s[k] = rawRoot[k]
   })
@@ -584,6 +667,22 @@ export function siteTopNavCssVars(settings, opts = {}) {
     '--stn-cta-bg': s.color_cta_bg,
     '--stn-cta-text': s.color_cta_text,
     '--stn-drawer-bg': s.color_drawer_bg,
+    '--stn-drawer-text':
+      s.color_drawer_text ||
+      s.color_profile_menu_text ||
+      s.color_text,
+    '--stn-drawer-icon':
+      s.color_drawer_icon ||
+      s.color_profile_menu_icon ||
+      s.color_icon,
+    '--stn-drawer-hover-bg':
+      s.color_drawer_hover_bg ||
+      s.color_profile_menu_hover_bg ||
+      'rgba(255,255,255,0.08)',
+    '--stn-drawer-hover-text':
+      s.color_drawer_hover_text ||
+      s.color_profile_menu_hover_text ||
+      s.color_hover,
     '--stn-hamburger': s.color_hamburger,
     '--stn-shadow': s.shadow
       ? '0 10px 40px rgba(0, 0, 0, 0.35)'
@@ -601,6 +700,7 @@ export function createDefaultSiteTopNavSettings() {
     show_on_mobile: true,
     show_on_desktop: true,
     use_site_logo: true,
+    logo_url: '',
     logo_href: '/',
     site_name_fa: '',
     site_name_en: '',

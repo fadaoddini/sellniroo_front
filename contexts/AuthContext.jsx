@@ -63,6 +63,14 @@ const PUBLIC_PATHS = [
   "/companies/",
   "/shop",
   "/shop/",
+  "/bazar2",
+  "/bazar2/",
+  "/gharardad",
+  "/gharardad/",
+  "/mosharekat",
+  "/mosharekat/",
+  "/wechsler",
+  "/wechsler/",
   "/cart",
   "/cart/",
   "/booking",
@@ -85,6 +93,10 @@ const isPublicPath = (pathname) => {
   if (pathname.startsWith("/jobs/")) return true;
   if (pathname.startsWith("/companies/")) return true;
   if (pathname.startsWith("/shop/")) return true;
+  if (pathname.startsWith("/bazar2")) return true;
+  if (pathname.startsWith("/gharardad")) return true;
+  if (pathname.startsWith("/mosharekat")) return true;
+  if (pathname.startsWith("/wechsler")) return true;
   if (pathname.startsWith("/cart")) return true;
   if (pathname.startsWith("/booking")) return true;
   if (pathname.startsWith("/repairs")) return true;

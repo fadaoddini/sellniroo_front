@@ -1,0 +1,68 @@
+import {
+  BookOpen,
+  Boxes,
+  Briefcase,
+  Building2,
+  CalendarClock,
+  Cpu,
+  Dumbbell,
+  GraduationCap,
+  HandCoins,
+  HeartPulse,
+  Hospital,
+  Layers,
+  LayoutGrid,
+  Newspaper,
+  Palette,
+  Puzzle,
+  Rocket,
+  Scissors,
+  Shield,
+  ShoppingBag,
+  Sparkles,
+  Sprout,
+  Star,
+  Stethoscope,
+  Store,
+  Tags,
+  Warehouse,
+  Wrench,
+} from 'lucide-react'
+
+/** آیکون‌های مجاز دسته — همگام با بک‌اند ALLOWED_CATEGORY_ICONS */
+export const CATEGORY_ICON_MAP = {
+  Store,
+  LayoutGrid,
+  Newspaper,
+  Building2,
+  GraduationCap,
+  BookOpen,
+  Cpu,
+  Wrench,
+  Dumbbell,
+  Scissors,
+  Stethoscope,
+  Puzzle,
+  Sparkles,
+  Briefcase,
+  Boxes,
+  Sprout,
+  HandCoins,
+  Warehouse,
+  Palette,
+  CalendarClock,
+  HeartPulse,
+  Hospital,
+  ShoppingBag,
+  Tags,
+  Layers,
+  Rocket,
+  Shield,
+  Star,
+}
+
+export const CATEGORY_ICON_OPTIONS = Object.keys(CATEGORY_ICON_MAP)
+
+export function resolveCategoryIcon(name) {
+  return CATEGORY_ICON_MAP[name] || Sparkles
+}

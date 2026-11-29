@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Plus,
   Trash2,
@@ -39,7 +39,13 @@ import {
   normalizePageChrome,
   withPageChrome,
 } from '@/config/siteChrome'
+import {
+  getLayoutContentTheme,
+  pageContentThemeToCssVars,
+  withLayoutContentTheme,
+} from '@/config/pageContentThemes'
 import PageChromeOptIn from './PageChromeOptIn'
+import PageContentThemeOptIn from './PageContentThemeOptIn'
 import { getShopLayoutModeDef } from '@/config/shopLayoutModes'
 import {
   createDefaultModulePageLayout,
@@ -83,6 +89,8 @@ import { widgetMeta } from '@/config/pageBuilderWidgets'
 import { isNavWidgetType } from '@/config/navWidgetSettings'
 import { isSiteTopNavWidgetType } from '@/config/siteTopNavWidgetSettings'
 import { isPostJobButtonWidgetType } from '@/config/postJobButtonWidgetSettings'
+import { isCustomButtonWidgetType } from '@/config/customButtonWidgetSettings'
+import { isSecondhandMarketWidgetType } from '@/config/secondhandMarketWidgetSettings'
 import { isSliderWidgetType } from '@/config/sliderWidgetSettings'
 import { isNewsWidgetType } from '@/config/newsWidgetSettings'
 import { isCtaWidgetType } from '@/config/ctaWidgetSettings'
@@ -105,10 +113,13 @@ import WidgetNavSettings from './WidgetNavSettings'
 import WidgetSliderSettings from './WidgetSliderSettings'
 import WidgetSiteTopNavSettings from './WidgetSiteTopNavSettings'
 import WidgetPostJobButtonSettings from './WidgetPostJobButtonSettings'
+import WidgetCustomButtonSettings from './WidgetCustomButtonSettings'
+import WidgetSecondhandMarketSettings from './WidgetSecondhandMarketSettings'
 import WidgetNewsSettings from './WidgetNewsSettings'
 import WidgetCtaSettings from './WidgetCtaSettings'
 import WidgetJobBoardSettings from './WidgetJobBoardSettings'
 import WidgetShopSettings from './WidgetShopSettings'
+import WidgetLatestProductsSettings from './WidgetLatestProductsSettings'
 import WidgetShopSearchSettings from './WidgetShopSearchSettings'
 import WidgetSoftAppsSettings from './WidgetSoftAppsSettings'
 import WidgetRepairsSettings from './WidgetRepairsSettings'
@@ -120,6 +131,8 @@ import WidgetBookingLookupSettings from './WidgetBookingLookupSettings'
 import WidgetReboSettings from './WidgetReboSettings'
 import WidgetDeepSliderSettings from './WidgetDeepSliderSettings'
 import { isDeepSliderWidgetType } from '@/config/deepSliderSettings'
+import WidgetOrbitCarouselSettings from './WidgetOrbitCarouselSettings'
+import { isOrbitCarouselWidgetType } from '@/config/orbitCarouselWidgetSettings'
 import WidgetNobatSettings from './WidgetNobatSettings'
 import WidgetSadraPixelSettings from './WidgetSadraPixelSettings'
 import WidgetFeatureCardsSettings from './WidgetFeatureCardsSettings'
@@ -398,6 +411,13 @@ export default function SiteSkeletonStudio({
     JSON.stringify(normalizeLayout(layout)) !==
     JSON.stringify(normalizeLayout(savedLayout))
 
+  const pageThemeVars = useMemo(() => {
+    if (!showChromeOptIn) return null
+    const theme = getLayoutContentTheme(layout)
+    if (!theme) return null
+    return pageContentThemeToCssVars(theme)
+  }, [layout, showChromeOptIn])
+
   useEffect(() => {
     setModuleMap(moduleMapProp || {})
   }, [moduleMapProp])
@@ -553,6 +573,13 @@ export default function SiteSkeletonStudio({
     setMsg(null)
   }
 
+  const onContentThemeChange = (theme) => {
+    const next = withLayoutContentTheme(layoutRef.current, theme)
+    layoutRef.current = next
+    setLayout(next)
+    setMsg(null)
+  }
+
   const onPickWidget = (type) => {
     if (!picker) return
     updateRow(picker.sectionId, (sec) =>
@@ -629,18 +656,26 @@ export default function SiteSkeletonStudio({
       </div>
 
       {showChromeOptIn && !isChromeStudio ? (
-        <PageChromeOptIn
-          chrome={getPageChrome(layout) || normalizePageChrome({})}
-          onChange={onChromeChange}
-          separateHeaderMenu={!!modeMeta.separateHeaderMenu || isHomeStudio}
-          title={
-            modeMeta.modulePageKey === 'profile'
-              ? 'هدر و منوی پروفایل'
-              : isHomeStudio
-                ? 'هدر، منو و فوتر صفحه اصلی'
-                : 'هدر، منو و فوتر این صفحه'
-          }
-        />
+        <>
+          <PageChromeOptIn
+            chrome={getPageChrome(layout) || normalizePageChrome({})}
+            onChange={onChromeChange}
+            separateHeaderMenu={!!modeMeta.separateHeaderMenu || isHomeStudio}
+            title={
+              modeMeta.modulePageKey === 'profile'
+                ? 'هدر و منوی پروفایل'
+                : isHomeStudio
+                  ? 'هدر، منو و فوتر صفحه اصلی'
+                  : 'هدر، منو و فوتر این صفحه'
+            }
+          />
+          {!isHomeStudio ? (
+            <PageContentThemeOptIn
+              layout={layout}
+              onChange={onContentThemeChange}
+            />
+          ) : null}
+        </>
       ) : null}
 
       {err ? <div className={styles.lsAlert}>{err}</div> : null}
@@ -686,11 +721,15 @@ export default function SiteSkeletonStudio({
 
           <div
             className={`${styles.pbPage} ${layout.page_width === 'full' ? styles.pbPageFluid : ''}`}
-            style={
-              layout.page_width === 'boxed'
+            style={{
+              ...(layout.page_width === 'boxed'
                 ? { maxWidth: layout.max_width }
-                : undefined
-            }
+                : null),
+              ...(pageThemeVars || null),
+              ...(pageThemeVars?.['--page-bg']
+                ? { background: pageThemeVars['--page-bg'] }
+                : null),
+            }}
           >
             {loading ? (
               <div className={styles.jbRowSkeleton} />
@@ -906,6 +945,36 @@ export default function SiteSkeletonStudio({
                     )
                   }}
                 />
+              ) : isCustomButtonWidgetType(selectedWidgetInfo.widget.type) ? (
+                <WidgetCustomButtonSettings
+                  settings={selectedWidgetInfo.widget.settings}
+                  onChange={(patch) => {
+                    if (!selectedWidgetRef) return
+                    updateRow(selectedWidgetRef.sectionId, (sec) =>
+                      updateWidgetSettings(
+                        sec,
+                        selectedWidgetRef.columnId,
+                        selectedWidgetRef.widgetId,
+                        patch
+                      )
+                    )
+                  }}
+                />
+              ) : isSecondhandMarketWidgetType(selectedWidgetInfo.widget.type) ? (
+                <WidgetSecondhandMarketSettings
+                  settings={selectedWidgetInfo.widget.settings}
+                  onChange={(patch) => {
+                    if (!selectedWidgetRef) return
+                    updateRow(selectedWidgetRef.sectionId, (sec) =>
+                      updateWidgetSettings(
+                        sec,
+                        selectedWidgetRef.columnId,
+                        selectedWidgetRef.widgetId,
+                        patch
+                      )
+                    )
+                  }}
+                />
               ) : isNewsWidgetType(selectedWidgetInfo.widget.type) ? (
                 <WidgetNewsSettings
                   type={selectedWidgetInfo.widget.type}
@@ -955,6 +1024,21 @@ export default function SiteSkeletonStudio({
                 />
               ) : selectedWidgetInfo.widget.type === 'shop_search_bar' ? (
                 <WidgetShopSearchSettings
+                  settings={selectedWidgetInfo.widget.settings}
+                  onChange={(patch) => {
+                    if (!selectedWidgetRef) return
+                    updateRow(selectedWidgetRef.sectionId, (sec) =>
+                      updateWidgetSettings(
+                        sec,
+                        selectedWidgetRef.columnId,
+                        selectedWidgetRef.widgetId,
+                        patch
+                      )
+                    )
+                  }}
+                />
+              ) : selectedWidgetInfo.widget.type === 'latest_products' ? (
+                <WidgetLatestProductsSettings
                   settings={selectedWidgetInfo.widget.settings}
                   onChange={(patch) => {
                     if (!selectedWidgetRef) return
@@ -1109,6 +1193,21 @@ export default function SiteSkeletonStudio({
                 />
               ) : isDeepSliderWidgetType(selectedWidgetInfo.widget.type) ? (
                 <WidgetDeepSliderSettings
+                  settings={selectedWidgetInfo.widget.settings}
+                  onChange={(patch) => {
+                    if (!selectedWidgetRef) return
+                    updateRow(selectedWidgetRef.sectionId, (sec) =>
+                      updateWidgetSettings(
+                        sec,
+                        selectedWidgetRef.columnId,
+                        selectedWidgetRef.widgetId,
+                        patch
+                      )
+                    )
+                  }}
+                />
+              ) : isOrbitCarouselWidgetType(selectedWidgetInfo.widget.type) ? (
+                <WidgetOrbitCarouselSettings
                   settings={selectedWidgetInfo.widget.settings}
                   onChange={(patch) => {
                     if (!selectedWidgetRef) return

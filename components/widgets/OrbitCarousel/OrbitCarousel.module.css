@@ -1,0 +1,255 @@
+.shell {
+  --oc-pt: 28px;
+  --oc-pr: 0px;
+  --oc-pb: 36px;
+  --oc-pl: 0px;
+  --oc-mt: 0px;
+  --oc-mr: 0px;
+  --oc-mb: 0px;
+  --oc-ml: 0px;
+  --oc-section-bg: #05070f;
+  --oc-title: #f8fafc;
+  --oc-subtitle: #94a3b8;
+  --oc-card-w: 290px;
+  --oc-card-h: 168px;
+  --oc-card-radius: 18px;
+  --oc-card-title: #ffffff;
+  --oc-card-desc: rgba(248, 250, 252, 0.88);
+  --oc-card-overlay: rgba(2, 6, 23, 0.35);
+  --oc-perspective: 1600px;
+  --oc-orbit: 640px;
+  --oc-stage-max: 1200px;
+
+  position: relative;
+  margin: var(--oc-mt) var(--oc-mr) var(--oc-mb) var(--oc-ml);
+  padding: var(--oc-pt) var(--oc-pr) var(--oc-pb) var(--oc-pl);
+  background: var(--oc-section-bg);
+  overflow: visible;
+  font-family: var(--font-iran), Tahoma, sans-serif;
+  color: var(--oc-title);
+}
+
+.shellFull {
+  width: 100%;
+}
+
+.stageWrap {
+  width: 100%;
+  max-width: var(--oc-stage-max);
+  margin: 0 auto;
+}
+
+.head {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 1.1rem;
+}
+
+.head h2 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: clamp(1.35rem, 3.2vw, 2rem);
+  color: var(--oc-title);
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+.head p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--oc-subtitle);
+  -webkit-font-smoothing: antialiased;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: clamp(280px, 38vw, 380px);
+  perspective: var(--oc-perspective);
+  perspective-origin: 50% 48%;
+  display: grid;
+  place-items: center;
+  touch-action: pan-y;
+  cursor: grab;
+  overflow: visible;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stagePaused {
+  cursor: default;
+}
+
+.ring {
+  position: relative;
+  width: var(--oc-card-w);
+  height: var(--oc-card-h);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  border-radius: var(--oc-card-radius);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  /* بدون filter/will-change سنگین — متن را تار می‌کند */
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  color: inherit;
+  text-decoration: none;
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.card:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 3px;
+}
+
+.cardFace {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0.85rem 0.95rem 0.95rem;
+  border-radius: inherit;
+}
+
+/* چیدمان افقی: تصویر کنار متن */
+.cardFaceSplit {
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 0;
+  gap: 0;
+}
+
+.cardMedia {
+  position: relative;
+  flex: 0 0 42%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.35);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+.cardFace:not(.cardFaceSplit) .cardMedia {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 10px;
+  height: 48%;
+  flex: none;
+  border-radius: calc(var(--oc-card-radius) - 8px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.cardMedia img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cardShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 30%,
+    var(--oc-card-overlay) 78%,
+    rgba(2, 6, 23, 0.55) 100%
+  );
+  pointer-events: none;
+}
+
+.cardShade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 6, 23, var(--oc-dim, 0));
+  pointer-events: none;
+}
+
+.cardFace:not(.cardFaceSplit) .cardShade {
+  background: linear-gradient(
+    180deg,
+    transparent 28%,
+    var(--oc-card-overlay) 72%,
+    rgba(2, 6, 23, 0.72) 100%
+  );
+}
+
+.cardBody {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  /* لایهٔ متن جدا از transform سنگین — خوانایی بهتر */
+  transform: translateZ(0);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+}
+
+.cardFace:not(.cardFaceSplit) .cardBody {
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.cardBody h3 {
+  margin: 0 0 0.28rem;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--oc-card-title);
+  letter-spacing: 0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.cardBody p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  font-weight: 500;
+  color: var(--oc-card-desc);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 720px) {
+  .stage {
+    height: 240px;
+  }
+
+  .cardBody h3 {
+    font-size: 0.88rem;
+  }
+
+  .cardBody p {
+    -webkit-line-clamp: 2;
+  }
+}

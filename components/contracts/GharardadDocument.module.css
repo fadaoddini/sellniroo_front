@@ -1,0 +1,771 @@
+.page {
+  --ink: #111;
+  --ink-soft: #222;
+  --muted: #444;
+  --line: #bbb;
+  --line-strong: #888;
+  --accent: #111;
+  --wash: #f5f5f5;
+  --paper: #fff;
+  --paper-edge: #fafafa;
+  --doc-width: 48rem;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-iran), Tahoma, sans-serif;
+  background: #ececec;
+  padding: 0 0 3rem;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem clamp(0.85rem, 2.5vw, 1.25rem);
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid #ddd;
+  backdrop-filter: blur(10px);
+}
+
+.toolbarBrand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.toolbarBrand strong {
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 1rem;
+  color: #111;
+  line-height: 1;
+}
+
+.toolbarBrand span {
+  font-size: 0.72rem;
+  color: #666;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toolbarActions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.printBtn,
+.tocJump {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  color: #111;
+  background: #fff;
+}
+
+.printBtn {
+  background: #111;
+  border-color: #111;
+  color: #fff;
+}
+
+.shell {
+  width: min(calc(var(--doc-width) + 14rem), calc(100% - 1.25rem));
+  margin: 1rem auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+}
+
+.toc {
+  position: sticky;
+  top: 3.6rem;
+  max-height: calc(100vh - 4.2rem);
+  overflow: auto;
+  padding: 0.65rem 0.55rem;
+  border: 1px solid #ddd;
+  background: #fff;
+}
+
+.toc h2 {
+  margin: 0 0 0.45rem;
+  padding: 0 0.25rem;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.7rem;
+  color: #111;
+}
+
+.toc nav {
+  display: grid;
+  gap: 0.08rem;
+}
+
+.toc a {
+  display: block;
+  padding: 0.28rem 0.35rem;
+  font-size: 0.64rem;
+  line-height: 1.4;
+  color: #555;
+  text-decoration: none;
+}
+
+.toc a:hover {
+  background: #f3f3f3;
+  color: #111;
+}
+
+.doc {
+  background: var(--paper);
+  border: 1px solid #ccc;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+}
+
+.docInner {
+  /* شبیه حاشیه قرارداد رسمی / A4 */
+  padding: 1.6rem 1.7rem 2rem;
+}
+
+.masthead {
+  text-align: center;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.95rem;
+  border-bottom: 1px solid #111;
+}
+
+.logo {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: #111;
+  letter-spacing: 0;
+}
+
+.kicker {
+  margin: 0 0 0.45rem;
+  font-size: 0.68rem;
+  color: #555;
+}
+
+.title {
+  margin: 0 auto;
+  max-width: 42ch;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #111;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.1rem;
+  margin-top: 0.65rem;
+  font-size: 0.72rem;
+  color: #444;
+}
+
+.metaRow strong {
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  color: #111;
+  font-weight: 700;
+}
+
+.blank,
+.blankWide {
+  display: inline-block;
+  border-bottom: 1px solid #777;
+  margin: 0 0.12rem;
+  color: transparent;
+  user-select: none;
+  vertical-align: baseline;
+}
+
+.blank {
+  min-width: 4.5rem;
+}
+
+.blankWide {
+  min-width: 7.5rem;
+}
+
+.lead {
+  margin: 0 0 0.95rem;
+  font-size: 0.78rem;
+  line-height: 1.85;
+  text-align: justify;
+  color: var(--ink-soft);
+}
+
+.article {
+  margin: 0 0 0.85rem;
+  padding-top: 0.15rem;
+  scroll-margin-top: 4.2rem;
+}
+
+.articleTitle {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #111;
+  text-align: center;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 0.28rem;
+}
+
+.subHead {
+  margin: 0.65rem 0 0.35rem;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.76rem;
+  color: #111;
+}
+
+.clause {
+  margin: 0 0 0.42rem;
+  font-size: 0.76rem;
+  line-height: 1.85;
+  text-align: justify;
+  color: var(--ink-soft);
+  text-indent: 0;
+}
+
+.clause strong {
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  color: #111;
+  font-weight: 700;
+}
+
+.list {
+  margin: 0.2rem 0 0.55rem;
+  padding: 0 0.85rem 0 0;
+  list-style: none;
+  display: grid;
+  gap: 0.18rem;
+}
+
+.list li {
+  position: relative;
+  padding: 0 0.15rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.list li::before {
+  content: 'ـ';
+  position: absolute;
+  right: -0.75rem;
+  color: #111;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+}
+
+.partyGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin: 0.45rem 0 0.65rem;
+}
+
+.party {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #bbb;
+  background: #fff;
+}
+
+.party h4 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.74rem;
+  color: #111;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 0.25rem;
+}
+
+.dl {
+  display: grid;
+  gap: 0.22rem;
+  margin: 0;
+}
+
+.dl div {
+  display: grid;
+  grid-template-columns: 6.4rem minmax(0, 1fr);
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  line-height: 1.55;
+}
+
+.dl dt {
+  margin: 0;
+  color: #555;
+}
+
+.dl dd {
+  margin: 0;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  color: #111;
+  font-weight: 700;
+}
+
+.note {
+  margin: 0.3rem 0 0;
+  font-size: 0.68rem;
+  line-height: 1.65;
+  color: #555;
+}
+
+.letterList {
+  margin: 0.25rem 0 0.55rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.28rem;
+}
+
+.letterList li {
+  display: grid;
+  grid-template-columns: 1.35rem minmax(0, 1fr);
+  gap: 0.25rem;
+  font-size: 0.74rem;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.letterList em {
+  font-style: normal;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  color: #111;
+}
+
+.signBlock {
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #111;
+}
+
+.signBlock h3 {
+  margin: 0 0 0.7rem;
+  text-align: center;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.82rem;
+  color: #111;
+}
+
+.signGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.signCard,
+.witnessCard {
+  padding: 0.65rem 0.7rem;
+  border: 1px solid #999;
+  background: #fff;
+  min-height: 7.5rem;
+}
+
+.signCard h4,
+.witnessCard h4 {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.74rem;
+  color: #111;
+}
+
+.signLine {
+  margin: 0 0 0.7rem;
+  font-size: 0.7rem;
+  color: #333;
+  line-height: 1.6;
+}
+
+.signLine span {
+  display: inline-block;
+  min-width: 68%;
+  margin-right: 0.3rem;
+  border-bottom: 1px solid #777;
+  vertical-align: baseline;
+  height: 1em;
+}
+
+.witnessGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+
+.annex {
+  margin-top: 1.35rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #111;
+  scroll-margin-top: 4.2rem;
+}
+
+.annexHead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0 0 0.65rem;
+}
+
+.annexBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  border: 1px solid #111;
+  background: #fff;
+  color: #111;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.68rem;
+}
+
+.annexHead h2 {
+  margin: 0;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  font-size: 0.82rem;
+  color: #111;
+  text-align: center;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  margin: 0.55rem 0 0.75rem;
+  border: 1px solid #999;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+  font-size: 0.68rem;
+}
+
+.table th,
+.table td {
+  padding: 0.35rem 0.4rem;
+  border: 1px solid #bbb;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.table th {
+  background: #f0f0f0;
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  color: #111;
+  white-space: nowrap;
+}
+
+.table td {
+  color: #222;
+  height: 1.7rem;
+}
+
+.dash {
+  display: inline-block;
+  width: 100%;
+  min-width: 3rem;
+  border-bottom: 1px solid #777;
+  height: 0.9em;
+}
+
+.fillLines {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.25rem 0 0.7rem;
+}
+
+.line {
+  display: block;
+  height: 1.25rem;
+  border-bottom: 1px solid #999;
+}
+
+.summaryBox {
+  margin: 0.45rem 0 0.65rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #bbb;
+  background: #fafafa;
+  display: grid;
+  gap: 0.18rem;
+  font-size: 0.72rem;
+  line-height: 1.65;
+  color: #222;
+}
+
+.summaryBox strong {
+  font-family: var(--font-iran-bold), Tahoma, sans-serif;
+  color: #111;
+}
+
+.footerNote {
+  margin: 1.25rem 0 0;
+  padding-top: 0.55rem;
+  border-top: 1px solid #bbb;
+  text-align: center;
+  font-size: 0.66rem;
+  color: #555;
+  line-height: 1.6;
+}
+
+@media (max-width: 980px) {
+  .shell {
+    grid-template-columns: 1fr;
+    width: min(100% - 0.85rem, var(--doc-width));
+  }
+
+  .toc {
+    display: none;
+  }
+
+  .tocJump {
+    display: inline-flex;
+  }
+
+  .docInner {
+    padding: 1.15rem 1rem 1.5rem;
+  }
+}
+
+@media (min-width: 981px) {
+  .tocJump {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .partyGrid,
+  .signGrid,
+  .witnessGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .dl div {
+    grid-template-columns: 1fr;
+    gap: 0.05rem;
+  }
+
+  .toolbarBrand span {
+    display: none;
+  }
+}
+
+/* ───────── چاپ رسمی A4 ───────── */
+@page {
+  size: A4;
+  margin: 16mm 14mm 16mm 14mm;
+}
+
+@media print {
+  .page {
+    background: #fff !important;
+    padding: 0 !important;
+    min-height: 0;
+    color: #000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .toolbar,
+  .toc,
+  .printBtn,
+  .tocJump {
+    display: none !important;
+  }
+
+  .shell {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    display: block !important;
+    gap: 0 !important;
+  }
+
+  .doc {
+    box-shadow: none !important;
+    border: 0 !important;
+    background: #fff !important;
+  }
+
+  .docInner {
+    padding: 0 !important;
+  }
+
+  .masthead {
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid #000;
+  }
+
+  .logo {
+    font-size: 11pt;
+  }
+
+  .kicker {
+    font-size: 8pt;
+  }
+
+  .title {
+    font-size: 11pt;
+    line-height: 1.55;
+    max-width: none;
+  }
+
+  .metaRow,
+  .lead,
+  .clause,
+  .letterList li,
+  .list li,
+  .note,
+  .signLine,
+  .summaryBox,
+  .dl div {
+    font-size: 9pt !important;
+    line-height: 1.7 !important;
+    color: #000 !important;
+  }
+
+  .articleTitle,
+  .annexHead h2,
+  .signBlock h3,
+  .subHead,
+  .party h4,
+  .signCard h4,
+  .witnessCard h4 {
+    font-size: 10pt !important;
+    color: #000 !important;
+  }
+
+  .article {
+    margin: 0 0 0.55rem;
+    page-break-inside: auto;
+  }
+
+  .articleTitle {
+    margin: 0.55rem 0 0.35rem;
+    padding-bottom: 0.15rem;
+    border-bottom: 1px solid #999;
+    page-break-after: avoid;
+  }
+
+  .clause {
+    margin: 0 0 0.28rem;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .list {
+    margin: 0.1rem 0 0.35rem;
+    gap: 0.08rem;
+  }
+
+  .list li {
+    line-height: 1.6 !important;
+  }
+
+  .partyGrid {
+    gap: 0.45rem;
+    margin: 0.3rem 0 0.45rem;
+  }
+
+  .party,
+  .signCard,
+  .witnessCard,
+  .summaryBox,
+  .tableWrap {
+    border-color: #666 !important;
+    background: #fff !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .party {
+    padding: 0.35rem 0.45rem;
+  }
+
+  .annex {
+    margin-top: 0.85rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid #000;
+    page-break-before: auto;
+  }
+
+  .annexBadge {
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+    font-size: 8pt;
+    min-width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .table {
+    font-size: 8pt !important;
+    min-width: 0 !important;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.2rem 0.25rem;
+    border-color: #666;
+  }
+
+  .table th {
+    background: #eee !important;
+  }
+
+  .signBlock {
+    margin-top: 0.85rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid #000;
+    page-break-inside: avoid;
+  }
+
+  .signCard,
+  .witnessCard {
+    min-height: 5.5rem;
+    padding: 0.45rem 0.5rem;
+  }
+
+  .signLine {
+    margin: 0 0 0.55rem;
+  }
+
+  .fillLines {
+    gap: 0.4rem;
+  }
+
+  .line {
+    height: 1rem;
+  }
+
+  .footerNote {
+    font-size: 8pt !important;
+    margin-top: 0.85rem;
+    padding-top: 0.4rem;
+  }
+
+  .page :global(a) {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}

@@ -1,6 +1,6 @@
 // services/siteSettings.js — تنظیمات برند / هدر / سئو
 import Config from '@/config/config'
-import { getFullImageUrl } from '@/utils/imageUrl'
+import { getRelativePath, resolveMediaUrl } from '@/utils/imageUrl'
 import {
   DEFAULT_HOME_LAYOUT,
   DEFAULT_NEWS_SINGLE_LAYOUT,
@@ -52,6 +52,9 @@ import {
 } from '@/config/homeHeroSlider'
 import { normalizeCustomBreakingNewsThemes } from '@/config/breakingNewsThemes'
 import { normalizeCustomSiteMenuThemes } from '@/config/siteMenuThemes'
+import { normalizeCustomLatestProductsThemes } from '@/config/latestProductsThemes'
+import { normalizeCustomSecondhandThemes } from '@/config/secondhandMarketThemes'
+import { normalizeCustomCtaThemes } from '@/config/ctaThemes'
 import {
   normalizeProductSingleLayoutsMap,
   normalizeShopListLayoutsMap,
@@ -145,33 +148,38 @@ export const DEFAULT_SITE_SETTINGS = {
   profile_layout: { ...DEFAULT_PROFILE_LAYOUT, sections: { ...DEFAULT_PROFILE_LAYOUT.sections } },
   checkout_pipelines: normalizeCheckoutPipelines(DEFAULT_CHECKOUT_PIPELINES),
   home_hero_slider: { ...DEFAULT_HOME_HERO_SLIDER },
-  widget_presets: { breaking_news: [], site_menu: [] },
+  widget_presets: {
+    breaking_news: [],
+    site_menu: [],
+    latest_products: [],
+    secondhand_market: [],
+    cta_contact: [],
+  },
 }
 
-const resolveAsset = (src) => {
-  if (!src || typeof src !== 'string') return null
-  if (
-    src.startsWith('/images/') ||
-    src.startsWith('http://') ||
-    src.startsWith('https://') ||
-    src.startsWith('data:') ||
-    src.startsWith('blob:')
-  ) {
-    return src
+const resolveAsset = (src) => resolveMediaUrl(src)
+
+/** برای ذخیره در DB همیشه مسیر نسبی (/media/...) نگه دار — نه URL مطلق */
+const storeLogoPath = (...candidates) => {
+  for (const c of candidates) {
+    if (c == null || c === '') continue
+    const rel = getRelativePath(String(c))
+    if (rel) return rel
   }
-  return getFullImageUrl(src)
+  return ''
 }
 
 export const normalizeSiteSettings = (raw = {}) => {
   const data = { ...DEFAULT_SITE_SETTINGS, ...raw }
+  /* logo_url در DB نسبی؛ logo_display برای UI با baseUrl کامل */
+  data.logo_url = storeLogoPath(
+    raw.logo_url,
+    raw.logo_display,
+    raw.logo,
+    data.logo_url,
+  )
   data.logo_display =
-    resolveAsset(raw.logo_display || raw.logo_url || raw.logo) || ''
-  data.logo_url =
-    typeof raw.logo_url === 'string'
-      ? raw.logo_url
-      : typeof raw.logo_display === 'string'
-        ? raw.logo_display
-        : ''
+    resolveAsset(raw.logo_display || data.logo_url || raw.logo) || ''
   data.og_image_display =
     resolveAsset(raw.og_image_display || raw.og_image_url || raw.og_image) ||
     data.logo_display ||
@@ -252,6 +260,13 @@ export const normalizeSiteSettings = (raw = {}) => {
       presetsRaw.breaking_news || [],
     ),
     site_menu: normalizeCustomSiteMenuThemes(presetsRaw.site_menu || []),
+    latest_products: normalizeCustomLatestProductsThemes(
+      presetsRaw.latest_products || [],
+    ),
+    secondhand_market: normalizeCustomSecondhandThemes(
+      presetsRaw.secondhand_market || [],
+    ),
+    cta_contact: normalizeCustomCtaThemes(presetsRaw.cta_contact || []),
   }
   return data
 }
@@ -294,6 +309,95 @@ export function publishSiteSettings(data) {
     )
   }
   return normalized
+}
+
+/**
+ * به‌روزرسانی لوگوی سایت (منبع واحد برای داشبورد + ویجت‌ها)
+ * @param {{ file?: File|null, logoUrl?: string|null, clear?: boolean }} opts
+ * @param {Record<string,string>} authHeaders
+ */
+export async function saveSiteLogo(opts = {}, authHeaders = {}) {
+  const { file = null, logoUrl = null, clear = false } = opts
+  const current = await fetchSiteSettings({ force: true })
+  const fd = new FormData()
+  fd.append('site_name', current.site_name || '')
+  fd.append('site_name_en', current.site_name_en || '')
+  fd.append('logo_alt', current.logo_alt || '')
+  fd.append('logo_title', current.logo_title || '')
+
+  if (file) {
+    fd.append('logo', file)
+    /* لوگو فایل است؛ logo_url را خالی نگذار تا اگر ImageField نبود مسیر نسبی بماند */
+    const keepRel = storeLogoPath(current.logo_url)
+    if (keepRel) fd.append('logo_url', keepRel)
+  } else if (clear) {
+    fd.append('logo_url', '')
+  } else if (logoUrl != null) {
+    fd.append('logo_url', storeLogoPath(logoUrl) || String(logoUrl))
+  } else {
+    throw new Error('فایل یا آدرس لوگو لازم است')
+  }
+
+  const url = Config.endpoints.news.siteSettings.update()
+  const headers = { Accept: 'application/json', ...(authHeaders || {}) }
+  delete headers['Content-Type']
+
+  const res = await fetch(url, {
+    method: 'PATCH',
+    headers,
+    body: fd,
+  })
+  if (!res.ok) {
+    let msg = `ذخیره لوگو ناموفق (${res.status})`
+    try {
+      const j = await res.json()
+      msg = j?.message || j?.detail || j?.error || msg
+    } catch {
+      /* ignore */
+    }
+    throw new Error(msg)
+  }
+  const json = await res.json()
+  let next = publishSiteSettings(json?.data || json)
+
+  /* بعد از آپلود فایل، logo_url را روی مسیر نسبی /media/... هم‌تراز کن */
+  const relativeLogo = storeLogoPath(next.logo_display, next.logo_url)
+  if (file && relativeLogo && relativeLogo !== next.logo_url) {
+    try {
+      const fd2 = new FormData()
+      fd2.append('site_name', next.site_name || '')
+      fd2.append('site_name_en', next.site_name_en || '')
+      fd2.append('logo_url', relativeLogo)
+      const res2 = await fetch(url, {
+        method: 'PATCH',
+        headers,
+        body: fd2,
+      })
+      if (res2.ok) {
+        const json2 = await res2.json()
+        next = publishSiteSettings(json2?.data || json2)
+      }
+    } catch {
+      /* مسیر نسبی در normalize از logo_display ساخته می‌شود */
+      next = publishSiteSettings({ ...next, logo_url: relativeLogo })
+    }
+  }
+
+  /* هم‌سان‌سازی ظاهر شرکتی با مسیر نسبی (نه URL مطلق) */
+  try {
+    const synced = clear ? '' : storeLogoPath(next.logo_url, next.logo_display)
+    const { saveCorporateAppearanceQuick, clearCorporateAppearanceCache } =
+      await import('@/services/corporateAppearance')
+    await saveCorporateAppearanceQuick({ logo_url: synced }, authHeaders)
+    clearCorporateAppearanceCache()
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('corporate-appearance-changed'))
+    }
+  } catch {
+    /* sync اختیاری */
+  }
+
+  return next
 }
 
 export async function fetchSiteSettings({ force = false } = {}) {
@@ -1065,6 +1169,9 @@ export async function saveProfileLayout(layout, authHeaders = {}) {
 const WIDGET_PRESET_NORMALIZERS = {
   breaking_news: normalizeCustomBreakingNewsThemes,
   site_menu: normalizeCustomSiteMenuThemes,
+  latest_products: normalizeCustomLatestProductsThemes,
+  secondhand_market: normalizeCustomSecondhandThemes,
+  cta_contact: normalizeCustomCtaThemes,
 }
 
 /** ذخیره تم‌های سفارشی یک ویجت در SiteSettings.widget_presets */

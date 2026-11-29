@@ -45,6 +45,7 @@ import {
   Sparkles,
   Cloud,
   Aperture,
+  Orbit,
 } from 'lucide-react'
 import {
   availableBuilderWidgets,
@@ -95,6 +96,7 @@ const ICONS = {
   Sparkles,
   Cloud,
   Aperture,
+  Orbit,
 }
 
 /**

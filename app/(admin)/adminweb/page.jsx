@@ -113,6 +113,7 @@ const GROUPS = [
       { href: '/catalog-manage', title: 'کاتالوگ', desc: 'فلیپ‌بوک', icon: BookOpen, color: '#2c481e', moduleKey: SITE_MODULE_KEYS.CATALOG },
       { href: '/videoinsta-manage', title: 'ویدیو', desc: 'استوری', icon: Images, color: '#2c481e', moduleKey: SITE_MODULE_KEYS.VIDEOINSTA },
       { href: '/quiz-manage', title: 'آزمون', desc: 'سوالات', icon: Brain, color: '#2c481e', moduleKey: SITE_MODULE_KEYS.QUIZ },
+      { href: '/wechsler-manage', title: 'وکسلر', desc: 'شبیه‌سازی', icon: Brain, color: '#2c481e', moduleKey: SITE_MODULE_KEYS.WECHSLER },
       { href: '/faq-manage', title: 'FAQ', desc: 'سوالات', icon: HelpCircle, color: '#2c481e', moduleKey: SITE_MODULE_KEYS.FAQ },
       { href: '/school-manage', title: 'مدرسه', desc: 'آموزش', icon: GraduationCap, color: '#2c481e', moduleKey: SITE_MODULE_KEYS.SCHOOL },
       { href: '/apps-manage', title: 'نرم‌افزارها', desc: 'دانلود', icon: AppWindow, color: '#2c481e', moduleKey: SITE_MODULE_KEYS.SOFTAPPS },

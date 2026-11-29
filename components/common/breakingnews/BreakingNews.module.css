@@ -535,39 +535,106 @@
   color: var(--bn-profile-text, var(--bn-text, var(--black)));
 }
 
-.breakingNewsConfigured .menuDrawer {
+/* روت پورتال منو — بدون backdrop-filter/position تا fixed به ویوپورت بچسبد */
+.menuPortalRoot {
+  position: static;
+  display: block;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  /* متن سطح منو/پروفایل — نه رنگ لینک نوار */
+  color: var(--bn-drawer-text, var(--bn-profile-menu-text, #14181f));
+  font-family: var(--font-iran), 'iran', Tahoma, Arial, sans-serif;
+}
+
+.menuPortalRoot > * {
+  pointer-events: auto;
+}
+
+.breakingNewsConfigured .menuDrawer,
+.menuPortalRoot .menuDrawer {
   width: min(var(--bn-drawer-w, 300px), 88vw);
-  background: var(--bn-drawer-bg, var(--white));
+  background: var(
+    --bn-drawer-bg,
+    var(--bn-profile-menu-bg, var(--white, #fff))
+  );
+  color: var(--bn-drawer-text, var(--bn-profile-menu-text, #14181f));
+  font-family: var(--font-iran), 'iran', Tahoma, Arial, sans-serif;
 }
 
-.breakingNewsConfigured .menuDrawerLink {
-  color: var(--bn-link, var(--black));
+.menuPortalRoot .menuDrawerHead strong {
+  color: var(--bn-drawer-text, var(--bn-profile-menu-text, #14181f));
+  font-family: var(--font-iran-bold), var(--font-iran), 'iran_bold', Tahoma,
+    sans-serif;
+  font-weight: 700;
 }
 
-.breakingNewsConfigured .menuDrawerLink:hover {
-  background: var(--bn-menu-hover-bg, rgba(0, 0, 0, 0.05));
-  color: var(--bn-menu-hover-text, inherit);
+.menuPortalRoot .menuDrawerHead button {
+  color: var(--bn-drawer-text, var(--bn-profile-menu-text, #5a6270));
+  background: color-mix(
+    in srgb,
+    var(--bn-drawer-text, var(--bn-profile-menu-text, #14181f)) 10%,
+    transparent
+  );
 }
 
-.breakingNewsConfigured .menuDrawerLink svg {
-  color: var(--bn-menu-icon, currentColor);
+.breakingNewsConfigured .menuDrawerLink,
+.menuPortalRoot .menuDrawerLink {
+  color: var(--bn-drawer-text, var(--bn-profile-menu-text, #14181f));
+  font-family: var(--font-iran), 'iran', Tahoma, Arial, sans-serif;
+  font-weight: 600;
+}
+
+.breakingNewsConfigured .menuDrawerLink:hover,
+.menuPortalRoot .menuDrawerLink:hover {
+  background: var(
+    --bn-menu-hover-bg,
+    var(--bn-profile-menu-hover-bg, rgba(0, 0, 0, 0.05))
+  );
+  color: var(
+    --bn-menu-hover-text,
+    var(--bn-profile-menu-hover-text, inherit)
+  );
+}
+
+.breakingNewsConfigured .menuDrawerLink svg,
+.menuPortalRoot .menuDrawerLink svg {
+  color: var(
+    --bn-drawer-icon,
+    var(--bn-profile-menu-icon, var(--bn-menu-icon, currentColor))
+  );
+}
+
+.menuPortalRoot .menuDrawerEmpty {
+  color: var(--bn-profile-menu-muted, #7a828e);
 }
 
 /* سطح منوی پروفایل — روی خود دراپ‌داون/شیت (حتی وقتی portal به body می‌رود) */
 .profileMenuSurface,
+.profileDropdown.profileMenuSurface,
+.dialogBox.profileMenuSurface,
 .breakingNewsConfigured .profileDropdown,
 .breakingNewsConfigured .dialogBox {
   background: var(
     --bn-profile-menu-bg,
-    var(--bn-drawer-bg, var(--white))
+    var(--bn-drawer-bg, var(--white, #fff))
   );
   border-color: var(--bn-profile-menu-border, rgba(0, 0, 0, 0.08));
   color: var(--bn-profile-menu-text, inherit);
+  font-family: var(--font-iran), 'iran', Tahoma, Arial, sans-serif;
 }
 
 .profileMenuSurface .profileMenuItem,
 .breakingNewsConfigured .profileMenuItem {
   color: var(--bn-profile-menu-text, #555);
+  font-family: var(--font-iran), 'iran', Tahoma, Arial, sans-serif;
+  font-weight: 600;
+}
+
+.profileMenuSurface .profileInfo h4 {
+  font-family: var(--font-iran-bold), var(--font-iran), 'iran_bold', Tahoma,
+    sans-serif;
 }
 
 .profileMenuSurface .profileMenuItem:hover,
@@ -879,10 +946,16 @@
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  background: var(--white);
+  /* رنگ از تم — نه سفید ثابت */
+  background: var(
+    --bn-profile-menu-bg,
+    var(--bn-drawer-bg, var(--white, #fff))
+  );
   border-radius: 10px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid
+    var(--bn-profile-menu-border, rgba(0, 0, 0, 0.08));
+  color: var(--bn-profile-menu-text, inherit);
   min-width: 200px;
   padding: 0.5rem;
   z-index: 1100;
@@ -937,8 +1010,9 @@
 .profileInfo h4 {
   font-size: 0.7rem;
   font-weight: 600;
-  color: var(--black);
-  font-family: 'iran', Tahoma, Arial, sans-serif;
+  color: var(--bn-profile-menu-text, var(--black));
+  font-family: var(--font-iran-bold), var(--font-iran), 'iran', Tahoma,
+    Arial, sans-serif;
   margin: 0 0 2px 0;
   white-space: nowrap;
   overflow: hidden;
@@ -947,8 +1021,8 @@
 
 .profileInfo p {
   font-size: 0.6rem;
-  color: #666;
-  font-family: 'iran', Tahoma, Arial, sans-serif;
+  color: var(--bn-profile-menu-muted, #666);
+  font-family: var(--font-iran), 'iran', Tahoma, Arial, sans-serif;
   margin: 0;
   direction: ltr;
 }
@@ -963,22 +1037,22 @@
 
 .profileDivider {
   height: 1px;
-  background: rgba(0, 0, 0, 0.08);
+  background: var(--bn-profile-menu-divider, rgba(0, 0, 0, 0.08));
   margin: 0.4rem 0;
 }
 
 .profileDividerStrong {
   height: 1px;
   margin: 0.55rem 0.45rem;
-  background: rgba(0, 0, 0, 0.16);
+  background: var(--bn-profile-menu-divider, rgba(0, 0, 0, 0.16));
 }
 
 .profileEmpty {
   padding: 0.75rem 0.65rem;
   font-size: 0.75rem;
-  color: #7a828e;
+  color: var(--bn-profile-menu-muted, #7a828e);
   text-align: center;
-  font-family: 'iran', Tahoma, Arial, sans-serif;
+  font-family: var(--font-iran), 'iran', Tahoma, Arial, sans-serif;
 }
 
 .profileMenuItem {
@@ -991,23 +1065,36 @@
   background: transparent;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  color: #555;
+  transition: background 0.2s ease, color 0.2s ease;
+  color: var(--bn-profile-menu-text, #555);
   font-size: 0.65rem;
-  font-family: 'iran', Tahoma, Arial, sans-serif;
+  font-family: var(--font-iran), 'iran', Tahoma, Arial, sans-serif;
   text-decoration: none;
   text-align: right;
   box-sizing: border-box;
 }
 
 .profileMenuItem:hover {
-  background: rgba(128, 0, 32, 0.06);
-  color: var(--primary-dark);
+  background: var(
+    --bn-profile-menu-hover-bg,
+    var(--bn-menu-hover-bg, rgba(0, 0, 0, 0.05))
+  );
+  color: var(
+    --bn-profile-menu-hover-text,
+    var(--bn-menu-hover-text, inherit)
+  );
 }
 
 .profileMenuItem svg {
   flex-shrink: 0;
-  color: currentColor;
+  color: var(--bn-profile-menu-icon, currentColor);
+}
+
+.profileMenuItem:hover svg {
+  color: var(
+    --bn-profile-menu-hover-text,
+    var(--bn-profile-menu-icon, currentColor)
+  );
 }
 
 .profileMenuItem span {
@@ -1015,13 +1102,19 @@
 }
 
 .activeMenuItem {
-  background: rgba(128, 0, 32, 0.08);
-  color: var(--primary-dark);
+  background: var(
+    --bn-profile-menu-hover-bg,
+    var(--bn-menu-hover-bg, rgba(0, 0, 0, 0.06))
+  );
+  color: var(
+    --bn-profile-menu-hover-text,
+    var(--bn-profile-menu-text, inherit)
+  );
   font-weight: 600;
 }
 
 .activeCheck {
-  color: var(--primary-dark);
+  color: var(--bn-profile-menu-hover-text, var(--bn-accent, currentColor));
   flex-shrink: 0;
 }
 
@@ -1031,6 +1124,10 @@
 
 .logoutItem:hover {
   background: rgba(255, 59, 48, 0.08);
+  color: #e74c3c;
+}
+
+.logoutItem:hover svg {
   color: #e74c3c;
 }
 
@@ -1256,33 +1353,39 @@
     height: 14px;
   }
 
-  .breakingNewsConfigured .menuDrawer {
+  .breakingNewsConfigured .menuDrawer,
+  .menuPortalRoot .menuDrawer {
     width: min(320px, 86vw);
     border-radius: 18px 0 0 18px;
     padding-top: env(safe-area-inset-top, 0);
     box-shadow: -12px 0 40px rgba(12, 16, 23, 0.22);
   }
 
-  .breakingNewsConfigured .menuDrawerHead {
+  .breakingNewsConfigured .menuDrawerHead,
+  .menuPortalRoot .menuDrawerHead {
     padding: 1.05rem 1.1rem;
   }
 
-  .breakingNewsConfigured .menuDrawerHead strong {
+  .breakingNewsConfigured .menuDrawerHead strong,
+  .menuPortalRoot .menuDrawerHead strong {
     font-size: 1.05rem;
   }
 
-  .breakingNewsConfigured .menuDrawerList {
+  .breakingNewsConfigured .menuDrawerList,
+  .menuPortalRoot .menuDrawerList {
     padding: 0.65rem 0.7rem 1.25rem;
   }
 
-  .breakingNewsConfigured .menuDrawerLink {
+  .breakingNewsConfigured .menuDrawerLink,
+  .menuPortalRoot .menuDrawerLink {
     gap: 0.75rem;
     padding: 0.85rem 0.9rem;
     border-radius: 12px;
     font-size: 0.95rem;
   }
 
-  .breakingNewsConfigured .menuDrawerLink svg {
+  .breakingNewsConfigured .menuDrawerLink svg,
+  .menuPortalRoot .menuDrawerLink svg {
     width: 20px;
     height: 20px;
     padding: 6px;
@@ -1440,7 +1543,11 @@
 }
 
 .dialogBox {
-  background: var(--white);
+  background: var(
+    --bn-profile-menu-bg,
+    var(--bn-drawer-bg, var(--white, #fff))
+  );
+  color: var(--bn-profile-menu-text, inherit);
   border-radius: 16px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   width: 70vw;
@@ -1453,6 +1560,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  font-family: var(--font-iran), 'iran', Tahoma, Arial, sans-serif;
 }
 
 /* دکمه بستن — در فارسی/RTL سمت چپ (مخالف شروع متن) */
@@ -1464,13 +1572,17 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.05);
+  background: color-mix(
+    in srgb,
+    var(--bn-profile-menu-text, #14181f) 10%,
+    transparent
+  );
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #666;
+  color: var(--bn-profile-menu-text, #666);
   transition: all 0.2s ease;
   flex-shrink: 0;
   z-index: 2;

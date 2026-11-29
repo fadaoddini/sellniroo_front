@@ -1,0 +1,60 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--page-muted, var(--bazar-muted, var(--dlg-muted, #5c6658)));
+  font-weight: 700;
+  font-family: var(--font-iran), Tahoma, sans-serif;
+}
+
+.label {
+  display: block;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--page-line, var(--bazar-line, var(--dlg-line, rgba(26, 31, 24, 0.12))));
+  border-radius: 9px;
+  background: var(--page-wash, var(--bazar-wash, var(--dlg-wash, #fafbfa)));
+  padding: 0 0.6rem;
+  min-height: 38px;
+}
+
+.field:focus-within {
+  border-color: color-mix(
+    in srgb,
+    var(--page-accent, var(--bazar-green, var(--dlg-accent, #2c481e))) 45%,
+    transparent
+  );
+  box-shadow: 0 0 0 3px
+    color-mix(
+      in srgb,
+      var(--page-accent, var(--bazar-green, var(--dlg-accent, #2c481e))) 12%,
+      transparent
+    );
+  background: var(--page-card-bg, var(--bazar-card, var(--dlg-card, #fff)));
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--page-ink, var(--bazar-ink, var(--dlg-ink, #1a1f18)));
+  padding: 0.45rem 0;
+}
+
+.unit {
+  flex-shrink: 0;
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--page-accent, var(--bazar-green, var(--dlg-accent, #2c481e)));
+}

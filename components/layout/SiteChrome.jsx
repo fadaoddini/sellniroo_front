@@ -67,7 +67,12 @@ function isShopListPath(pathname) {
 function isBarePresentationPath(pathname) {
   if (!pathname) return false
   const p = pathname.replace(/\/+$/, '') || ''
-  return p === '/mosharekat' || p.startsWith('/preview/system/')
+  return (
+    p === '/mosharekat' ||
+    p === '/gharardad' ||
+    p === '/wechsler' ||
+    p.startsWith('/preview/system/')
+  )
 }
 
 function isCartPath(pathname) {
@@ -166,13 +171,17 @@ export default function SiteChrome({ siteName = '', children }) {
     }
   }, [appShell])
 
-  /* پروپوزال / پیش‌نمایش سیستم: بدون هدر/منوی سایت */
+  /* پروپوزال / پیش‌نمایش سیستم / قرارداد: بدون هدر/منوی سایت */
   if (barePresentation) {
-    const systemPreview = String(pathname || '').startsWith('/preview/system/')
+    const barePath = String(pathname || '').replace(/\/+$/, '') || ''
+    const hideFooter =
+      barePath.startsWith('/preview/system/') ||
+      barePath === '/gharardad' ||
+      barePath === '/wechsler'
     return (
       <>
         <main className="siteMain siteMain--bare">{children}</main>
-        {systemPreview ? null : <SiteFooter />}
+        {hideFooter ? null : <SiteFooter />}
       </>
     )
   }

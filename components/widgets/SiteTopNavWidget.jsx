@@ -9,6 +9,7 @@ import React, {
   useState,
   memo,
 } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -36,6 +37,7 @@ import { SITE_MODULE_KEYS } from '@/config/siteModules'
 import { resolveHeaderMenuIcon } from '@/config/headerMenuIcons'
 import AppBottomNavWidget from '@/components/widgets/AppBottomNavWidget'
 import BreakingNews from '@/components/common/breakingnews/BreakingNews'
+import { resolveMediaUrl } from '@/utils/imageUrl'
 import styles from './SiteTopNavWidget.module.css'
 
 const PROFILE_LEGACY_COLORS = new Set(
@@ -76,8 +78,31 @@ function resolveSiteTopNavProfileChrome(raw = {}) {
     r.color_profile_text || r.color_text,
     '#ffffff',
   )
-  const icon = scrubProfileColor(r.color_icon || r.color_hover, '#ffffff')
+  const icon = scrubProfileColor(
+    r.color_icon || r.color_hover || r.color_profile_text,
+    '#ffffff',
+  )
   const accent = scrubProfileColor(r.color_accent, '#10b981')
+  const surfaceBg = scrubProfileColor(
+    r.color_profile_menu_bg || r.color_drawer_bg,
+    '#ffffff',
+  )
+  const surfaceText = scrubProfileColor(
+    r.color_profile_menu_text || r.color_drawer_text,
+    '#14181f',
+  )
+  const surfaceIcon = scrubProfileColor(
+    r.color_profile_menu_icon || r.color_drawer_icon,
+    surfaceText,
+  )
+  const surfaceHoverBg = scrubProfileColor(
+    r.color_profile_menu_hover_bg || r.color_drawer_hover_bg,
+    '#046c4e',
+  )
+  const surfaceHoverText = scrubProfileColor(
+    r.color_profile_menu_hover_text || r.color_drawer_hover_text,
+    '#ffffff',
+  )
   return {
     show_ticker: false,
     show_menu_items: false,
@@ -102,10 +127,10 @@ function resolveSiteTopNavProfileChrome(raw = {}) {
     color_text: text,
     color_link: icon,
     color_accent: accent,
-    color_menu_hover_bg: scrubProfileColor(r.color_menu_hover_bg, '#046c4e'),
-    color_menu_hover_text: scrubProfileColor(r.color_menu_hover_text, '#a7f3d0'),
-    color_menu_icon: icon,
-    color_drawer_bg: scrubProfileColor(r.color_drawer_bg, '#023c2c'),
+    color_menu_hover_bg: surfaceHoverBg,
+    color_menu_hover_text: surfaceHoverText,
+    color_menu_icon: surfaceIcon,
+    color_drawer_bg: surfaceBg,
     show_date: showDate,
     date_font_size: r.date_font_size || 11,
     date_font_weight: r.date_font_weight || 400,
@@ -124,6 +149,15 @@ function resolveSiteTopNavProfileChrome(raw = {}) {
     ),
     color_btn_bg: scrubProfileColor(r.color_btn_bg || r.color_accent, '#046c4e'),
     color_btn_text: scrubProfileColor(r.color_btn_text, '#ffffff'),
+    color_profile_menu_bg: surfaceBg,
+    color_profile_menu_border: r.color_profile_menu_border || '',
+    color_profile_menu_text: surfaceText,
+    color_profile_menu_muted:
+      r.color_profile_menu_muted || surfaceText,
+    color_profile_menu_icon: surfaceIcon,
+    color_profile_menu_hover_bg: surfaceHoverBg,
+    color_profile_menu_hover_text: surfaceHoverText,
+    color_profile_menu_divider: r.color_profile_menu_divider || '',
     show_on_mobile: true,
     show_on_desktop: true,
   }
@@ -252,6 +286,7 @@ const SiteTopNavWidget = memo(function SiteTopNavWidget({
   const [siteSettings, setSiteSettings] = useState(null)
   const [chromeReady, setChromeReady] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [portalReady, setPortalReady] = useState(false)
   const settings = useMemo(
     () => resolveNavCta(baseSettings, moduleMap),
     [baseSettings, moduleMap],
@@ -384,14 +419,15 @@ const SiteTopNavWidget = memo(function SiteTopNavWidget({
       : settings.site_name_fa || ''
   const siteName = isJunkBrandLabel(rawSiteName) ? '' : rawSiteName
 
-  /* اولویت: لوگوی /site-settings — بعد ظاهر شرکتی؛ بدون لوگوی فیک پیش‌فرض */
-  const rawLogoSrc = settings.use_site_logo
-    ? ss.logo_display ||
-      ss.logo_url ||
-      appearance.logo_display ||
-      appearance.logo_url ||
-      ''
-    : ''
+  /* همیشه لوگوی مشترک تنظیمات سایت — مسیر نسبی /media را با baseUrl کامل کن */
+  const rawLogoSrc =
+    resolveMediaUrl(
+      ss.logo_display ||
+        ss.logo_url ||
+        appearance.logo_display ||
+        appearance.logo_url ||
+        '',
+    ) || ''
   const logoSrc =
     rawLogoSrc &&
     rawLogoSrc !== '/images/logo.png' &&
@@ -401,6 +437,24 @@ const SiteTopNavWidget = memo(function SiteTopNavWidget({
 
   const closeDrawer = useCallback(() => setDrawerOpen(false), [])
   const openDrawer = useCallback(() => setDrawerOpen(true), [])
+
+  useEffect(() => {
+    setPortalReady(true)
+  }, [])
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeDrawer()
+    }
+    document.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [drawerOpen, closeDrawer])
 
   const fullBleed = settings.full_bleed === true
   const showBottomNav = isMobile && !!settings.mobile_bottom_nav
@@ -654,77 +708,86 @@ const SiteTopNavWidget = memo(function SiteTopNavWidget({
             </div>
           </header>
 
-          {useDrawer ? (
-            <>
-              <div
-                className={`${styles.backdrop} ${
-                  drawerOpen ? styles.backdropOpen : ''
-                }`}
-                onClick={closeDrawer}
-                aria-hidden={!drawerOpen}
-              />
-              <aside
-                className={`${styles.drawer} ${
-                  drawerOpen ? styles.drawerOpen : ''
-                }`}
-                aria-hidden={!drawerOpen}
-                aria-label="منوی موبایل"
-              >
-                <div className={styles.drawerHead}>
-                  {chromeReady && settings.show_logo && (logoSrc || siteName) ? (
-                    <Link
-                      href={settings.logo_href || '/'}
-                      className={styles.logo}
-                      onClick={closeDrawer}
-                    >
-                      <LogoMark
-                        src={logoSrc}
-                        name={siteName}
-                        height={Math.max(28, settings.logo_height - 4)}
-                      />
-                    </Link>
-                  ) : (
-                    <span />
-                  )}
-                  <button
-                    type="button"
-                    className={styles.drawerClose}
-                    aria-label="بستن منو"
+          {useDrawer && portalReady
+            ? createPortal(
+                <div
+                  className={styles.drawerPortalRoot}
+                  style={cssVars}
+                  dir={dir}
+                >
+                  <div
+                    className={`${styles.backdrop} ${
+                      drawerOpen ? styles.backdropOpen : ''
+                    }`}
                     onClick={closeDrawer}
+                    aria-hidden={!drawerOpen}
+                  />
+                  <aside
+                    className={`${styles.drawer} ${
+                      drawerOpen ? styles.drawerOpen : ''
+                    }`}
+                    aria-hidden={!drawerOpen}
+                    aria-label="منوی موبایل"
                   >
-                    <X size={18} />
-                  </button>
-                </div>
-                <ul className={styles.drawerNav}>
-                  {renderNavLinks({
-                    drawer: true,
-                    forceIcons: true,
-                    forceLabels: true,
-                  })}
-                </ul>
-                {showAdminDashboard ? (
-                  <Link
-                    href="/dashboard"
-                    className={styles.drawerDashboard}
-                    onClick={closeDrawer}
-                  >
-                    <LayoutDashboard size={16} aria-hidden />
-                    داشبورد
-                  </Link>
-                ) : null}
-                {showCta ? (
-                  <Link
-                    href={settings.cta_href || '/'}
-                    className={styles.drawerCta}
-                    onClick={closeDrawer}
-                  >
-                    <PlusCircle size={16} aria-hidden />
-                    {settings.cta_label}
-                  </Link>
-                ) : null}
-              </aside>
-            </>
-          ) : null}
+                    <div className={styles.drawerHead}>
+                      {chromeReady &&
+                      settings.show_logo &&
+                      (logoSrc || siteName) ? (
+                        <Link
+                          href={settings.logo_href || '/'}
+                          className={styles.logo}
+                          onClick={closeDrawer}
+                        >
+                          <LogoMark
+                            src={logoSrc}
+                            name={siteName}
+                            height={Math.max(28, settings.logo_height - 4)}
+                          />
+                        </Link>
+                      ) : (
+                        <span />
+                      )}
+                      <button
+                        type="button"
+                        className={styles.drawerClose}
+                        aria-label="بستن منو"
+                        onClick={closeDrawer}
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+                    <ul className={styles.drawerNav}>
+                      {renderNavLinks({
+                        drawer: true,
+                        forceIcons: true,
+                        forceLabels: true,
+                      })}
+                    </ul>
+                    {showAdminDashboard ? (
+                      <Link
+                        href="/dashboard"
+                        className={styles.drawerDashboard}
+                        onClick={closeDrawer}
+                      >
+                        <LayoutDashboard size={16} aria-hidden />
+                        داشبورد
+                      </Link>
+                    ) : null}
+                    {showCta ? (
+                      <Link
+                        href={settings.cta_href || '/'}
+                        className={styles.drawerCta}
+                        onClick={closeDrawer}
+                      >
+                        <PlusCircle size={16} aria-hidden />
+                        {settings.cta_label}
+                      </Link>
+                    ) : null}
+                  </aside>
+                </div>,
+                document.body,
+              )
+            : null}
         </div>
         </>
       ) : null}

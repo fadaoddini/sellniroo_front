@@ -180,6 +180,25 @@ export const MODULE_PAGE_DEFS = [
     event: 'module-page-layout-changed:quiz',
   },
   {
+    key: 'wechsler',
+    path: '/wechsler',
+    label: 'صفحه آزمون وکسلر',
+    desc: 'شبیه‌سازی آموزشی آزمون هوش وکسلر — /wechsler',
+    moduleKey: SITE_MODULE_KEYS.WECHSLER,
+    contentWidget: 'wechsler_page',
+    event: 'module-page-layout-changed:wechsler',
+  },
+  {
+    key: 'bazar2',
+    path: '/bazar2',
+    label: 'صفحه بازارچه دست دوم',
+    desc: 'لیست آگهی‌های دست دوم با فیلتر و پیشنهاد قیمت — /bazar2',
+    moduleKey: SITE_MODULE_KEYS.SECONDHAND_MARKET,
+    contentWidget: 'bazar2_page',
+    event: 'module-page-layout-changed:bazar2',
+    keepOwnChrome: false,
+  },
+  {
     key: 'sale',
     path: '/sale',
     label: 'صفحه فروش / بازاریابی',
@@ -373,11 +392,20 @@ export function createDefaultModulePageLayout(pageKey) {
   const def = getModulePageDef(pageKey)
   const widgetType = def?.contentWidget || 'module_page'
   const idBase = String(pageKey || 'module').replace(/[^a-z0-9_]/gi, '_')
+  /** پیش‌فرض تم چیدمان برای تعمیرات = سبز یاقوتی (صدرا) */
+  const contentTheme =
+    pageKey === 'repairs'
+      ? {
+          id: 'content_ruby_green',
+          name: 'سبز یاقوتی',
+        }
+      : null
   return normalizeHomeLayout({
     version: 2,
     page_width: 'boxed',
     max_width: 1200,
     gutter: 16,
+    ...(contentTheme ? { content_theme: contentTheme } : {}),
     rows: [
       {
         id: `sec_${idBase}_page_default`,

@@ -1,17 +1,21 @@
 /**
- * تم‌های ویجت خبر فوری — تم ۱ مدرسه، تم ۲ کاریابی، تم ۳ ربو + تم‌های سفارشی سایت
+ * تم‌های ویجت خبر فوری — پالت‌های استاندارد + تم‌های قدیمی + سفارشی سایت
  */
 import {
   DEFAULT_NAV_WIDGET_SETTINGS,
   NAV_SHARED_ROOT_KEYS,
   normalizeNavWidgetSettings,
 } from '@/config/navWidgetSettings'
+import { BREAKING_NEWS_PALETTE_THEMES } from './breakingNewsPalettes'
 import BUILTIN_PRESETS from './breakingNewsThemes.presets.json'
 
-export const BREAKING_NEWS_BUILTIN_THEMES = (BUILTIN_PRESETS || []).map((t) => ({
-  ...t,
-  builtIn: true,
-}))
+export const BREAKING_NEWS_BUILTIN_THEMES = [
+  ...BREAKING_NEWS_PALETTE_THEMES,
+  ...(BUILTIN_PRESETS || []).map((t) => ({
+    ...t,
+    builtIn: true,
+  })),
+]
 
 export function cloneThemeSettings(settings) {
   try {
@@ -81,6 +85,7 @@ export function snapshotBreakingNewsAsTheme(settings, { id, name } = {}) {
       swatch: [
         d.color_bg || '#333333',
         d.color_accent || d.color_link || '#888888',
+        d.color_btn_bg || d.color_link || '#888888',
         d.color_text || '#ffffff',
       ],
       settings: {
@@ -97,6 +102,7 @@ export function snapshotBreakingNewsAsTheme(settings, { id, name } = {}) {
     swatch: [
       desktop.color_bg || '#333333',
       desktop.color_accent || desktop.color_link || '#888888',
+      desktop.color_btn_bg || desktop.color_link || '#888888',
       desktop.color_text || '#ffffff',
     ],
     settings: { desktop, mobile },
@@ -118,7 +124,7 @@ export function normalizeCustomBreakingNewsThemes(raw) {
       const settings =
         t.settings && typeof t.settings === 'object' ? t.settings : {}
       const swatch = Array.isArray(t.swatch)
-        ? t.swatch.map((c) => String(c || '')).slice(0, 3)
+        ? t.swatch.map((c) => String(c || '')).slice(0, 4)
         : []
       return {
         id,

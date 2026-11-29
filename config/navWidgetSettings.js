@@ -736,6 +736,19 @@ export function navWidgetCssVars(settings, opts = {}) {
     if (s[key]) vars[cssVar] = s[key]
   })
 
+  /* متن/آیکن دراور همبرگر — از سطح پروفایل (هم‌تم) تا روی هر پالت خوانا بماند */
+  if (s.color_profile_menu_text) {
+    vars['--bn-drawer-text'] = s.color_profile_menu_text
+  }
+  if (s.color_profile_menu_icon) {
+    vars['--bn-drawer-icon'] = s.color_profile_menu_icon
+  } else if (s.color_menu_icon) {
+    vars['--bn-drawer-icon'] = s.color_menu_icon
+  }
+  if (s.color_profile_menu_bg && !s.color_drawer_bg) {
+    vars['--bn-drawer-bg'] = s.color_profile_menu_bg
+  }
+
   return vars
 }
 

@@ -1,0 +1,156 @@
+/* فقط لایه‌های اختصاصی پیشنهاد — شل/کارت/ریسایکلر از ShopWidgetShell */
+
+/* فونت پایه ایران؛ عنوان/دکمه از --shop-*-ff = ایران‌بولد */
+.root {
+  font-family: var(
+    --mkt-font,
+    var(--font-iran, 'iran', Tahoma, sans-serif)
+  ) !important;
+}
+
+.offerBadge {
+  position: absolute;
+  top: 6px;
+  inset-inline-start: 6px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.18rem 0.4rem;
+  border-radius: 999px;
+  font-family: var(
+    --mkt-font-bold,
+    var(--font-iran-bold, 'iran_bold', Tahoma, sans-serif)
+  );
+  font-size: 0.62rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--shop-accent, #2c481e);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+}
+
+/* بلوک پایین کارت: دو بج + دکمه — هم‌عرض */
+.offerFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.offerRow {
+  display: grid;
+  width: 100%;
+  gap: 0.35rem;
+  align-items: stretch;
+  box-sizing: border-box;
+}
+
+.offerRowSplit {
+  grid-template-columns: 1fr 1fr;
+}
+
+.offerRowSolo {
+  grid-template-columns: 1fr;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  min-width: 0;
+  width: 100%;
+  min-height: 1.55rem;
+  padding: 0.2rem 0.35rem;
+  border-radius: 8px;
+  font-family: var(
+    --mkt-font-bold,
+    var(--font-iran-bold, 'iran_bold', Tahoma, sans-serif)
+  );
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.2;
+  background: var(--mkt-offer-bg, #f0f3ee);
+  color: var(--mkt-offer-text, #3d463a);
+  box-sizing: border-box;
+}
+
+.chipTop {
+  background: var(--mkt-offer-top-bg, #e8f2e2);
+  color: var(--mkt-offer-top-text, #2c481e);
+}
+
+.chipHint {
+  background: color-mix(in srgb, var(--shop-accent, #2c481e) 8%, #fff);
+  color: var(--shop-accent, #2c481e);
+}
+
+.chip strong {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip em {
+  font-style: normal;
+  font-weight: 700;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.offerBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: var(--shop-btn-h, 30px);
+  padding: 0 var(--shop-btn-px, 12px);
+  border: 0;
+  border-radius: var(--shop-btn-radius, 10px);
+  font-family: var(
+    --mkt-font-bold,
+    var(--font-iran-bold, 'iran_bold', Tahoma, sans-serif)
+  );
+  font-size: var(--shop-btn-fs, 11px);
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--shop-btn-text, #fff);
+  background: var(--shop-btn-bg, var(--shop-accent, #2c481e));
+  box-sizing: border-box;
+}
+
+.offerBtn:hover {
+  filter: brightness(1.05);
+}
+
+.pulse {
+  animation: offerPulse 0.55s ease;
+}
+
+@keyframes offerPulse {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.emptyExtra {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--mkt-meta, #5c6658);
+}
+
+.gridFloatPad {
+  padding-top: calc(var(--shop-img-size, 112px) * 0.45);
+}

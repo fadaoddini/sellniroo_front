@@ -93,6 +93,7 @@ const Dashboard = () => {
       headerMenu: 'منوی سایت و ظاهر',
       videoInstaManage: 'آرشیو ویدیو / استوری',
       catalogManage: 'کاتالوگ دیجیتال',
+      marketplaceManage: 'بازارچه دست دوم',
       quizManage: 'مدیریت آزمون',
       faqManage: 'سوالات متداول',
       curvedTimelineManage: 'تایم لاین منحنی',
@@ -190,6 +191,7 @@ const Dashboard = () => {
       headerMenu: 'Site menu & appearance',
       videoInstaManage: 'Video Insta / Stories',
       catalogManage: 'Digital catalog',
+      marketplaceManage: 'Secondhand marketplace',
       quizManage: 'Quiz manage',
       faqManage: 'FAQ manage',
       curvedTimelineManage: 'Curved timeline',
@@ -854,6 +856,16 @@ const Dashboard = () => {
         sectionCode: 'catalog-manage',
       })
       pushAction({
+        id: 'marketplace-manage',
+        icon: <Store />,
+        label: t.marketplaceManage,
+        href: '/marketplace-manage',
+        color: '#2c481e',
+        bgColor: '#eef5e8',
+        group: 'content',
+        sectionCode: 'marketplace-manage',
+      })
+      pushAction({
         id: 'faq-manage',
         icon: <HelpCircle />,
         label: t.faqManage,
@@ -1202,6 +1214,7 @@ const Dashboard = () => {
     t.headerMenu,
     t.videoInstaManage,
     t.catalogManage,
+    t.marketplaceManage,
     t.quizManage,
     t.faqManage,
     t.curvedTimelineManage,

@@ -2,27 +2,57 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
-import { ChevronDown, Monitor, Smartphone } from 'lucide-react'
+import {
+  Copy,
+  Eye,
+  Images,
+  Monitor,
+  Palette,
+  Play,
+  Smartphone,
+  SlidersHorizontal,
+} from 'lucide-react'
 import {
   DEFAULT_SLIDER_WIDGET_SETTINGS,
   SLIDER_DEVICES,
   SLIDER_DOTS_PLACES,
   SLIDER_HEIGHTS,
   SLIDER_INTERVALS,
-  SLIDER_MARGIN_FIELDS,
-  SLIDER_RADIUS_FIELDS,
-  SLIDER_SPACE_FIELDS,
   buildSliderViewportPatch,
   getSliderVisibilityFlags,
   normalizeSliderWidgetSettings,
   snapshotSliderViewportSettings,
 } from '@/config/sliderWidgetSettings'
+import {
+  BoxRadiusEditor,
+  BoxSpacingEditor,
+} from './WidgetBarLayoutEditors'
 import styles from './AdminWeb.module.css'
+
+const TABS = [
+  { id: 'display', label: 'عناصر', Icon: Eye },
+  { id: 'layout', label: 'چیدمان', Icon: SlidersHorizontal },
+  { id: 'dots', label: 'نقطه‌ها', Icon: Palette },
+  { id: 'play', label: 'پخش', Icon: Play },
+  { id: 'content', label: 'محتوا', Icon: Images },
+]
+
+const WIDTH_OPTIONS = [
+  { id: 'container', label: 'کانتینر' },
+  { id: 'full', label: 'تمام‌عرض' },
+]
+
+const RADIUS_KEY = {
+  tl: 'radius_top_left',
+  tr: 'radius_top_right',
+  br: 'radius_bottom_right',
+  bl: 'radius_bottom_left',
+}
 
 function Toggle({ checked, onChange, label, hint }) {
   return (
-    <label className={styles.wsRow}>
-      <span className={styles.wsRowText}>
+    <label className={styles.bnToggle}>
+      <span className={styles.bnToggleText}>
         <span>{label}</span>
         {hint ? <small>{hint}</small> : null}
       </span>
@@ -38,14 +68,14 @@ function Toggle({ checked, onChange, label, hint }) {
   )
 }
 
-function PxField({ label, value, onChange, max = 240 }) {
+function PxField({ label, value, onChange, max = 240, min = 0 }) {
   return (
     <label className={styles.wsPxField}>
       <span>{label}</span>
       <span className={styles.wsPxInput}>
         <input
           type="number"
-          min={0}
+          min={min}
           max={max}
           step={1}
           value={value}
@@ -58,19 +88,21 @@ function PxField({ label, value, onChange, max = 240 }) {
   )
 }
 
-function Seg({ options, value, onChange }) {
+function Seg({ options, value, onChange, cols }) {
   return (
     <div
-      className={styles.wsSeg}
-      style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
+      className={styles.bnSeg}
+      style={{
+        gridTemplateColumns: `repeat(${cols || options.length}, minmax(0, 1fr))`,
+      }}
     >
       {options.map((opt) => {
         const on = value === opt.id
         return (
           <button
-            key={opt.id}
+            key={String(opt.id)}
             type="button"
-            className={`${styles.wsSegBtn} ${on ? styles.wsSegBtnActive : ''}`}
+            className={`${styles.bnSegBtn} ${on ? styles.bnSegOn : ''}`}
             onClick={() => onChange(opt.id)}
           >
             {opt.label}
@@ -122,28 +154,22 @@ function ColorRow({ label, value, onChange, allowTransparent = false }) {
   )
 }
 
-function Accordion({ id, title, openId, setOpenId, children }) {
-  const open = openId === id
+function Section({ title, hint, children }) {
   return (
-    <div className={`${styles.wsAcc} ${open ? styles.wsAccOpen : ''}`}>
-      <button
-        type="button"
-        className={styles.wsAccHead}
-        onClick={() => setOpenId(open ? null : id)}
-        aria-expanded={open}
-      >
-        <span>{title}</span>
-        <ChevronDown size={14} />
-      </button>
-      {open ? <div className={styles.wsAccBody}>{children}</div> : null}
-    </div>
+    <section className={styles.bnSection}>
+      {title ? (
+        <header className={styles.bnSectionHead}>
+          <h4>{title}</h4>
+          {hint ? <p>{hint}</p> : null}
+        </header>
+      ) : null}
+      {children}
+    </section>
   )
 }
 
 /**
- * پنل تنظیمات اسلایدر — دسکتاپ و موبایل جدا
- * @param {{ settings?: object, onChange: Function, type?: string }} props
- * type=featured_news_slider → منبع اخبار ویژه + count/offset
+ * پنل جمع‌وجور اسلایدر — تب‌آیکن + دسکتاپ/موبایل جدا
  */
 export default function WidgetSliderSettings({
   settings: raw,
@@ -153,15 +179,12 @@ export default function WidgetSliderSettings({
   const isFeaturedNews = type === 'featured_news_slider'
   const rawSettings = raw || DEFAULT_SLIDER_WIDGET_SETTINGS
   const [device, setDevice] = useState('desktop')
-  const [openId, setOpenId] = useState('content')
+  const [tab, setTab] = useState('display')
   const visibility = getSliderVisibilityFlags(rawSettings)
   const settings = normalizeSliderWidgetSettings(rawSettings, {
     viewport: device,
   })
-  const count = Math.max(
-    1,
-    Math.min(20, Number(rawSettings.count) || 5)
-  )
+  const count = Math.max(1, Math.min(20, Number(rawSettings.count) || 5))
   const offset = Math.max(0, Math.min(40, Number(rawSettings.offset) || 0))
 
   const patch = (key, value) => {
@@ -179,402 +202,429 @@ export default function WidgetSliderSettings({
     setDevice('mobile')
   }
 
-  return (
-    <div className={styles.wsMinimal}>
-      <p className={styles.wsMiniLabel}>نمایش در دستگاه</p>
-      <div className={styles.wsStack}>
-        <Toggle
-          checked={!!visibility.show_on_desktop}
-          onChange={(v) => patch('show_on_desktop', v)}
-          label="نمایش در دسکتاپ"
-          hint="بالای ۷۶۸px"
-        />
-        <Toggle
-          checked={!!visibility.show_on_mobile}
-          onChange={(v) => patch('show_on_mobile', v)}
-          label="نمایش در موبایل / اپ"
-          hint="زیر ۷۶۸px"
-        />
-      </div>
+  const setAllRadius = (v) => {
+    const vp = device === 'mobile' ? 'mobile' : 'desktop'
+    const current = snapshotSliderViewportSettings(rawSettings, vp)
+    onChange({
+      [vp]: {
+        ...current,
+        radius_top_left: v,
+        radius_top_right: v,
+        radius_bottom_right: v,
+        radius_bottom_left: v,
+      },
+    })
+  }
 
-      <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-        ویرایش تنظیمات برای
-      </p>
-      <div className={styles.wsSeg} style={{ gridTemplateColumns: '1fr 1fr' }}>
+  const radiusAll = Math.max(
+    settings.radius_top_left || 0,
+    settings.radius_top_right || 0,
+    settings.radius_bottom_right || 0,
+    settings.radius_bottom_left || 0,
+  )
+
+  return (
+    <div className={styles.bnPanel}>
+      <div className={styles.bnDeviceRow}>
         {SLIDER_DEVICES.map((d) => {
           const on = device === d.id
+          const visible =
+            d.id === 'desktop'
+              ? !!visibility.show_on_desktop
+              : !!visibility.show_on_mobile
+          const Icon = d.id === 'desktop' ? Monitor : Smartphone
           return (
             <button
               key={d.id}
               type="button"
-              className={`${styles.wsSegBtn} ${on ? styles.wsSegBtnActive : ''}`}
+              className={`${styles.bnDeviceBtn} ${on ? styles.bnDeviceOn : ''}`}
               onClick={() => setDevice(d.id)}
             >
-              {d.id === 'desktop' ? (
-                <Monitor size={14} style={{ marginInlineEnd: 4 }} />
-              ) : (
-                <Smartphone size={14} style={{ marginInlineEnd: 4 }} />
-              )}
-              {d.label}
+              <Icon size={14} strokeWidth={1.8} />
+              <span className={styles.bnDeviceMeta}>
+                <strong>{d.label}</strong>
+                <em>{visible ? 'نمایش روشن' : 'مخفی'}</em>
+              </span>
+              <span
+                className={`${styles.wsSwitch} ${
+                  visible ? styles.wsSwitchOn : ''
+                }`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <input
+                  type="checkbox"
+                  checked={visible}
+                  onChange={(e) =>
+                    patch(
+                      d.id === 'desktop'
+                        ? 'show_on_desktop'
+                        : 'show_on_mobile',
+                      e.target.checked,
+                    )
+                  }
+                  aria-label={
+                    d.id === 'desktop'
+                      ? 'نمایش در دسکتاپ'
+                      : 'نمایش در موبایل'
+                  }
+                />
+                <i />
+              </span>
             </button>
           )
         })}
       </div>
-      <p className={styles.wsHint}>
-        {device === 'desktop'
-          ? 'فقط تنظیمات دسکتاپ — روی موبایل اثر نمی‌گذارد'
-          : 'فقط تنظیمات موبایل — از دسکتاپ جدا است (بردر، فاصله، نقطه‌ها و …)'}
-      </p>
+
       {device === 'mobile' ? (
         <button
           type="button"
-          className={styles.wsGhostLink}
-          style={{
-            border: 'none',
-            background: 'none',
-            cursor: 'pointer',
-            padding: 0,
-            marginBottom: '0.5rem',
-          }}
+          className={styles.bnCopyBtn}
           onClick={copyDesktopToMobile}
         >
+          <Copy size={12} strokeWidth={2} />
           کپی تنظیمات دسکتاپ روی موبایل
         </button>
       ) : null}
 
-      <Accordion id="content" title="محتوا" openId={openId} setOpenId={setOpenId}>
-        {isFeaturedNews ? (
-          <>
-            <div className={styles.wsLabelRow}>
-              <p className={styles.wsMiniLabel}>اخبار ویژه اسلایدر</p>
-              <Link
-                href="/news-management?tab=featured"
-                className={styles.wsGhostLink}
-              >
-                مدیریت
-              </Link>
-            </div>
-            <p className={styles.wsHint}>
-              اسلایدها از اخبار علامت‌خورده به‌عنوان ویژه ساخته می‌شوند — ظاهر
-              اسلایدر مثل هیرو کاملاً قابل تنظیم است.
-            </p>
-            <div className={styles.wsPxGrid}>
-              <PxField
-                label="تعداد خبر"
-                value={count}
-                onChange={(v) =>
-                  patchRoot('count', Math.max(1, Math.min(20, v || 1)))
-                }
-                max={20}
-              />
-              <PxField
-                label="افست"
-                value={offset}
-                onChange={(v) =>
-                  patchRoot('offset', Math.max(0, Math.min(40, v || 0)))
-                }
-                max={40}
-              />
-            </div>
-            <p className={styles.wsHint}>
-              افست {offset} یعنی از خبر شماره {offset + 1} نمایش شروع می‌شود
-            </p>
-          </>
-        ) : (
-          <>
-            <div className={styles.wsLabelRow}>
-              <p className={styles.wsMiniLabel}>اسلایدها</p>
-              <Link href="/hero-slider" className={styles.wsGhostLink}>
-                مدیریت
-              </Link>
-            </div>
-            <p className={styles.wsHint}>
-              اسلایدها از صفحه مدیریت هیرو خوانده می‌شوند (مشترک برای هر دو حالت).
-            </p>
-          </>
-        )}
-      </Accordion>
+      <div className={styles.bnTabs} role="tablist" aria-label="بخش تنظیمات">
+        {TABS.map(({ id, label, Icon }) => {
+          const on = tab === id
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              className={`${styles.bnTab} ${on ? styles.bnTabOn : ''}`}
+              onClick={() => setTab(id)}
+              title={label}
+            >
+              <Icon size={14} strokeWidth={1.85} />
+              <span>{label}</span>
+            </button>
+          )
+        })}
+      </div>
 
-      <Accordion id="space" title="شکل و فاصله" openId={openId} setOpenId={setOpenId}>
-        <div className={styles.wsStack}>
-          <Toggle
-            checked={!!settings.full_bleed}
-            onChange={(v) => patch('full_bleed', v)}
-            label="تمام‌عرض صفحه"
-            hint={
-              settings.full_bleed
-                ? 'لبه به لبه — مناسب دسکتاپ'
-                : 'کارت وسط‌چین تا سقف عرض صفحه'
-            }
-          />
-        </div>
-        <p className={styles.wsHint}>
-          تمام‌عرض خاموش = محدود به عرض محتوا. برای فاصله بیشتر مارجین چپ/راست بدهید
-        </p>
-
-        <p className={styles.wsMiniLabel}>Padding</p>
-        <div className={styles.wsPxGrid}>
-          {SLIDER_SPACE_FIELDS.map((f) => (
-            <PxField
-              key={f.key}
-              label={f.label}
-              value={settings[f.key]}
-              onChange={(v) => patch(f.key, v)}
-            />
-          ))}
-        </div>
-
-        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-          Margin
-        </p>
-        <div className={styles.wsPxGrid}>
-          {SLIDER_MARGIN_FIELDS.map((f) => (
-            <PxField
-              key={f.key}
-              label={f.label}
-              value={settings[f.key]}
-              onChange={(v) => patch(f.key, v)}
-            />
-          ))}
-        </div>
-        {settings.full_bleed ? (
-          <p className={styles.wsHint}>
-            در تمام‌عرض، مارجین چپ/راست اعمال نمی‌شود
-          </p>
-        ) : null}
-
-        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-          گردی گوشه‌ها
-        </p>
-        <div className={styles.wsPxGrid}>
-          {SLIDER_RADIUS_FIELDS.map((f) => (
-            <PxField
-              key={f.key}
-              label={f.label}
-              value={settings[f.key]}
-              onChange={(v) => patch(f.key, v)}
-              max={64}
-            />
-          ))}
-        </div>
-      </Accordion>
-
-      <Accordion id="size" title="ارتفاع" openId={openId} setOpenId={setOpenId}>
-        <Seg
-          options={SLIDER_HEIGHTS}
-          value={settings.height}
-          onChange={(v) => patch('height', v)}
-        />
-      </Accordion>
-
-      <Accordion id="display" title="نمایش" openId={openId} setOpenId={setOpenId}>
-        <div className={styles.wsStack}>
-          <Toggle
-            checked={!!settings.show_caption}
-            onChange={(v) => patch('show_caption', v)}
-            label="عنوان و توضیح"
-          />
-          <Toggle
-            checked={!!settings.show_arrows}
-            onChange={(v) => patch('show_arrows', v)}
-            label="فلش‌های قبلی/بعدی"
-          />
-          <Toggle
-            checked={!!settings.show_dots}
-            onChange={(v) => patch('show_dots', v)}
-            label="نقطه‌های اسلاید"
-          />
-          {settings.show_dots ? (
-            <>
-              <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-                جای نقطه‌ها
-              </p>
-              <Seg
-                options={SLIDER_DOTS_PLACES}
-                value={settings.dots_place}
-                onChange={(v) => patch('dots_place', v)}
-              />
-            </>
-          ) : null}
-          <Toggle
-            checked={!!settings.swipe_drag}
-            onChange={(v) => patch('swipe_drag', v)}
-            label="کشیدن برای عوض کردن اسلاید"
-            hint="مثل اپ؛ با انگشت یا موس بکشید"
-          />
-        </div>
-      </Accordion>
-
-      {settings.show_dots ? (
-        <Accordion
-          id="dotsStyle"
-          title="استایل نقطه‌ها"
-          openId={openId}
-          setOpenId={setOpenId}
-        >
-          <p className={styles.wsMiniLabel}>ظرف نقطه‌ها</p>
-          <div className={`${styles.wsColorList} ${styles.wsColorListSpaced}`}>
-            <ColorRow
-              label="پس‌زمینه"
-              value={settings.dots_bg}
-              onChange={(v) => patch('dots_bg', v)}
-              allowTransparent
-            />
-            <ColorRow
-              label="رنگ بردر"
-              value={settings.dots_border_color}
-              onChange={(v) => patch('dots_border_color', v)}
-              allowTransparent
-            />
-          </div>
-          <div className={styles.wsPxGrid}>
-            <PxField
-              label="ضخامت بردر"
-              value={settings.dots_border_width}
-              onChange={(v) => patch('dots_border_width', v)}
-              max={8}
-            />
-            <PxField
-              label="گردی"
-              value={settings.dots_radius}
-              onChange={(v) => patch('dots_radius', v)}
-              max={999}
-            />
-            <PxField
-              label="پدینگ عمودی"
-              value={settings.dots_pad_y}
-              onChange={(v) => patch('dots_pad_y', v)}
-              max={32}
-            />
-            <PxField
-              label="پدینگ افقی"
-              value={settings.dots_pad_x}
-              onChange={(v) => patch('dots_pad_x', v)}
-              max={48}
-            />
-            <PxField
-              label="فاصله نقطه‌ها"
-              value={settings.dots_gap}
-              onChange={(v) => patch('dots_gap', v)}
-              max={32}
-            />
-            <PxField
-              label="بلور پس‌زمینه"
-              value={settings.dots_blur}
-              onChange={(v) => patch('dots_blur', v)}
-              max={40}
-            />
-            {settings.dots_place === 'below' ? (
-              <PxField
-                label="فاصله از بالا"
-                value={settings.dots_margin_top}
-                onChange={(v) => patch('dots_margin_top', v)}
-                max={64}
-              />
+      <div className={styles.bnBody} role="tabpanel">
+        {tab === 'display' ? (
+          <div className={styles.bnStack}>
+            <Section title="عناصر اسلایدر">
+              <div className={styles.bnStack}>
+                <Toggle
+                  checked={!!settings.show_caption}
+                  onChange={(v) => patch('show_caption', v)}
+                  label="عنوان و توضیح"
+                />
+                <Toggle
+                  checked={!!settings.show_arrows}
+                  onChange={(v) => patch('show_arrows', v)}
+                  label="فلش قبلی / بعدی"
+                />
+                <Toggle
+                  checked={!!settings.show_dots}
+                  onChange={(v) => patch('show_dots', v)}
+                  label="نقطه‌های اسلاید"
+                />
+                <Toggle
+                  checked={!!settings.swipe_drag}
+                  onChange={(v) => patch('swipe_drag', v)}
+                  label="کشیدن برای عوض کردن"
+                  hint="مثل اپ"
+                />
+              </div>
+            </Section>
+            {settings.show_dots ? (
+              <Section title="جای نقطه‌ها">
+                <Seg
+                  options={SLIDER_DOTS_PLACES}
+                  value={settings.dots_place}
+                  onChange={(v) => patch('dots_place', v)}
+                />
+              </Section>
             ) : null}
           </div>
+        ) : null}
 
-          <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-            سایه
-          </p>
-          <div className={styles.wsStack}>
-            <Toggle
-              checked={!!settings.dots_shadow}
-              onChange={(v) => patch('dots_shadow', v)}
-              label="سایه ظرف"
-            />
-          </div>
-          {settings.dots_shadow ? (
-            <>
-              <div
-                className={`${styles.wsColorList} ${styles.wsColorListSpaced}`}
-              >
-                <ColorRow
-                  label="رنگ سایه"
-                  value={settings.dots_shadow_color}
-                  onChange={(v) => patch('dots_shadow_color', v)}
-                />
-              </div>
-              <div className={styles.wsPxGrid}>
-                <PxField
-                  label="محو سایه"
-                  value={settings.dots_shadow_blur}
-                  onChange={(v) => patch('dots_shadow_blur', v)}
-                  max={48}
-                />
-                <PxField
-                  label="جابه‌جایی عمودی"
-                  value={settings.dots_shadow_y}
-                  onChange={(v) => patch('dots_shadow_y', v)}
-                  max={40}
-                />
-              </div>
-            </>
-          ) : null}
+        {tab === 'layout' ? (
+          <div className={styles.bnStack}>
+            <Section title="عرض">
+              <Seg
+                options={WIDTH_OPTIONS}
+                value={settings.full_bleed ? 'full' : 'container'}
+                onChange={(id) => patch('full_bleed', id === 'full')}
+              />
+            </Section>
 
-          <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
-            خود نقطه‌ها
-          </p>
-          <div className={`${styles.wsColorList} ${styles.wsColorListSpaced}`}>
-            <ColorRow
-              label="رنگ نقطه"
-              value={settings.dots_dot_color}
-              onChange={(v) => patch('dots_dot_color', v)}
-            />
-            <ColorRow
-              label="هاور"
-              value={settings.dots_dot_hover}
-              onChange={(v) => patch('dots_dot_hover', v)}
-            />
-            <ColorRow
-              label="فعال"
-              value={settings.dots_dot_active}
-              onChange={(v) => patch('dots_dot_active', v)}
-            />
-            <ColorRow
-              label="پرشدن انیمیشن (شروع)"
-              value={settings.dots_progress_from}
-              onChange={(v) => patch('dots_progress_from', v)}
-            />
-            <ColorRow
-              label="پرشدن انیمیشن (پایان)"
-              value={settings.dots_progress_to}
-              onChange={(v) => patch('dots_progress_to', v)}
-            />
-          </div>
-          <div className={styles.wsPxGrid}>
-            <PxField
-              label="اندازه"
-              value={settings.dots_dot_size}
-              onChange={(v) => patch('dots_dot_size', v)}
-              max={24}
-            />
-            <PxField
-              label="عرض فعال"
-              value={settings.dots_dot_active_width}
-              onChange={(v) => patch('dots_dot_active_width', v)}
+            <Section title="ارتفاع">
+              <Seg
+                options={SLIDER_HEIGHTS}
+                value={settings.height}
+                onChange={(v) => patch('height', v)}
+              />
+            </Section>
+
+            <BoxRadiusEditor
+              all={radiusAll}
+              tl={settings.radius_top_left}
+              tr={settings.radius_top_right}
+              br={settings.radius_bottom_right}
+              bl={settings.radius_bottom_left}
+              onChangeAll={setAllRadius}
+              onChangeCorner={(corner, v) =>
+                patch(RADIUS_KEY[corner], v)
+              }
               max={64}
             />
-          </div>
-        </Accordion>
-      ) : null}
 
-      <Accordion id="play" title="پخش خودکار" openId={openId} setOpenId={setOpenId}>
-        <div className={styles.wsStack}>
-          <Toggle
-            checked={!!settings.autoplay}
-            onChange={(v) => patch('autoplay', v)}
-            label="چرخش خودکار"
-          />
-        </div>
-        {settings.autoplay ? (
-          <Seg
-            options={SLIDER_INTERVALS}
-            value={settings.autoplay_ms}
-            onChange={(v) => patch('autoplay_ms', v)}
-          />
+            <BoxSpacingEditor
+              label="Padding"
+              mode="padding"
+              top={settings.padding_top}
+              right={settings.padding_right}
+              bottom={settings.padding_bottom}
+              left={settings.padding_left}
+              onChange={(side, v) => patch(`padding_${side}`, v)}
+            />
+
+            <BoxSpacingEditor
+              label={
+                settings.full_bleed
+                  ? 'Margin (تمام‌عرض: چپ/راست بی‌اثر)'
+                  : 'Margin'
+              }
+              mode="margin"
+              top={settings.margin_top}
+              right={settings.margin_right}
+              bottom={settings.margin_bottom}
+              left={settings.margin_left}
+              onChange={(side, v) => patch(`margin_${side}`, v)}
+            />
+          </div>
         ) : null}
-      </Accordion>
+
+        {tab === 'dots' ? (
+          settings.show_dots ? (
+            <div className={styles.bnStack}>
+              <Section title="ظرف نقطه‌ها">
+                <div className={styles.wsColorList}>
+                  <ColorRow
+                    label="پس‌زمینه"
+                    value={settings.dots_bg}
+                    onChange={(v) => patch('dots_bg', v)}
+                    allowTransparent
+                  />
+                  <ColorRow
+                    label="بردر"
+                    value={settings.dots_border_color}
+                    onChange={(v) => patch('dots_border_color', v)}
+                    allowTransparent
+                  />
+                </div>
+                <div className={styles.wsPxGrid}>
+                  <PxField
+                    label="ضخامت بردر"
+                    value={settings.dots_border_width}
+                    onChange={(v) => patch('dots_border_width', v)}
+                    max={8}
+                  />
+                  <PxField
+                    label="گردی"
+                    value={settings.dots_radius}
+                    onChange={(v) => patch('dots_radius', v)}
+                    max={999}
+                  />
+                  <PxField
+                    label="پدینگ عمودی"
+                    value={settings.dots_pad_y}
+                    onChange={(v) => patch('dots_pad_y', v)}
+                    max={32}
+                  />
+                  <PxField
+                    label="پدینگ افقی"
+                    value={settings.dots_pad_x}
+                    onChange={(v) => patch('dots_pad_x', v)}
+                    max={48}
+                  />
+                  <PxField
+                    label="فاصله"
+                    value={settings.dots_gap}
+                    onChange={(v) => patch('dots_gap', v)}
+                    max={32}
+                  />
+                  <PxField
+                    label="بلور"
+                    value={settings.dots_blur}
+                    onChange={(v) => patch('dots_blur', v)}
+                    max={40}
+                  />
+                  {settings.dots_place === 'below' ? (
+                    <PxField
+                      label="فاصله از بالا"
+                      value={settings.dots_margin_top}
+                      onChange={(v) => patch('dots_margin_top', v)}
+                      max={64}
+                    />
+                  ) : null}
+                </div>
+              </Section>
+
+              <Section title="سایه">
+                <Toggle
+                  checked={!!settings.dots_shadow}
+                  onChange={(v) => patch('dots_shadow', v)}
+                  label="سایه ظرف"
+                />
+                {settings.dots_shadow ? (
+                  <>
+                    <div className={styles.wsColorList}>
+                      <ColorRow
+                        label="رنگ سایه"
+                        value={settings.dots_shadow_color}
+                        onChange={(v) => patch('dots_shadow_color', v)}
+                      />
+                    </div>
+                    <div className={styles.wsPxGrid}>
+                      <PxField
+                        label="محو"
+                        value={settings.dots_shadow_blur}
+                        onChange={(v) => patch('dots_shadow_blur', v)}
+                        max={48}
+                      />
+                      <PxField
+                        label="جابه‌جایی"
+                        value={settings.dots_shadow_y}
+                        onChange={(v) => patch('dots_shadow_y', v)}
+                        max={40}
+                      />
+                    </div>
+                  </>
+                ) : null}
+              </Section>
+
+              <Section title="خود نقطه‌ها">
+                <div className={styles.wsColorList}>
+                  <ColorRow
+                    label="رنگ"
+                    value={settings.dots_dot_color}
+                    onChange={(v) => patch('dots_dot_color', v)}
+                  />
+                  <ColorRow
+                    label="هاور"
+                    value={settings.dots_dot_hover}
+                    onChange={(v) => patch('dots_dot_hover', v)}
+                  />
+                  <ColorRow
+                    label="فعال"
+                    value={settings.dots_dot_active}
+                    onChange={(v) => patch('dots_dot_active', v)}
+                  />
+                  <ColorRow
+                    label="انیمیشن — شروع"
+                    value={settings.dots_progress_from}
+                    onChange={(v) => patch('dots_progress_from', v)}
+                  />
+                  <ColorRow
+                    label="انیمیشن — پایان"
+                    value={settings.dots_progress_to}
+                    onChange={(v) => patch('dots_progress_to', v)}
+                  />
+                </div>
+                <div className={styles.wsPxGrid}>
+                  <PxField
+                    label="اندازه"
+                    value={settings.dots_dot_size}
+                    onChange={(v) => patch('dots_dot_size', v)}
+                    max={24}
+                  />
+                  <PxField
+                    label="عرض فعال"
+                    value={settings.dots_dot_active_width}
+                    onChange={(v) => patch('dots_dot_active_width', v)}
+                    max={64}
+                  />
+                </div>
+              </Section>
+            </div>
+          ) : (
+            <p className={styles.bnHint}>
+              اول در تب «عناصر» نمایش نقطه‌ها را روشن کنید.
+            </p>
+          )
+        ) : null}
+
+        {tab === 'play' ? (
+          <div className={styles.bnStack}>
+            <Section title="پخش خودکار">
+              <Toggle
+                checked={!!settings.autoplay}
+                onChange={(v) => patch('autoplay', v)}
+                label="چرخش خودکار"
+              />
+              {settings.autoplay ? (
+                <Seg
+                  options={SLIDER_INTERVALS}
+                  value={settings.autoplay_ms}
+                  onChange={(v) => patch('autoplay_ms', v)}
+                />
+              ) : null}
+            </Section>
+          </div>
+        ) : null}
+
+        {tab === 'content' ? (
+          <div className={styles.bnStack}>
+            {isFeaturedNews ? (
+              <Section title="اخبار ویژه">
+                <div className={styles.wsLabelRow}>
+                  <p className={styles.bnLabel}>منبع اسلایدها</p>
+                  <Link
+                    href="/news-management?tab=featured"
+                    className={styles.wsGhostLink}
+                  >
+                    مدیریت
+                  </Link>
+                </div>
+                <div className={styles.wsPxGrid}>
+                  <PxField
+                    label="تعداد"
+                    value={count}
+                    onChange={(v) =>
+                      patchRoot('count', Math.max(1, Math.min(20, v || 1)))
+                    }
+                    min={1}
+                    max={20}
+                  />
+                  <PxField
+                    label="افست"
+                    value={offset}
+                    onChange={(v) =>
+                      patchRoot('offset', Math.max(0, Math.min(40, v || 0)))
+                    }
+                    max={40}
+                  />
+                </div>
+                <p className={styles.bnHint}>
+                  افست {offset} = شروع از خبر شماره {offset + 1}
+                </p>
+              </Section>
+            ) : (
+              <Section title="اسلایدها">
+                <div className={styles.wsLabelRow}>
+                  <p className={styles.bnLabel}>مدیریت هیرو</p>
+                  <Link href="/hero-slider" className={styles.wsGhostLink}>
+                    مدیریت
+                  </Link>
+                </div>
+                <p className={styles.bnHint}>
+                  اسلایدها از صفحه مدیریت هیرو خوانده می‌شوند (مشترک برای هر دو
+                  دستگاه).
+                </p>
+              </Section>
+            )}
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }

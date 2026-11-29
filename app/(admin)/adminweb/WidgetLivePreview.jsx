@@ -22,7 +22,13 @@ import {
   Zap,
   Search,
   Building2,
+  Sparkles,
 } from 'lucide-react'
+import { resolveLucideIcon } from '@/utils/lucideIcons'
+import {
+  isCustomButtonWidgetType,
+  normalizeCustomButtonSettings,
+} from '@/config/customButtonWidgetSettings'
 import { isNavWidgetType, normalizeNavWidgetSettings } from '@/config/navWidgetSettings'
 import {
   isSliderWidgetType,
@@ -36,6 +42,7 @@ import {
 } from '@/config/newsWidgetSettings'
 import { fetchMenuListBySlug } from '@/services/menuLists'
 import { widgetMeta } from '@/config/pageBuilderWidgets'
+import { isModulePageContentWidget } from '@/config/modulePageLayouts'
 import styles from './AdminWeb.module.css'
 
 const FALLBACK_ICONS = {
@@ -46,6 +53,7 @@ const FALLBACK_ICONS = {
   profile: User,
   hero_slider: Images,
   deep_slider: Images,
+  orbit_carousel: Images,
   news_list: Newspaper,
   latest_news: Newspaper,
   news_by_category: FolderOpen,
@@ -82,6 +90,7 @@ const FALLBACK_ICONS = {
   site_top_nav: PanelTop,
   corporate_header: PanelTop,
   post_job_button: Zap,
+  custom_button: Sparkles,
   brand_bar: LayoutTemplate,
 }
 
@@ -492,6 +501,68 @@ export default function WidgetLivePreview({ type, settings, selected = false }) 
     )
   }
 
+  if (isCustomButtonWidgetType(type)) {
+    const cb = normalizeCustomButtonSettings(settings || {})
+    const cols = Math.max(1, Math.min(4, Number(cb.desktop_cols) || 1))
+    return (
+      <div
+        className={`${styles.lpCard} ${selected ? styles.lpCardOn : ''}`}
+        title={meta?.label || type}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+          gap: Math.min(8, Number(cb.gap) || 8),
+          alignItems: 'stretch',
+          width: '100%',
+        }}
+      >
+        {cb.items.slice(0, 4).map((item) => {
+          const Icon = resolveLucideIcon(item.icon, Sparkles)
+          const bg = item.gradient
+            ? `linear-gradient(${item.gradient_angle}deg, ${item.color_bg}, ${item.color_bg_2})`
+            : item.color_bg
+          const showIcon = item.icon_place !== 'none'
+          const iconOnly = item.icon_place === 'only'
+          return (
+            <span
+              key={item.id}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                padding: '6px 8px',
+                borderRadius: Math.min(item.radius, 12),
+                border: `${Math.min(item.border_width, 2)}px solid ${item.color_border}`,
+                background: bg,
+                color: item.color_text,
+                fontSize: 10,
+                fontWeight: 800,
+                width: '100%',
+                justifyContent: 'center',
+                boxSizing: 'border-box',
+                overflow: 'hidden',
+                whiteSpace: 'nowrap',
+                boxShadow: item.shadow
+                  ? '0 4px 12px rgba(20,24,31,0.14)'
+                  : 'none',
+              }}
+            >
+              {showIcon && item.icon_place !== 'end' ? (
+                <Icon size={11} aria-hidden />
+              ) : null}
+              {!iconOnly ? (
+                <em style={{ fontStyle: 'normal' }}>{item.label || 'دکمه'}</em>
+              ) : null}
+              {showIcon && item.icon_place === 'end' ? (
+                <Icon size={11} aria-hidden />
+              ) : null}
+            </span>
+          )
+        })}
+      </div>
+    )
+  }
+
   if (type === 'news_article') {
     return (
       <div
@@ -512,6 +583,49 @@ export default function WidgetLivePreview({ type, settings, selected = false }) 
         </span>
         <small className={styles.lpNewsMeta}>
           کل مقاله — کنار تقویم یا ویجت‌های دیگر بچینید
+        </small>
+      </div>
+    )
+  }
+
+  /* محتوای صفحه داخلی — رنگ‌ها از تم صفحه (--page-accent) می‌آید */
+  if (isModulePageContentWidget(type)) {
+    const accent = 'var(--page-accent, #2c481e)'
+    const mint = 'color-mix(in srgb, var(--page-accent, #2c481e) 16%, white)'
+    const wash = 'color-mix(in srgb, var(--page-accent, #2c481e) 8%, white)'
+    return (
+      <div
+        className={`${styles.lpModulePage} ${selected ? styles.lpModulePageOn : ''}`}
+        title={meta?.label || type}
+        style={{
+          '--lp-accent': accent,
+          borderColor: 'color-mix(in srgb, var(--page-accent, #2c481e) 22%, transparent)',
+          background: `linear-gradient(145deg, ${wash}, ${mint})`,
+        }}
+      >
+        <div className={styles.lpModulePageHero}>
+          <strong style={{ color: accent }}>{meta?.label || 'محتوای صفحه'}</strong>
+          <span
+            className={styles.lpModulePageCta}
+            style={{ background: accent, color: 'var(--page-btn-text, #fff)' }}
+          >
+            نمونه دکمه
+          </span>
+        </div>
+        <div className={styles.lpModulePageGrid}>
+          {[0, 1, 2].map((i) => (
+            <i
+              key={i}
+              style={{
+                background: '#fff',
+                border: `1px solid color-mix(in srgb, ${accent} 18%, transparent)`,
+                boxShadow: `inset 0 -3px 0 ${mint}`,
+              }}
+            />
+          ))}
+        </div>
+        <small style={{ color: 'var(--page-muted, #5c6658)' }}>
+          تم چیدمان صفحه → سایدبار، کارت و نوشته‌ها
         </small>
       </div>
     )

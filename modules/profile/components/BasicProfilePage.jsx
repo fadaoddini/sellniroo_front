@@ -15,6 +15,7 @@ moment.loadPersian({ dialect: 'persian-modern', usePersianDigits: false })
 
 const QuizProfilePanel = lazy(() => import('./QuizProfilePanel'))
 const SoftAppsProfilePanel = lazy(() => import('./SoftAppsProfilePanel'))
+const MarketplaceProfilePanel = lazy(() => import('./MarketplaceProfilePanel'))
 const SchoolProfilePanel = lazy(() => import('@/components/School/SchoolProfilePanel'))
 const ShopProfilePanel = lazy(() => import('./ShopProfilePanel'))
 const ReboPackageOrdersPanel = lazy(() => import('./ReboPackageOrdersPanel'))
@@ -27,6 +28,7 @@ const SHOP_TAB = { key: 'shop', label: 'فروشگاه', icon: 'shopping' }
 const QUIZ_TAB = { key: 'quiz', label: 'آزمون', icon: 'brain' }
 const SCHOOL_TAB = { key: 'school', label: 'مدرسه', icon: 'school' }
 const SOFTAPPS_TAB = { key: 'softapps', label: 'نرم‌افزارها', icon: 'appwindow' }
+const MARKETPLACE_TAB = { key: 'marketplace', label: 'بازارچه', icon: 'marketplace' }
 
 function PanelFallback() {
   return (
@@ -46,17 +48,19 @@ function BasicProfileInner() {
   const [reboOn, setReboOn] = useState(false)
   const [newsOn, setNewsOn] = useState(false)
   const [softappsOn, setSoftappsOn] = useState(false)
+  const [marketplaceOn, setMarketplaceOn] = useState(false)
 
   const tabs = useMemo(() => {
     const list = [...BASE_TABS]
     if (newsOn) list.push(NEWS_TAB)
     if (reboOn) list.push(REBO_TAB)
     if (shopOn) list.push(SHOP_TAB)
+    if (marketplaceOn) list.push(MARKETPLACE_TAB)
     if (quizOn) list.push(QUIZ_TAB)
     if (schoolOn) list.push(SCHOOL_TAB)
     if (softappsOn) list.push(SOFTAPPS_TAB)
     return list
-  }, [quizOn, schoolOn, shopOn, reboOn, newsOn, softappsOn])
+  }, [quizOn, schoolOn, shopOn, reboOn, newsOn, softappsOn, marketplaceOn])
   const tabKeys = useMemo(() => new Set(tabs.map((t) => t.key)), [tabs])
 
   const initialTab = useMemo(() => {
@@ -87,7 +91,8 @@ function BasicProfileInner() {
         }),
         isSiteModuleActive(SITE_MODULE_KEYS.NEWS, { force: true }),
         isSiteModuleActive(SITE_MODULE_KEYS.SOFTAPPS, { force: true }),
-      ]).then(([quiz, school, shop, rebo, news, softapps]) => {
+        isSiteModuleActive(SITE_MODULE_KEYS.SECONDHAND_MARKET, { force: true }),
+      ]).then(([quiz, school, shop, rebo, news, softapps, marketplace]) => {
         if (cancelled) return
         setQuizOn(!!quiz)
         setSchoolOn(!!school)
@@ -95,6 +100,7 @@ function BasicProfileInner() {
         setReboOn(!!rebo)
         setNewsOn(!!news)
         setSoftappsOn(!!softapps)
+        setMarketplaceOn(!!marketplace)
       })
     }
     refresh()
@@ -203,6 +209,12 @@ function BasicProfileInner() {
           {activeTab === 'softapps' && softappsOn ? (
             <Suspense fallback={<PanelFallback />}>
               <SoftAppsProfilePanel variant="standalone" />
+            </Suspense>
+          ) : null}
+
+          {activeTab === 'marketplace' && marketplaceOn ? (
+            <Suspense fallback={<PanelFallback />}>
+              <MarketplaceProfilePanel variant="standalone" />
             </Suspense>
           ) : null}
         </div>

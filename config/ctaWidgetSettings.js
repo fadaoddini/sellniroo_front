@@ -74,6 +74,7 @@ export const CTA_THEME_FALLBACK_COLORS = {
 
 export const DEFAULT_CTA_WIDGET_SETTINGS = {
   show_on_mobile: true,
+  show_on_desktop: true,
   section_full: true,
   layout: 'info_form',
   max_width: 960,
@@ -86,15 +87,16 @@ export const DEFAULT_CTA_WIDGET_SETTINGS = {
   show_bg_grid: false,
   show_bg_orb: true,
   use_site_theme: true,
+  theme_id: 'cta_site_cream',
   eyebrow_text: '',
   form_title: '',
   form_subtitle: '',
   ...CTA_THEME_FALLBACK_COLORS,
   title_size: 22,
   desc_size: 13,
-  title_font: 'edameh',
+  title_font: 'iran_extra',
   body_font: 'iran',
-  form_font: 'iran',
+  form_font: 'iran_bold',
   form_radius: 16,
   input_radius: 10,
   button_radius: 10,
@@ -132,6 +134,8 @@ export function normalizeCtaWidgetSettings(raw = {}) {
 
   s.show_on_mobile =
     src.show_on_mobile === undefined ? true : !!src.show_on_mobile
+  s.show_on_desktop =
+    src.show_on_desktop === undefined ? true : !!src.show_on_desktop
   s.section_full =
     src.section_full === undefined ? true : !!src.section_full
   if (!CTA_LAYOUTS.some((l) => l.id === s.layout)) s.layout = 'info_form'
@@ -159,6 +163,9 @@ export function normalizeCtaWidgetSettings(raw = {}) {
   if (src.use_site_theme === undefined) {
     s.use_site_theme = true
   }
+
+  s.theme_id = String(src.theme_id ?? s.theme_id ?? '').trim()
+  if (!s.theme_id && s.use_site_theme) s.theme_id = 'cta_site_cream'
 
   s.eyebrow_text = String(s.eyebrow_text ?? '').trim()
   s.form_title = String(s.form_title ?? '').trim()

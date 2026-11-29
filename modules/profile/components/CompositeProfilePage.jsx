@@ -26,6 +26,7 @@ const ReboPackageOrdersPanel = lazy(() => import('./ReboPackageOrdersPanel'))
 const ShopProfilePanel = lazy(() => import('./ShopProfilePanel'))
 const QuizProfilePanel = lazy(() => import('./QuizProfilePanel'))
 const SoftAppsProfilePanel = lazy(() => import('./SoftAppsProfilePanel'))
+const MarketplaceProfilePanel = lazy(() => import('./MarketplaceProfilePanel'))
 const RepairsProfilePanel = lazy(() => import('./RepairsProfilePanel'))
 const BookingProfilePanel = lazy(() => import('./BookingProfilePanel'))
 const SchoolProfilePanel = lazy(() =>
@@ -37,6 +38,7 @@ const SECTION_TAB = {
   rebo: { key: 'rebo', label: 'سفارش ربو', icon: 'package' },
   cloud: { key: 'cloud', label: 'سرور ابری', icon: 'cloud' },
   shop: { key: 'shop', label: 'فروشگاه', icon: 'shopping' },
+  marketplace: { key: 'marketplace', label: 'بازارچه', icon: 'marketplace' },
   job: { key: 'job', label: 'کاریابی', icon: 'briefcase' },
   booking: { key: 'booking', label: 'نوبت‌دهی', icon: 'calendar' },
   repairs: { key: 'repairs', label: 'تعمیرات', icon: 'wrench' },
@@ -279,6 +281,12 @@ function CompositeInner() {
           {activeTab === 'softapps' ? (
             <Suspense fallback={<PanelFallback />}>
               <SoftAppsProfilePanel variant="standalone" />
+            </Suspense>
+          ) : null}
+
+          {activeTab === 'marketplace' ? (
+            <Suspense fallback={<PanelFallback />}>
+              <MarketplaceProfilePanel variant="standalone" />
             </Suspense>
           ) : null}
         </div>

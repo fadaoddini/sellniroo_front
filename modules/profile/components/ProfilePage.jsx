@@ -20,6 +20,7 @@ import SchoolProfilePanel from "@/components/School/SchoolProfilePanel";
 import ShopProfilePanel from "./ShopProfilePanel";
 import ReboPackageOrdersPanel from "./ReboPackageOrdersPanel";
 import NewsContributionsPanel from "./NewsContributionsPanel";
+import MarketplaceProfilePanel from "./MarketplaceProfilePanel";
 import styles from "../styles/ProfilePage.module.css";
 import { Loader2 } from "lucide-react";
 import { isSiteModuleActive } from "@/services/siteModules";
@@ -39,6 +40,7 @@ const SHOP_TAB = { key: "shop", label: "فروشگاه", icon: "shopping" };
 const QUIZ_TAB = { key: "quiz", label: "آزمون", icon: "brain" };
 const SCHOOL_TAB = { key: "school", label: "مدرسه", icon: "school" };
 const NEWS_TAB = { key: "news", label: "مطالب من", icon: "newspaper" };
+const MARKETPLACE_TAB = { key: "marketplace", label: "بازارچه", icon: "marketplace" };
 
 const EMPTY_STATS = {
   hiring: { total: 0, approved: 0, pending: 0, rejected: 0, expired: 0, views: 0, likes: 0 },
@@ -56,16 +58,18 @@ function ProfilePageInner() {
   const [shopOn, setShopOn] = useState(false);
   const [reboOn, setReboOn] = useState(false);
   const [newsOn, setNewsOn] = useState(false);
+  const [marketplaceOn, setMarketplaceOn] = useState(false);
 
   const tabs = useMemo(() => {
     const list = [...JOB_TABS];
     if (newsOn) list.push(NEWS_TAB);
     if (reboOn) list.push(REBO_TAB);
     if (shopOn) list.push(SHOP_TAB);
+    if (marketplaceOn) list.push(MARKETPLACE_TAB);
     if (quizOn) list.push(QUIZ_TAB);
     if (schoolOn) list.push(SCHOOL_TAB);
     return list;
-  }, [quizOn, schoolOn, shopOn, reboOn, newsOn]);
+  }, [quizOn, schoolOn, shopOn, reboOn, newsOn, marketplaceOn]);
   const tabKeys = useMemo(() => new Set(tabs.map((t) => t.key)), [tabs]);
 
   const initialTab = useMemo(() => {
@@ -97,13 +101,15 @@ function ProfilePageInner() {
           force: true,
         }),
         isSiteModuleActive(SITE_MODULE_KEYS.NEWS, { force: true }),
-      ]).then(([quiz, school, shop, rebo, news]) => {
+        isSiteModuleActive(SITE_MODULE_KEYS.SECONDHAND_MARKET, { force: true }),
+      ]).then(([quiz, school, shop, rebo, news, marketplace]) => {
         if (cancelled) return;
         setQuizOn(!!quiz);
         setSchoolOn(!!school);
         setShopOn(!!shop);
         setReboOn(!!rebo);
         setNewsOn(!!news);
+        setMarketplaceOn(!!marketplace);
       });
     };
     refresh();
@@ -176,7 +182,8 @@ function ProfilePageInner() {
         activeTab !== "shop" &&
         activeTab !== "school" &&
         activeTab !== "rebo" &&
-        activeTab !== "news" ? (
+        activeTab !== "news" &&
+        activeTab !== "marketplace" ? (
           <ProfileStats
             stats={stats}
             loading={statsLoading}
@@ -225,6 +232,9 @@ function ProfilePageInner() {
           )}
           {activeTab === "news" && newsOn && (
             <NewsContributionsPanel key={`news-${refreshKey}`} />
+          )}
+          {activeTab === "marketplace" && marketplaceOn && (
+            <MarketplaceProfilePanel key={`marketplace-${refreshKey}`} />
           )}
         </div>
       </div>

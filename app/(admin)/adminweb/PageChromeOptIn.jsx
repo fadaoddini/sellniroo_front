@@ -7,7 +7,7 @@ import styles from './AdminWeb.module.css'
 
 /**
  * انتخاب اختیاری هدر / منو / فوتر برای یک صفحه
- * (به‌جای «اعمال هدر و رنگ به همه»)
+ * (ظاهر هدر از تب «هدر بالا» می‌آید — اینجا فقط روشن/خاموش است)
  */
 export default function PageChromeOptIn({
   chrome = { header: false, menu: false, footer: false },

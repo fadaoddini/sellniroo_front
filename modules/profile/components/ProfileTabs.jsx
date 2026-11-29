@@ -53,6 +53,8 @@ const ICONS = {
   message: MessageCircle,
   headphones: Headphones,
   appwindow: AppWindow,
+  store: Store,
+  marketplace: Store,
 };
 
 const ProfileTabs = ({ tabs, activeTab, onChange, tone = "job" }) => {
