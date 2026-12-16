@@ -63,7 +63,7 @@ export const DEFAULT_SCHOOL_COUNSELOR_INTRO_SETTINGS = {
   more_label: 'همه مشاوران',
   more_href: '/counselors',
   limit: 8,
-  use_demo_data: true,
+  use_demo_data: false,
   items: [],
   show_qr: true,
   show_specialty: true,
@@ -273,7 +273,7 @@ export function normalizeSchoolCounselorIntroSettings(raw = {}) {
 export function resolveCounselorIntroList(settings, apiCounselors = null) {
   const s = normalizeSchoolCounselorIntroSettings(settings)
   if (s.items.length) return s.items.slice(0, s.limit)
-  if (Array.isArray(apiCounselors) && apiCounselors.length) {
+  if (Array.isArray(apiCounselors)) {
     return apiCounselors
       .map(mapApiCounselorToIntroItem)
       .filter(Boolean)

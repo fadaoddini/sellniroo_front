@@ -47,6 +47,7 @@ import {
   ArrowDownToLine,
   ClipboardList,
   Radar,
+  LayoutGrid,
 } from "lucide-react";
 import moment from "moment-jalaali";
 
@@ -96,6 +97,16 @@ const VARIANT_META = {
       { href: "/profile?tab=requests", label: "سفارش‌ها", icon: Wrench },
       { href: "/repairs", label: "سرویس", icon: Wrench, primary: true },
       { href: "/repairs?tab=track", label: "پیگیری", icon: Wrench },
+    ],
+  },
+  festival: {
+    welcome: "حساب رزرو غرفه",
+    headerClass: "headerFestival",
+    shortcuts: [
+      { href: "/profile?tab=reservations", label: "رزروها", icon: ClipboardList },
+      { href: "/profile?tab=map", label: "نقشه", icon: LayoutGrid },
+      { href: "/festival", label: "صفحه غرفه", icon: LayoutGrid, primary: true },
+      { href: "/profile?tab=manage", label: "مدیریت", icon: Building2 },
     ],
   },
   school: {
@@ -178,7 +189,19 @@ const ProfileHeader = memo(function ProfileHeader({
   const welcomeText = welcome ?? meta.welcome;
   const canShowShortcuts =
     showShortcuts !== undefined ? showShortcuts : showJobShortcuts;
-  const shortcutItems = shortcuts ?? meta.shortcuts;
+  const shortcutItems = useMemo(() => {
+    const base = shortcuts ?? meta.shortcuts ?? []
+    if (variant !== 'festival') return base
+    return base.filter((s) => {
+      const href = String(s.href || '')
+      const path = href.split('?')[0]
+      if (path === '/dashboard') return !!user?.is_superuser
+      if (href.includes('tab=manage') || href.includes('tab=approvals')) {
+        return !!(user?.is_superuser || user?.is_staff)
+      }
+      return true
+    })
+  }, [shortcuts, meta.shortcuts, variant, user?.is_superuser, user?.is_staff])
   const { getAuthHeaders, refreshUser, patchUser } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);

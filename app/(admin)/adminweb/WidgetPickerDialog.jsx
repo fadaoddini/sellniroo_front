@@ -46,6 +46,13 @@ import {
   Cloud,
   Aperture,
   Orbit,
+  Truck,
+  Wrench,
+  CalendarCheck,
+  ClipboardList,
+  ListChecks,
+  Users,
+  ExternalLink,
 } from 'lucide-react'
 import {
   availableBuilderWidgets,
@@ -97,6 +104,13 @@ const ICONS = {
   Cloud,
   Aperture,
   Orbit,
+  Truck,
+  Wrench,
+  CalendarCheck,
+  ClipboardList,
+  ListChecks,
+  Users,
+  ExternalLink,
 }
 
 /**

@@ -17,7 +17,7 @@
 }
 
 .container {
-  max-width: 1200px;
+  max-width: var(--home-max-width, 1200px);
   margin: 0 auto;
   padding: 0 1.5rem;
   width: 100%;
@@ -736,7 +736,7 @@
 }
 
 .barLogoFallback {
-  font-family: var(--font-edameh, Georgia, serif);
+  font-family: var(--font-iran-extra, 'iran_extra', Tahoma, sans-serif);
   font-size: 1rem;
   font-weight: 700;
   color: var(--bn-text, inherit);

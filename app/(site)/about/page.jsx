@@ -19,9 +19,7 @@ export async function generateMetadata() {
 export default function About() {
   return (
     <>
-      <h1 className="sr-only">
-        درباره سلنیرو | سایت کاریابی تخصصی فروش و بازاریابی در ایران
-      </h1>
+      <h1 className="sr-only">درباره ما</h1>
       <AboutSlot />
     </>
   )

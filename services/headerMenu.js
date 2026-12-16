@@ -9,8 +9,9 @@ export const DEFAULT_HEADER_MENU = [
   { id: 'faq', label_fa: 'سوالات متداول', label_en: 'FAQ', href: '/faq', icon: 'HelpCircle', sort_order: 35, mobile_sort_order: 35 },
   { id: 'school', label_fa: 'مدرسه', label_en: 'School', href: '/profile', icon: 'GraduationCap', sort_order: 37, mobile_sort_order: 37 },
   { id: 'softapps', label_fa: 'نرم‌افزارها', label_en: 'Apps', href: '/apps', icon: 'AppWindow', sort_order: 38, mobile_sort_order: 38 },
-  { id: 'repairs', label_fa: 'تعمیرات', label_en: 'Repairs', href: '/repairs', icon: 'Wrench', sort_order: 39, mobile_sort_order: 39 },
-  { id: 'about', label_fa: 'درباره ما', label_en: 'About', href: '/about', icon: 'Info', sort_order: 40, mobile_sort_order: 40 },
+  { id: 'festival', label_fa: 'رزرو غرفه', label_en: 'Booth reservation', href: '/festival', icon: 'LayoutGrid', sort_order: 39, mobile_sort_order: 39 },
+  { id: 'repairs', label_fa: 'تعمیرات', label_en: 'Repairs', href: '/repairs', icon: 'Wrench', sort_order: 40, mobile_sort_order: 40 },
+  { id: 'about', label_fa: 'درباره ما', label_en: 'About', href: '/about', icon: 'Info', sort_order: 45, mobile_sort_order: 45 },
   { id: 'post', label_fa: 'ثبت آگهی', label_en: 'Post a job', href: '/post-job', icon: 'PlusCircle', sort_order: 50, mobile_sort_order: 50 },
 ]
 
@@ -35,6 +36,7 @@ const MENU_ITEM_MODULES = {
   faq: SITE_MODULE_KEYS.FAQ,
   school: SITE_MODULE_KEYS.SCHOOL,
   softapps: SITE_MODULE_KEYS.SOFTAPPS,
+  festival: SITE_MODULE_KEYS.FESTIVAL,
   repairs: SITE_MODULE_KEYS.REPAIRS,
 }
 
@@ -46,6 +48,9 @@ export function resolveHeaderMenuModuleKey(item) {
   if (path === '/post-job') return SITE_MODULE_KEYS.JOB_BOARD
   if (path === '/news' || path.startsWith('/news/')) return SITE_MODULE_KEYS.NEWS
   if (path === '/faq' || path.startsWith('/faq/')) return SITE_MODULE_KEYS.FAQ
+  if (path === '/festival' || path.startsWith('/festival/') || path === '/festival-manage') {
+    return SITE_MODULE_KEYS.FESTIVAL
+  }
   if (path.startsWith('/teachers') || path.startsWith('/counselors')) {
     return SITE_MODULE_KEYS.SCHOOL
   }

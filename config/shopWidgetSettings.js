@@ -201,8 +201,17 @@ export const SHOP_FONTS = [
   },
 ]
 
+const SHOP_FONT_ALIASES = {
+  edameh: 'iran_extra',
+  tahoma: 'iran',
+  display: 'iran_extra',
+  bold: 'iran_bold',
+  ravi: 'iran',
+}
+
 export function shopFontCss(id) {
-  return SHOP_FONTS.find((f) => f.id === id)?.css || SHOP_FONTS[0].css
+  const mapped = SHOP_FONT_ALIASES[id] || id
+  return SHOP_FONTS.find((f) => f.id === mapped)?.css || SHOP_FONTS[0].css
 }
 
 /** رنگ‌ها گروه‌بندی‌شده برای تب رنگ */
@@ -883,7 +892,7 @@ export const DEFAULT_SHOP_WIDGET_SETTINGS = {
   discount_zone: 'actions',
   category_id: '',
   category_title: '',
-  max_width: 1140,
+  max_width: 1200,
   gap: 20,
   recycler_card_width: 168,
   recycler_preset: '',
@@ -915,7 +924,7 @@ export const DEFAULT_SHOP_WIDGET_SETTINGS = {
   head_title_weight: '400',
   head_title_color: '#3f3f3f',
   head_title_align: 'between',
-  head_title_font: 'edameh',
+  head_title_font: 'iran_extra',
   product_title_font: 'iran',
   btn_font: 'iran',
   more_link_color: '#ff00a6',
@@ -1565,7 +1574,10 @@ export function shopWidgetCssVars(settings) {
     '--shop-mar-b': `${s.margin_bottom || 0}px`,
     '--shop-mar-l': `${s.margin_left || 0}px`,
     '--shop-gap': `${s.gap || 12}px`,
-    '--shop-max': s.max_width ? `${s.max_width}px` : '1140px',
+    '--shop-max':
+      !s.max_width || s.max_width >= 1000
+        ? 'var(--home-max-width, 1200px)'
+        : `${s.max_width}px`,
     '--shop-accent': s.accent_color || '#ff00a6',
     '--shop-success-light': s.accent_color || '#ff00a6',
     '--shop-ink': s.ink_color || 'inherit',

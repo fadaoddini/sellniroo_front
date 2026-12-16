@@ -25,8 +25,16 @@ export default function GuidedTour({
   theme = 'default',
 }) {
   const [rect, setRect] = useState(null)
-  const [tipPos, setTipPos] = useState({ top: 24, left: 24, tipW: 300, mobile: false })
+  const [tipPos, setTipPos] = useState({
+    top: 24,
+    left: 24,
+    bottom: null,
+    tipW: 300,
+    mobile: false,
+    dock: false,
+  })
   const [mounted, setMounted] = useState(false)
+  const tipRef = React.useRef(null)
 
   const step = steps[stepIndex] || null
   const total = steps.length
@@ -71,28 +79,37 @@ export default function GuidedTour({
     const vw = window.innerWidth
     const vh = window.innerHeight
     const mobile = vw < 720
-    const tipW = Math.min(mobile ? vw - 20 : 340, vw - 20)
-    const tipH = mobile ? Math.min(320, Math.floor(vh * 0.42)) : 280
-    const spaceLeft = hole.left
-    const spaceRight = vw - (hole.left + hole.width)
+    const tipW = Math.min(mobile ? vw - 20 : 380, vw - 20)
+    const maxDockH = Math.floor(vh * 0.62)
+    const measuredH = tipRef.current?.offsetHeight || 0
+    const tipH = measuredH
+      ? Math.min(measuredH + 8, maxDockH)
+      : Math.min(mobile ? 340 : 380, maxDockH)
+
+    const forceDock =
+      step.placement === 'dock' ||
+      step.placement === 'safe' ||
+      mobile ||
+      hole.top + hole.height > vh * 0.48 ||
+      tipH > vh * 0.36
+
     let top = hole.top + 8
     let left = 10
+    let bottom = null
+    let dock = false
 
-    if (mobile) {
-      // موبایل: کارت راهنما پایین صفحه تا با انگشت راحت باشد و هدف بالا بماند
+    if (forceDock) {
+      // همیشه به لبه پایین ویوپورت بچسبد تا از صفحه خارج نشود
+      dock = true
       left = Math.max(10, (vw - tipW) / 2)
-      const spaceBelow = vh - (hole.top + hole.height)
-      if (spaceBelow >= tipH + 16) {
-        top = Math.min(hole.top + hole.height + 12, vh - tipH - 12)
-      } else {
-        top = Math.max(10, vh - tipH - 12)
-      }
-    } else if (spaceLeft >= tipW + 20) {
+      bottom = 12
+      top = null
+    } else if (hole.left >= tipW + 20) {
       left = hole.left - tipW - 14
-      top = Math.min(hole.top, vh - tipH - 12)
-    } else if (spaceRight >= tipW + 20) {
+      top = Math.min(Math.max(10, hole.top), vh - tipH - 12)
+    } else if (vw - (hole.left + hole.width) >= tipW + 20) {
       left = hole.left + hole.width + 14
-      top = Math.min(hole.top, vh - tipH - 12)
+      top = Math.min(Math.max(10, hole.top), vh - tipH - 12)
     } else {
       const spaceBelow = vh - (hole.top + hole.height)
       if (spaceBelow >= tipH + 12) {
@@ -101,28 +118,34 @@ export default function GuidedTour({
         top = Math.max(12, hole.top - tipH - 12)
       }
       left = Math.min(Math.max(12, hole.left), vw - tipW - 12)
+      top = Math.max(10, Math.min(top, vh - tipH - 10))
     }
-    top = Math.max(10, Math.min(top, vh - tipH - 10))
     left = Math.max(10, Math.min(left, vw - tipW - 10))
-    setTipPos({ top, left, tipW, mobile })
+    setTipPos({ top, left, bottom, tipW, mobile, dock })
   }, [open, step, findTargetEl])
 
   useLayoutEffect(() => {
     if (!open || !step?.target) return
     const el = findTargetEl(step.target)
     el?.scrollIntoView({
-      block: window.innerWidth < 720 ? 'center' : 'nearest',
+      block: 'center',
       inline: 'nearest',
       behavior: 'smooth',
     })
-    // بعد از اسکرول / تعویض تب اندازه بگیر
     const t1 = requestAnimationFrame(() => measure())
     const t2 = window.setTimeout(measure, 280)
+    const t3 = window.setTimeout(measure, 520)
     return () => {
       cancelAnimationFrame(t1)
       window.clearTimeout(t2)
+      window.clearTimeout(t3)
     }
   }, [open, step, stepIndex, measure, findTargetEl])
+
+  useLayoutEffect(() => {
+    if (!open || !tipRef.current) return
+    measure()
+  }, [open, stepIndex, step?.id, measure])
 
   useEffect(() => {
     if (!open) return undefined
@@ -169,7 +192,16 @@ export default function GuidedTour({
     : [{ top: 0, left: 0, right: 0, bottom: 0 }]
 
   return createPortal(
-    <div className={styles.root} dir="rtl" aria-live="polite">
+    <div
+      className={[
+        styles.root,
+        theme === 'festival' ? styles.rootFestival : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      dir="rtl"
+      aria-live="polite"
+    >
       {shade.map((s, i) => (
         <div key={i} className={styles.shade} style={s} />
       ))}
@@ -186,19 +218,24 @@ export default function GuidedTour({
       ) : null}
 
       <div
+        ref={tipRef}
         className={[
           styles.tip,
           theme === 'job' ? styles.tipJob : '',
           theme === 'school' ? styles.tipSchool : '',
-          tipPos.mobile ? styles.tipMobile : '',
+          theme === 'festival' ? styles.tipFestival : '',
+          tipPos.mobile || tipPos.dock ? styles.tipMobile : '',
+          tipPos.dock ? styles.tipDock : '',
           tipClassName,
         ]
           .filter(Boolean)
           .join(' ')}
         style={{
-          top: tipPos.top,
+          top: tipPos.dock ? undefined : tipPos.top,
+          bottom: tipPos.dock ? tipPos.bottom ?? 12 : undefined,
           left: tipPos.left,
           width: tipPos.tipW,
+          maxHeight: tipPos.dock || tipPos.mobile ? 'min(62vh, 520px)' : undefined,
         }}
         role="dialog"
         aria-label={`آموزش مرحله ${stepIndex + 1}`}
@@ -217,16 +254,18 @@ export default function GuidedTour({
             <X size={14} />
           </button>
         </div>
-        <h4 className={styles.tipTitle}>{step.title}</h4>
-        <p className={styles.tipText}>{step.text}</p>
-        {Array.isArray(step.howTo) && step.howTo.length ? (
-          <ol className={styles.tipHowTo}>
-            {step.howTo.map((line, i) => (
-              <li key={i}>{line}</li>
-            ))}
-          </ol>
-        ) : null}
-        {step.hint ? <p className={styles.tipHint}>{step.hint}</p> : null}
+        <div className={styles.tipBody}>
+          <h4 className={styles.tipTitle}>{step.title}</h4>
+          <p className={styles.tipText}>{step.text}</p>
+          {Array.isArray(step.howTo) && step.howTo.length ? (
+            <ol className={styles.tipHowTo}>
+              {step.howTo.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ol>
+          ) : null}
+          {step.hint ? <p className={styles.tipHint}>{step.hint}</p> : null}
+        </div>
         <div className={styles.tipActions}>
           <button
             type="button"

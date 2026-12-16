@@ -57,7 +57,7 @@ export default function SchoolCounselorIntroRecycler({ settings: raw = {} }) {
     () => normalizeSchoolCounselorIntroSettings(raw),
     [raw],
   )
-  const [apiCounselors, setApiCounselors] = useState(null)
+  const [apiCounselors, setApiCounselors] = useState([])
   const trackRef = useRef(null)
 
   useEffect(() => {
@@ -65,8 +65,14 @@ export default function SchoolCounselorIntroRecycler({ settings: raw = {} }) {
     let cancelled = false
     ;(async () => {
       try {
-        const res = await schoolService.listCounselors()
-        if (cancelled || !res?.success) return
+        const res = await schoolService.listPublicCounselors({
+          limit: settings.limit || 40,
+        })
+        if (cancelled) return
+        if (!res?.success) {
+          setApiCounselors([])
+          return
+        }
         const list = Array.isArray(res.data)
           ? res.data
           : Array.isArray(res.data?.results)
@@ -75,15 +81,15 @@ export default function SchoolCounselorIntroRecycler({ settings: raw = {} }) {
         const publicOnes = list.filter(
           (t) => t && t.is_active !== false && t.is_profile_public !== false,
         )
-        if (publicOnes.length) setApiCounselors(publicOnes)
+        setApiCounselors(publicOnes)
       } catch {
-        /* دمو */
+        if (!cancelled) setApiCounselors([])
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [settings.items])
+  }, [settings.items, settings.limit])
 
   const items = useMemo(
     () => resolveCounselorIntroList(settings, apiCounselors),

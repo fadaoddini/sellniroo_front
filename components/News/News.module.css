@@ -9,9 +9,9 @@
   --line: rgba(42, 26, 14, 0.1);
   --line-strong: rgba(212, 98, 26, 0.28);
   --nlm-border-c: rgba(42, 26, 14, 0.1);
-  max-width: 1200px;
+  max-width: var(--home-max-width, 1200px);
   margin: 0 auto;
-  padding: 1.5rem 1.25rem 3rem;
+  padding: 1.5rem 0 3rem;
   font-family: var(--font-iran, 'iran', Tahoma, sans-serif);
   color: var(--ink);
   background: transparent;
@@ -1379,7 +1379,7 @@
 }
 
 @media (max-width: 768px) {
-  .newsContainer { padding: 1rem 0.85rem 2.5rem; }
+  .newsContainer { padding: 1rem 0 2.5rem; }
 
   .header {
     flex-direction: column;
@@ -1551,13 +1551,19 @@
 }
 
 .nlLayout {
-  max-width: 1200px;
+  max-width: var(--home-max-width, 1200px);
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 0;
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
+}
+
+@media (max-width: 767px) {
+  .nlLayout {
+    padding-inline: var(--home-gutter, 16px);
+  }
 }
 
 .nlAsideDesktop {

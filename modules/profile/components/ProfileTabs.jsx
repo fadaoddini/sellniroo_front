@@ -73,11 +73,13 @@ const ProfileTabs = ({ tabs, activeTab, onChange, tone = "job" }) => {
               ? styles.toneBooking
               : tone === "repairs"
                 ? styles.toneRepairs
-                : tone === "school"
-                  ? styles.toneSchool
-                  : tone === "gym"
-                    ? styles.toneGym
-                    : styles.toneJob;
+                : tone === "festival"
+                  ? styles.toneFestival
+                  : tone === "school"
+                    ? styles.toneSchool
+                    : tone === "gym"
+                      ? styles.toneGym
+                      : styles.toneJob;
 
   useEffect(() => {
     const el = btnRefs.current[activeTab];

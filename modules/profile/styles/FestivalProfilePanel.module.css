@@ -1,0 +1,207 @@
+.wrap {
+  --fp-ink: var(--page-ink, #1a2e14);
+  --fp-muted: var(--page-muted, #5c6b52);
+  --fp-accent: var(--page-accent, #2c481e);
+  --fp-accent-2: var(--page-accent-2, var(--page-accent, #2c481e));
+  --fp-line: var(--page-line, rgba(44, 72, 30, 0.12));
+  --fp-surface: var(--page-card-bg, #ffffff);
+  --fp-wash: var(--page-wash, #f3f6f0);
+  --fp-btn-bg: var(--page-btn-bg, var(--page-accent, #2c481e));
+  --fp-btn-text: var(--page-btn-text, #f4e0b8);
+  --fp-chip: var(--page-chip-bg, var(--page-mint, #e8f0e4));
+  --fp-chip-text: var(--page-chip-text, var(--page-accent, #2c481e));
+  direction: rtl;
+  font-family: 'iran', Tahoma, Arial, sans-serif;
+  color: var(--fp-ink);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.toolbar h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-family: 'iran_extra', Tahoma, Arial, sans-serif;
+  color: var(--fp-ink);
+}
+
+.toolbar p {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--fp-muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 10px;
+  background: var(--fp-btn-bg);
+  color: var(--fp-btn-text);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.8rem;
+  border: none;
+  cursor: pointer;
+  font-family: 'iran_bold', Tahoma, Arial, sans-serif;
+}
+
+.btnGhost {
+  background: var(--fp-surface);
+  color: var(--fp-accent);
+  border: 1px solid var(--fp-line);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  background: var(--fp-surface);
+  border: 1px solid var(--fp-line);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--fp-ink) 5%, transparent);
+}
+
+.cardTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cardTop strong {
+  font-family: 'iran_bold', Tahoma, Arial, sans-serif;
+  font-size: 0.92rem;
+  color: var(--fp-ink);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  font-size: 0.8rem;
+  color: var(--fp-muted);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.badge0 {
+  background: #ffedd5;
+  color: #9a3412;
+}
+
+.badge1 {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.badge2 {
+  background: var(--fp-chip);
+  color: var(--fp-chip-text);
+}
+
+.badge3 {
+  background: var(--fp-wash);
+  color: var(--fp-muted);
+}
+
+.empty,
+.loading,
+.err {
+  padding: 1.25rem;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 0.88rem;
+}
+
+.empty,
+.loading {
+  background: var(--fp-wash);
+  color: var(--fp-muted);
+  border: 1px dashed var(--fp-line);
+}
+
+.err {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.browseHero {
+  margin-bottom: 1rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      420px 160px at 0% 0%,
+      color-mix(in srgb, var(--fp-accent-2) 22%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(180deg, var(--fp-wash) 0%, var(--fp-surface) 100%);
+  border: 1px solid var(--fp-line);
+}
+
+.browseHero h3 {
+  margin: 0;
+  font-family: 'iran_extra', Tahoma, Arial, sans-serif;
+  font-size: 1.05rem;
+  color: var(--fp-ink);
+}
+
+.browseHero p {
+  margin: 0.35rem 0 0.85rem;
+  font-size: 0.85rem;
+  color: var(--fp-muted);
+  line-height: 1.65;
+}
+
+.festTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.festTab,
+.festTabOn {
+  padding: 0.38rem 0.75rem;
+  border-radius: 999px;
+  border: none;
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-family: 'iran_bold', Tahoma, Arial, sans-serif;
+}
+
+.festTab {
+  background: var(--fp-surface);
+  color: var(--fp-ink);
+  border: 1px solid var(--fp-line);
+}
+
+.festTabOn {
+  background: var(--fp-btn-bg);
+  color: var(--fp-btn-text);
+}

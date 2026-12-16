@@ -151,33 +151,37 @@
 }
 
 .toneShop {
-  --ink: #12241f;
-  --muted: rgba(18, 36, 31, 0.62);
-  --line: rgba(38, 166, 128, 0.16);
-  --cream: #eef7f3;
+  --ink: var(--page-ink, #12241f);
+  --muted: var(--page-muted, rgba(18, 36, 31, 0.62));
+  --line: var(--page-line, rgba(38, 166, 128, 0.16));
+  --cream: var(--page-wash, #eef7f3);
 }
 
 .toneShop .tab:hover {
-  background: rgba(38, 166, 128, 0.08);
+  background: color-mix(in srgb, var(--page-accent, #26a680) 10%, transparent);
 }
 
 .toneShop .tab:hover svg,
 .toneShop .tab svg {
-  color: #0f6b52;
+  color: var(--page-accent-2, #0f6b52);
 }
 
 .toneShop .tab.active {
-  background: linear-gradient(135deg, #2fb890 0%, #26a680 55%, #0f6b52 100%);
-  color: #fff;
-  box-shadow: 0 6px 14px rgba(38, 166, 128, 0.24);
+  background: linear-gradient(
+    135deg,
+    var(--page-accent, #2fb890) 0%,
+    var(--page-accent-2, #0f6b52) 100%
+  );
+  color: var(--page-cta-text, #fff);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--page-accent, #26a680) 26%, transparent);
 }
 
 .toneShop .tab.active svg {
-  color: #e8fff6;
+  color: var(--page-cta-text, #e8fff6);
 }
 
 .toneShop .tab:focus-visible {
-  outline-color: #26a680;
+  outline-color: var(--page-accent, #26a680);
 }
 
 .toneRebo {
@@ -275,6 +279,35 @@
 
 .toneRepairs .tab.active svg {
   color: #fee2e2;
+}
+
+.toneFestival {
+  --ink: var(--page-ink, #1a2e14);
+  --muted: var(--page-muted, #5c6b52);
+  --line: var(--page-line, rgba(44, 72, 30, 0.14));
+  --cream: var(--page-wash, #f3f6f0);
+  background: var(--page-card-bg, #ffffff);
+  border-color: var(--page-line, rgba(44, 72, 30, 0.12));
+}
+
+.toneFestival .tab:hover {
+  background: var(--page-mint, var(--page-wash, #f3f6f0));
+  color: var(--page-ink, #1a2e14);
+}
+
+.toneFestival .tab.active {
+  background: linear-gradient(
+    135deg,
+    var(--page-accent, #3a5c28) 0%,
+    var(--page-accent-2, #2c481e) 55%,
+    var(--page-ink, #1a2e14) 100%
+  );
+  color: var(--page-btn-text, #f4e0b8);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--page-ink, #2c481e) 24%, transparent);
+}
+
+.toneFestival .tab.active svg {
+  color: var(--page-btn-text, #f4e0b8);
 }
 
 .toneGym {

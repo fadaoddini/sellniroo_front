@@ -1,22 +1,39 @@
-/* components/About/About.module.css */
+/* About — تم از --page-* · هم‌عرض خبر فوری (--home-max-width) */
 
 .about {
-  padding: 4rem 0 5rem;
-  background: radial-gradient(circle at 50% 50%, #16181f 0%, #08090b 100%);
+  --ink: var(--page-ink, #2b1810);
+  --muted: var(--page-muted, #785946);
+  --line: var(--page-line, rgba(139, 74, 19, 0.16));
+  --accent: var(--page-accent, #c97a22);
+  --accent-2: var(--page-accent-2, #4a2511);
+  --wash: var(--page-wash, #f5ead8);
+  --card-bg: var(--page-card-bg, #ffffff);
+  --chip-bg: var(--page-chip-bg, #f5ead8);
+  --chip-text: var(--page-chip-text, #8c4a13);
+  --cta-text: var(--page-btn-text, #fffdf9);
+  --page-surface: var(--page-bg, #faf4eb);
+
+  padding: 1.75rem 0 3.5rem;
+  background: transparent;
   position: relative;
   overflow: hidden;
-  min-height: 100vh;
+  min-height: 60vh;
+  color: var(--ink);
+  font-family: var(--font-iran);
 }
 
-/* افکت‌های پس‌زمینه */
 .about::before {
   content: '';
   position: absolute;
-  top: -50%;
-  right: -30%;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(128, 0, 32, 0.08) 0%, transparent 70%);
+  top: -40%;
+  right: -20%;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 18%, transparent) 0%,
+    transparent 70%
+  );
   border-radius: 50%;
   pointer-events: none;
 }
@@ -25,102 +42,92 @@
   content: '';
   position: absolute;
   bottom: -30%;
-  left: -20%;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(45, 74, 62, 0.08) 0%, transparent 70%);
+  left: -18%;
+  width: 480px;
+  height: 480px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent-2) 12%, transparent) 0%,
+    transparent 70%
+  );
   border-radius: 50%;
   pointer-events: none;
 }
 
-/* ============================================
-   HEADER
-   ============================================ */
-
 .header {
-  text-align: center;
-  margin-bottom: 3.5rem;
+  text-align: start;
+  margin-bottom: 2rem;
   position: relative;
   z-index: 1;
 }
 
 .badge {
   display: inline-block;
-  padding: 0.4rem 1.5rem;
-  background: rgba(128, 0, 32, 0.15);
-  color: #f97316;
-  border-radius: 50px;
-  font-size: 0.8rem;
-  font-weight: 500;
+  padding: 0.35rem 0.9rem;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  border-radius: 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
   font-family: var(--font-iran);
-  margin-bottom: 1rem;
-  letter-spacing: 0.5px;
-  border: 1px solid rgba(128, 0, 32, 0.2);
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--line);
 }
 
 .title {
-  font-size: 2rem;
-  font-weight: 800;
-  color: #ffffff;
-  font-family: var(--font-edameh);
-  margin-bottom: 0.5rem;
-  line-height: 1.2;
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  font-weight: normal;
+  color: var(--accent-2);
+  font-family: var(--font-iran-extra, var(--font-iran));
+  margin: 0 0 0.5rem;
+  line-height: 1.25;
 }
 
 .subtitle {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+  color: var(--muted);
   font-family: var(--font-iran);
-  max-width: 700px;
-  margin: 0 auto;
-  line-height: 1.6;
+  max-width: 42rem;
+  margin: 0;
+  line-height: 1.7;
 }
-
-/* ============================================
-   LOADING
-   ============================================ */
 
 .loading {
   text-align: center;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
   font-family: var(--font-iran);
-  font-size: 1rem;
+  font-size: 0.95rem;
   padding: 3rem 0;
 }
 
-/* ============================================
-   CONTENT WRAPPER
-   ============================================ */
-
 .contentWrapper {
-  max-width: 1200px;
+  max-width: var(--home-max-width, 1200px);
+  width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 1.35rem;
   position: relative;
   z-index: 1;
+  box-sizing: border-box;
+  padding: 0;
 }
-
-/* ============================================
-   SECTION BASE
-   ============================================ */
 
 .sectionBlock {
   display: grid;
-  gap: 2.5rem;
-  background: rgba(255, 255, 255, 0.03);
+  gap: 1.75rem;
+  background: var(--card-bg);
   border-radius: 16px;
-  padding: 2rem 2.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: all 0.3s ease;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 4%, transparent);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .sectionBlock:hover {
-  border-color: rgba(128, 0, 32, 0.15);
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
-/* Section 1: Image on Right (default) */
 .sectionBlock.imageRight {
   grid-template-columns: 2fr 1fr;
 }
@@ -133,9 +140,8 @@
   order: 1;
 }
 
-/* Section 2: Image on Left */
 .sectionBlock.imageLeft {
-  grid-template-columns: 1fr 4fr;
+  grid-template-columns: 1fr 2fr;
 }
 
 .sectionBlock.imageLeft .imageWrapper {
@@ -146,68 +152,66 @@
   order: 2;
 }
 
-/* ============================================
-   TEXT CONTENT
-   ============================================ */
-
 .textContent {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.85rem;
   justify-content: center;
 }
 
 .sectionTitle {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #ffffff;
-  font-family: var(--font-edameh);
-  margin-bottom: 0.6rem;
+  font-size: 1.05rem;
+  font-weight: normal;
+  color: var(--ink);
+  font-family: var(--font-iran-bold, var(--font-iran));
+  margin: 0 0 0.35rem;
 }
 
 .sectionTitle .highlight {
-  color: #f97316;
+  color: var(--accent);
 }
 
 .paragraph {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.88rem;
+  color: var(--muted);
   font-family: var(--font-iran);
-  line-height: 1.6;
+  line-height: 1.8;
   margin: 0;
 }
 
-/* ============================================
-   IMAGE
-   ============================================ */
-
 .imageWrapper {
   position: relative;
+  width: 100%;
+  min-height: 140px;
   border-radius: 14px;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.3);
-  min-height: 120px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 6%, transparent);
   display: flex;
-  align-items: center;
   justify-content: center;
-  transition: all 0.4s ease;
+  align-items: center;
+  transition: box-shadow 0.3s ease;
 }
 
 .imageWrapper:hover {
-  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
-.image {
+.image,
+.contentImage {
   width: 100%;
   height: 100%;
   max-height: 380px;
   object-fit: cover;
   display: block;
-  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 14px;
+  transition: transform 0.45s ease;
 }
 
-.imageWrapper:hover .image {
-  transform: scale(1.03);
+.imageWrapper:hover .image,
+.imageWrapper:hover .contentImage {
+  transform: scale(1.04);
 }
 
 .imageCaption {
@@ -215,15 +219,19 @@
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 1rem 1rem 1rem;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
-  color: #ffffff;
-  font-size: clamp(0.75rem, 0.9vw, 0.85rem);
+  padding: 0.85rem 1rem;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--accent-2) 82%, transparent) 0%,
+    transparent 100%
+  );
+  color: var(--cta-text);
+  font-size: 0.78rem;
   font-family: var(--font-iran);
   text-align: center;
   opacity: 0;
-  transform: translateY(10px);
-  transition: all 0.4s ease;
+  transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .imageWrapper:hover .imageCaption {
@@ -236,185 +244,165 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--muted);
   font-family: var(--font-iran);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   gap: 0.5rem;
   padding: 2rem;
   text-align: center;
-  min-height: 250px;
+  min-height: 200px;
 }
 
 .imagePlaceholder svg {
-  width: 64px;
-  height: 64px;
-  opacity: 0.3;
+  width: 48px;
+  height: 48px;
+  opacity: 0.45;
+  color: var(--accent);
 }
 
-/* ============================================
-   STATS
-   ============================================ */
-
-.statsSection {
-  background: rgba(255, 255, 255, 0.03);
+.statsSection,
+.sectionsSection,
+.achievementsSection {
+  background: var(--card-bg);
   border-radius: 16px;
-  padding: 2rem 2.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .statsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 1.2rem;
+  gap: 0.85rem;
 }
 
 .statCard {
   text-align: center;
-  padding: 1.2rem 0.8rem;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: all 0.3s ease;
+  padding: 1.1rem 0.75rem;
+  background: var(--wash);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .statCard:hover {
-  transform: translateY(-4px);
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(128, 0, 32, 0.2);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
 .statIconWrapper {
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 0.6rem;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 0.55rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(128, 0, 32, 0.15);
-  border-radius: 14px;
-  color: #f97316;
-  transition: all 0.3s ease;
+  background: color-mix(in srgb, var(--accent) 14%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 12px;
+  color: var(--accent-2);
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
 .statCard:hover .statIconWrapper {
-  background: rgba(128, 0, 32, 0.25);
-  transform: scale(1.05);
+  background: color-mix(in srgb, var(--accent) 22%, var(--card-bg));
+  transform: scale(1.04);
 }
 
 .statValue {
   display: block;
   font-size: 1rem;
-  font-weight: 800;
-  color: #ffffff;
-  font-family: var(--font-edameh);
+  font-weight: normal;
+  color: var(--ink);
+  font-family: var(--font-iran-bold, var(--font-iran));
   line-height: 1.2;
 }
 
 .statLabel {
   display: block;
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.78rem;
+  color: var(--muted);
   font-family: var(--font-iran);
   margin-top: 0.2rem;
-}
-
-/* ============================================
-   SECTIONS
-   ============================================ */
-
-.sectionsSection {
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 16px;
-  padding: 2rem 2.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .sectionsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.2rem;
+  gap: 0.85rem;
 }
 
 .sectionCard {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--wash);
   border-radius: 14px;
-  padding: 1.5rem 1.2rem;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 1.2rem 1.05rem;
+  border: 1px solid var(--line);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   text-align: center;
 }
 
 .sectionCard:hover {
-  transform: translateY(-4px);
-  border-color: rgba(128, 0, 32, 0.3);
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 7%, transparent);
 }
 
 .sectionIcon {
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 0.8rem;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 0.7rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(128, 0, 32, 0.15);
-  border-radius: 14px;
-  color: #f97316;
-  transition: all 0.4s ease;
+  background: color-mix(in srgb, var(--accent) 14%, var(--card-bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 12px;
+  color: var(--accent-2);
+  transition: transform 0.25s ease, background 0.2s ease;
 }
 
 .sectionCard:hover .sectionIcon {
-  background: rgba(128, 0, 32, 0.3);
-  transform: scale(1.05) rotate(-5deg);
+  background: color-mix(in srgb, var(--accent) 22%, var(--card-bg));
+  transform: scale(1.04);
 }
 
 .sectionCardTitle {
-  font-size: clamp(0.85rem, 1vw, 1rem);
-  font-weight: 700;
-  color: #ffffff;
-  font-family: var(--font-edameh);
-  margin-bottom: 0.4rem;
+  font-size: 0.92rem;
+  font-weight: normal;
+  color: var(--ink);
+  font-family: var(--font-iran-bold, var(--font-iran));
+  margin: 0 0 0.35rem;
 }
 
 .sectionCardDesc {
-  font-size: clamp(0.7rem, 0.85vw, 0.8rem);
-  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.8rem;
+  color: var(--muted);
   font-family: var(--font-iran);
-  line-height: 1.6;
+  line-height: 1.65;
   margin: 0;
-}
-
-/* ============================================
-   ACHIEVEMENTS
-   ============================================ */
-
-.achievementsSection {
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 16px;
-  padding: 2rem 2.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .achievementsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1rem 2rem;
+  gap: 0.65rem 1.25rem;
 }
 
 .achievementItem {
   display: flex;
   align-items: flex-start;
-  gap: 0.8rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: 10px;
-  transition: all 0.3s ease;
-  background: rgba(255, 255, 255, 0.02);
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  transition: background 0.2s ease;
+  background: var(--wash);
+  border: 1px solid transparent;
 }
 
 .achievementItem:hover {
-  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--accent) 8%, var(--wash));
 }
 
 .achievementDot {
@@ -422,7 +410,7 @@
   height: 8px;
   min-width: 8px;
   border-radius: 50%;
-  background: #f97316;
+  background: var(--accent);
   margin-top: 0.4rem;
   flex-shrink: 0;
 }
@@ -433,93 +421,44 @@
 }
 
 .achievementLabel {
-  font-size: clamp(0.8rem, 0.9vw, 0.9rem);
+  font-size: 0.88rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--ink);
   font-family: var(--font-iran);
 }
 
 .achievementDesc {
-  font-size: clamp(0.65rem, 0.75vw, 0.75rem);
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.78rem;
+  color: var(--muted);
   font-family: var(--font-iran);
-  margin-top: 0.1rem;
+  margin-top: 0.15rem;
+  line-height: 1.55;
 }
 
-/* ============================================
-   RESPONSIVE
-   ============================================ */
-
+/* Responsive */
 @media (max-width: 1024px) {
   .about {
-    padding: 3rem 0 4rem;
-  }
-
-  .header {
-    margin-bottom: 2.5rem;
+    padding: 1.5rem 0 3rem;
   }
 
   .sectionBlock {
-    padding: 1.5rem 2rem;
-    gap: 2rem;
+    padding: 1.2rem 1.25rem;
+    gap: 1.25rem;
   }
 
   .sectionBlock.imageRight,
   .sectionBlock.imageLeft {
     grid-template-columns: 1fr 1fr;
   }
+}
 
-  .imageWrapper {
-    min-height: 220px;
-  }
-
-  .image {
-    max-height: 300px;
+@media (max-width: 767px) {
+  .about {
+    padding: 1.15rem 0 2.75rem;
   }
 
   .contentWrapper {
-    gap: 2rem;
-  }
-
-  .statsSection,
-  .sectionsSection,
-  .achievementsSection {
-    padding: 1.5rem 2rem;
-  }
-
-  .statsGrid {
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  }
-
-  .sectionsGrid {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  }
-
-  .achievementsGrid {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  }
-}
-
-@media (max-width: 768px) {
-  .about {
-    padding: 2.5rem 0 3.5rem;
-  }
-
-  .header {
-    margin-bottom: 2rem;
-  }
-
-  .title {
-    font-size: clamp(1.6rem, 5vw, 2.2rem);
-  }
-
-  .subtitle {
-    font-size: clamp(0.85rem, 2vw, 1rem);
-  }
-
-  .sectionBlock {
-    padding: 1.2rem 1.5rem;
-    gap: 1.5rem;
+    padding-inline: var(--home-gutter, 16px);
   }
 
   .sectionBlock.imageRight,
@@ -527,281 +466,32 @@
     grid-template-columns: 1fr;
   }
 
-  .sectionBlock.imageRight .imageWrapper {
-    order: -1;
-  }
-
-  .sectionBlock.imageLeft .imageWrapper {
-    order: -1;
-  }
-
-  .sectionBlock.imageRight .textContent {
-    order: 1;
-  }
-
+  .sectionBlock.imageRight .imageWrapper,
+  .sectionBlock.imageLeft .imageWrapper,
+  .sectionBlock.imageRight .textContent,
   .sectionBlock.imageLeft .textContent {
-    order: 1;
-  }
-
-  .imageWrapper {
-    min-height: 200px;
-  }
-
-  .image {
-    max-height: 250px;
-  }
-
-  .imageCaption {
-    padding: 1rem 1.2rem 0.8rem;
-    font-size: 0.75rem;
-  }
-
-  .paragraph {
-    font-size: clamp(0.85rem, 2vw, 0.95rem);
-    line-height: 1.7;
-  }
-
-  .sectionTitle {
-    font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+    order: unset;
   }
 
   .statsSection,
   .sectionsSection,
-  .achievementsSection {
-    padding: 1.2rem 1.5rem;
-  }
-
-  .statsGrid {
-    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-    gap: 0.8rem;
-  }
-
-  .statCard {
-    padding: 1rem 0.6rem;
-  }
-
-  .statIconWrapper {
-    width: 48px;
-    height: 48px;
-  }
-
-  .statIconWrapper svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .statValue {
-    font-size: clamp(1.1rem, 3vw, 1.4rem);
-  }
-
-  .sectionsGrid {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.8rem;
-  }
-
-  .sectionCard {
-    padding: 1.2rem 1rem;
-  }
-
-  .sectionIcon {
-    width: 48px;
-    height: 48px;
-  }
-
-  .sectionIcon svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .achievementsGrid {
-    grid-template-columns: 1fr 1fr;
-    gap: 0.6rem 1rem;
-  }
-
-  .achievementItem {
-    padding: 0.4rem 0.6rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .about {
-    padding: 2rem 0 2.5rem;
-  }
-
-  .header {
-    margin-bottom: 1.5rem;
-  }
-
-  .badge {
-    font-size: 0.65rem;
-    padding: 0.3rem 1rem;
-  }
-
-  .title {
-    font-size: clamp(1.3rem, 6vw, 1.8rem);
-  }
-
-  .subtitle {
-    font-size: clamp(0.75rem, 2.5vw, 0.9rem);
-  }
-
+  .achievementsSection,
   .sectionBlock {
-    padding: 1rem 1.2rem;
-    gap: 1.2rem;
+    padding: 1.1rem 1rem;
   }
+}
 
-  .paragraph {
-    font-size: clamp(0.8rem, 2vw, 0.85rem);
-  }
-
-  .imageWrapper {
-    min-height: 160px;
-  }
-
-  .image {
-    max-height: 200px;
-  }
-
+@media (prefers-reduced-motion: reduce) {
+  .statCard,
+  .sectionCard,
+  .image,
+  .contentImage,
   .imageCaption {
-    padding: 0.8rem 1rem 0.6rem;
-    font-size: 0.65rem;
-  }
-
-  .imagePlaceholder {
-    min-height: 150px;
-    font-size: 0.75rem;
-  }
-
-  .imagePlaceholder svg {
-    width: 48px;
-    height: 48px;
-  }
-
-  .sectionTitle {
-    font-size: clamp(0.85rem, 2.5vw, 1rem);
-  }
-
-  .statsSection,
-  .sectionsSection,
-  .achievementsSection {
-    padding: 1rem 1.2rem;
-  }
-
-  .statsGrid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.6rem;
-  }
-
-  .statCard {
-    padding: 0.8rem 0.4rem;
-  }
-
-  .statIconWrapper {
-    width: 40px;
-    height: 40px;
-  }
-
-  .statIconWrapper svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  .statValue {
-    font-size: clamp(0.95rem, 4vw, 1.2rem);
-  }
-
-  .statLabel {
-    font-size: clamp(0.5rem, 1.8vw, 0.6rem);
-  }
-
-  .sectionsGrid {
-    grid-template-columns: 1fr;
-    gap: 0.6rem;
-  }
-
-  .sectionCard {
-    padding: 1rem 0.8rem;
-  }
-
-  .sectionCardTitle {
-    font-size: clamp(0.8rem, 2.5vw, 0.9rem);
-  }
-
-  .sectionCardDesc {
-    font-size: clamp(0.65rem, 2vw, 0.75rem);
-  }
-
-  .sectionIcon {
-    width: 44px;
-    height: 44px;
-  }
-
-  .sectionIcon svg {
-    width: 22px;
-    height: 22px;
-  }
-
-  .achievementsGrid {
-    grid-template-columns: 1fr;
-    gap: 0.4rem;
-  }
-
-  .achievementItem {
-    padding: 0.4rem 0.4rem;
-  }
-
-  .achievementLabel {
-    font-size: clamp(0.7rem, 2vw, 0.8rem);
-  }
-
-  .achievementDesc {
-    font-size: clamp(0.55rem, 1.8vw, 0.65rem);
+    transition: none !important;
   }
 }
 
-/* ============================================
-   DIRECTION SUPPORT
-   ============================================ */
-
-[dir="rtl"] .sectionCard {
-  text-align: center;
-}
-
-[dir="rtl"] .achievementItem {
-  flex-direction: row;
-}
-
-[dir="rtl"] .achievementDot {
-  margin-left: 0.8rem;
-  margin-right: 0;
-}
-
-[dir="rtl"] .imageCaption {
-  text-align: center;
-}
-
-[dir="ltr"] .sectionCard {
-  text-align: center;
-}
-
-[dir="ltr"] .achievementItem {
-  flex-direction: row;
-}
-
-[dir="ltr"] .achievementDot {
-  margin-right: 0.8rem;
-  margin-left: 0;
-}
-
-[dir="ltr"] .imageCaption {
-  text-align: center;
-}
-
-
-/* ============================================
-   ORGANIZATION CHART - هماهنگ با تم درباره ما
-   ============================================ */
-
+/* Org chart — هماهنگ با تم روشن خرمایی */
 .orgChartWrapper {
   margin-top: 1rem;
   padding: 0;
@@ -818,310 +508,66 @@
 }
 
 .orgChartWrapper :global(.hexChartContainer) {
-  backdrop-filter: blur(10px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--line) !important;
   border-radius: 16px !important;
-  height: auto !important;
-  min-height: 500px !important;
-  max-height: 700px !important;
-  box-shadow: none !important;
+  background: var(--card-bg) !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 4%, transparent) !important;
 }
 
 .orgChartWrapper :global(.hexContentHeader) {
-  padding: 1rem 1.5rem !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
-  flex-wrap: wrap !important;
+  border-bottom: 1px solid var(--line) !important;
 }
 
 .orgChartWrapper :global(.hexHeaderTitle) {
-  font-size: 1rem !important;
-  color: #ffffff !important;
+  color: var(--ink) !important;
 }
 
 .orgChartWrapper :global(.hexHeaderTitle svg) {
-  color: #f97316 !important;
+  color: var(--accent) !important;
 }
 
 .orgChartWrapper :global(.hexBadge) {
-  background: linear-gradient(135deg, #f97316, #800020) !important;
-}
-
-.orgChartWrapper :global(.hexTreeViewport) {
-  padding: 1.5rem !important;
-  min-height: 400px !important;
-  max-height: 550px !important;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+  color: var(--cta-text) !important;
 }
 
 .orgChartWrapper :global(.hexTreeNode) {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border-color: rgba(139, 154, 255, 0.15) !important;
-  min-height: 60px !important;
-  padding: 8px 14px !important;
+  background: var(--wash) !important;
+  border-color: var(--line) !important;
 }
 
-.orgChartWrapper :global(.hexTreeNode:hover) {
-  border-color: rgba(249, 115, 22, 0.3) !important;
-  box-shadow: 0 8px 30px rgba(249, 115, 22, 0.1) !important;
-}
-
+.orgChartWrapper :global(.hexTreeNode:hover),
 .orgChartWrapper :global(.hexTreeNode.active) {
-  border-color: #f97316 !important;
-  box-shadow: 0 0 30px rgba(249, 115, 22, 0.2) !important;
-  background: linear-gradient(135deg, rgba(249, 115, 22, 0.15), rgba(128, 0, 32, 0.1)) !important;
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent) !important;
+  background: color-mix(in srgb, var(--accent) 10%, var(--wash)) !important;
 }
 
 .orgChartWrapper :global(.hexNodeIcon) {
-  background: linear-gradient(135deg, #f97316, #800020) !important;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
 }
 
 .orgChartWrapper :global(.hexNodeName) {
-  font-size: 0.8rem !important;
-  color: #ffffff !important;
+  color: var(--ink) !important;
 }
-
-.orgChartWrapper :global(.hexNodeToggle) {
-  background: rgba(249, 115, 22, 0.3) !important;
-}
-
-.orgChartWrapper :global(.hexNodeToggle:hover) {
-  background: rgba(249, 115, 22, 0.5) !important;
-}
-
-.orgChartWrapper :global(.levelBadge) {
-  background: #f97316 !important;
-}
-
-.orgChartWrapper :global(.hexFooterLegend) {
-  padding: 0.75rem 1.5rem !important;
-  background: rgba(0, 0, 0, 0.2) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
-  flex-wrap: wrap !important;
-  gap: 0.75rem !important;
-}
-
-.orgChartWrapper :global(.hexLegendColor) {
-  border-color: rgba(255, 255, 255, 0.05) !important;
-}
-
-.orgChartWrapper :global(.hexLegendHint) {
-  color: rgba(255, 255, 255, 0.3) !important;
-  font-size: 0.65rem !important;
-}
-
-.orgChartWrapper :global(.hexStatValue) {
-  color: #f97316 !important;
-}
-
-/* استایل مودال هماهنگ با تم */
-.orgChartWrapper :global(.hexModalContent) {
-  background: linear-gradient(135deg, #1a1c24, #0a0b0f) !important;
-  border: 1px solid rgba(249, 115, 22, 0.15) !important;
-}
-
-.orgChartWrapper :global(.hexModalIconWrapper) {
-  color: #f97316 !important;
-  background: rgba(249, 115, 22, 0.1) !important;
-  border-color: rgba(249, 115, 22, 0.15) !important;
-}
-
-.orgChartWrapper :global(.hexModalTitle) {
-  color: #ffffff !important;
-}
-
-.orgChartWrapper :global(.hexModalLink) {
-  color: #f97316 !important;
-  background: rgba(249, 115, 22, 0.08) !important;
-  border-color: rgba(249, 115, 22, 0.1) !important;
-}
-
-.orgChartWrapper :global(.hexModalLink:hover) {
-  background: rgba(249, 115, 22, 0.15) !important;
-  border-color: rgba(249, 115, 22, 0.3) !important;
-}
-
-.orgChartWrapper :global(.hexActivityDot) {
-  background: #f97316 !important;
-}
-
-.orgChartWrapper :global(.hexModalChildIcon) {
-  color: #f97316 !important;
-}
-
-/* Responsive برای نمودار سازمانی */
-@media (max-width: 768px) {
-  .orgChartWrapper :global(.hexChartContainer) {
-    min-height: 400px !important;
-    max-height: 600px !important;
-  }
-  
-  .orgChartWrapper :global(.hexTreeViewport) {
-    padding: 1rem !important;
-    min-height: 300px !important;
-    max-height: 450px !important;
-  }
-  
-  .orgChartWrapper :global(.hexContentHeader) {
-    padding: 0.75rem 1rem !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 0.5rem !important;
-  }
-  
-  .orgChartWrapper :global(.hexHeaderLeft) {
-    justify-content: center !important;
-  }
-  
-  .orgChartWrapper :global(.hexHeaderRight) {
-    justify-content: center !important;
-    flex-wrap: wrap !important;
-  }
-  
-  .orgChartWrapper :global(.hexTreeNode) {
-    min-width: 60px !important;
-    padding: 6px 10px !important;
-    min-height: 50px !important;
-  }
-  
-  .orgChartWrapper :global(.hexNodeName) {
-    font-size: 0.7rem !important;
-  }
-  
-  .orgChartWrapper :global(.hexNodeIcon) {
-    width: 22px !important;
-    height: 22px !important;
-    min-width: 22px !important;
-  }
-  
-  .orgChartWrapper :global(.hexNodeIcon svg) {
-    width: 14px !important;
-    height: 14px !important;
-  }
-  
-  .orgChartWrapper :global(.hexFooterLegend) {
-    padding: 0.5rem 1rem !important;
-  }
-  
-  .orgChartWrapper :global(.hexLegendItems) {
-    flex-wrap: wrap !important;
-    justify-content: center !important;
-    gap: 0.5rem !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .orgChartWrapper :global(.hexChartContainer) {
-    min-height: 350px !important;
-    max-height: 500px !important;
-  }
-  
-  .orgChartWrapper :global(.hexTreeViewport) {
-    padding: 0.5rem !important;
-    min-height: 250px !important;
-    max-height: 400px !important;
-  }
-  
-  .orgChartWrapper :global(.hexTreeNode) {
-    min-width: 50px !important;
-    padding: 4px 8px !important;
-    min-height: 44px !important;
-    border-radius: 8px !important;
-  }
-  
-  .orgChartWrapper :global(.hexNodeName) {
-    font-size: 0.6rem !important;
-  }
-  
-  .orgChartWrapper :global(.hexNodeIcon) {
-    width: 18px !important;
-    height: 18px !important;
-    min-width: 18px !important;
-    border-radius: 6px !important;
-  }
-  
-  .orgChartWrapper :global(.hexNodeIcon svg) {
-    width: 12px !important;
-    height: 12px !important;
-  }
-  
-  .orgChartWrapper :global(.hexNodeToggle) {
-    width: 16px !important;
-    height: 16px !important;
-  }
-  
-  .orgChartWrapper :global(.hexNodeToggle svg) {
-    width: 10px !important;
-    height: 10px !important;
-  }
-  
-  .orgChartWrapper :global(.levelBadge) {
-    width: 14px !important;
-    height: 14px !important;
-    font-size: 0.4rem !important;
-  }
-  
-  .orgChartWrapper :global(.hexHeaderTitle) {
-    font-size: 0.85rem !important;
-  }
-  
-  .orgChartWrapper :global(.hexControlBtn) {
-    padding: 0.2rem 0.5rem !important;
-    font-size: 0.65rem !important;
-  }
-  
-  .orgChartWrapper :global(.hexZoomLevel) {
-    min-width: 30px !important;
-    font-size: 0.65rem !important;
-  }
-}
-
-/* ============================================
-   SECTION TITLE WITH ORG CHART
-   ============================================ */
 
 .orgChartSectionTitle {
-  font-size: clamp(1.1rem, 1.4vw, 1.4rem);
-  font-weight: 700;
-  color: #ffffff;
-  font-family: var(--font-edameh);
-  margin-bottom: 1rem;
-  text-align: center;
+  font-size: 1.1rem;
+  font-weight: normal;
+  color: var(--ink);
+  font-family: var(--font-iran-bold, var(--font-iran));
+  margin-bottom: 0.75rem;
+  text-align: start;
 }
 
 .orgChartSectionTitle .highlight {
-  color: #f97316;
+  color: var(--accent);
 }
 
 .orgChartSectionDesc {
-  text-align: center;
-  font-size: clamp(0.85rem, 1vw, 0.95rem);
-  color: rgba(255, 255, 255, 0.6);
+  text-align: start;
+  font-size: 0.88rem;
+  color: var(--muted);
   font-family: var(--font-iran);
-  margin-bottom: 1.5rem;
-  max-width: 700px;
-  margin-left: auto;
-  margin-right: auto;
-}
-.imageWrapper {
-  position: relative;
-  width: 100%;
-  min-height: 120px;
-  border-radius: 24px;
-  overflow: hidden;
-  background: #111;
-  box-shadow: 0 20px 45px rgba(0,0,0,.18);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.contentImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 24px;
-  transition: transform .45s ease;
-}
-
-.imageWrapper:hover .contentImage{
-  transform: scale(1.05);
+  margin-bottom: 1.25rem;
+  max-width: 42rem;
 }

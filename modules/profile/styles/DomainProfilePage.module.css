@@ -167,3 +167,47 @@
   font-family: var(--font-b);
   font-weight: 400;
 }
+
+.pageFestival {
+  --domain-accent: var(--page-accent, #2c481e);
+  --profile-ink: var(--page-ink, #1a2e14);
+  --profile-muted: var(--page-muted, #5c6b52);
+  --profile-cream: var(--page-btn-text, #f4e0b8);
+  --profile-accent: var(--page-accent, #2c481e);
+  --profile-accent-deep: var(--page-accent-2, var(--page-ink, #1a2e14));
+  --profile-line: var(--page-line, rgba(44, 72, 30, 0.14));
+  --profile-surface: var(--page-card-bg, #ffffff);
+  background:
+    radial-gradient(
+      880px 320px at 100% -8%,
+      color-mix(in srgb, var(--page-accent, #c4a35a) 18%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      var(--page-bg, #ffffff) 0%,
+      var(--page-wash, #f3f6f0) 48%,
+      var(--page-bg, #ffffff) 100%
+    );
+  color: var(--profile-ink);
+  font-family: 'iran', Tahoma, Arial, sans-serif;
+}
+
+.pageFestival .cta {
+  background: var(--page-btn-bg, var(--page-accent, #2c481e));
+  color: var(--page-btn-text, #f4e0b8);
+  border-radius: 11px;
+}
+
+.pageFestival .infoList li {
+  background: #ffffff;
+  border-color: var(--profile-line);
+}
+
+.pageFestival .infoList span {
+  color: var(--profile-muted);
+}
+
+.pageFestival .infoList strong {
+  color: var(--profile-ink);
+}

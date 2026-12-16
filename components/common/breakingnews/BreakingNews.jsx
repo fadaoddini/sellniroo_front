@@ -56,6 +56,11 @@ import {
   buildGymProfileMenuLinks,
   gymRoleLabel,
 } from "@/components/Gym/gymRoleNav";
+import {
+  buildFestivalProfileMenuLinks,
+  festivalRoleLabel,
+  filterFestivalMenuListItems,
+} from "@/components/Festival/festivalRoleNav";
 import { fetchSiteSettings } from "@/services/siteSettings";
 import {
   DEFAULT_CORPORATE_APPEARANCE,
@@ -398,6 +403,8 @@ const ProfileMenu = memo(function ProfileMenu({
   schoolRoleLabel = "",
   gymLinks = null,
   gymRoleLabelText = "",
+  festivalLinks = null,
+  festivalRoleLabelText = "",
 }) {
   const displayName =
     user?.display_name ||
@@ -416,16 +423,24 @@ const ProfileMenu = memo(function ProfileMenu({
   const useCustomMenu = Array.isArray(menuItems);
   const useGymMenu =
     !useCustomMenu && Array.isArray(gymLinks) && gymLinks.length > 0;
+  const useFestivalMenu =
+    !useCustomMenu &&
+    !useGymMenu &&
+    Array.isArray(festivalLinks) &&
+    festivalLinks.length > 0;
   const useSchoolMenu =
     !useCustomMenu &&
     !useGymMenu &&
+    !useFestivalMenu &&
     Array.isArray(schoolLinks) &&
     schoolLinks.length > 0;
   const roleLabelText = useGymMenu
     ? gymRoleLabelText
-    : useSchoolMenu
-      ? schoolRoleLabel
-      : "";
+    : useFestivalMenu
+      ? festivalRoleLabelText
+      : useSchoolMenu
+        ? schoolRoleLabel
+        : "";
   const profileLinks = PROFILE_LINKS.filter((item) => {
     if (item.href === "/sale") return canAccessSale;
     if (item.href === "/todo") return canAccessTodo;
@@ -507,6 +522,8 @@ const ProfileMenu = memo(function ProfileMenu({
         )
       ) : useGymMenu ? (
         gymLinks.map(renderLink)
+      ) : useFestivalMenu ? (
+        festivalLinks.map(renderLink)
       ) : useSchoolMenu ? (
         schoolLinks.map(renderLink)
       ) : (
@@ -792,11 +809,34 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
     return schoolRoleLabel(resolveSchoolRole(schoolMe, user));
   }, [schoolMe, user, profileSystemId]);
 
-  // منوی دراپ‌داون پروفایل: از menu_slug ویجت (مثلاً repairs_menu)
+  const festivalMenuLinks = useMemo(() => {
+    if (profileSystemId !== 'festival') return null
+    const links = buildFestivalProfileMenuLinks(user)
+    return links.length ? links : null
+  }, [profileSystemId, user])
+
+  const festivalRoleLabelText = useMemo(() => {
+    if (profileSystemId !== 'festival') return ''
+    return festivalRoleLabel(user)
+  }, [profileSystemId, user])
+
+  // منوی دراپ‌داون پروفایل: از menu_slug ویجت (مثلاً festival_menu / repairs_menu)
+  // داشبورد و لینک‌های مدیریت بر اساس نقش فیلتر می‌شوند
   const profileDropdownMenuItems = useMemo(() => {
     if (!configured || !settings?.menu_slug) return null
+    const slug = String(settings.menu_slug || '')
+    if (slug === 'festival_menu' || profileSystemId === 'festival') {
+      return filterFestivalMenuListItems(menuItems, user)
+    }
+    // قاعده عمومی: /dashboard فقط سوپریوزر
+    if (!user?.is_superuser) {
+      return (menuItems || []).filter((item) => {
+        const path = String(item?.href || '').split('?')[0]
+        return path !== '/dashboard'
+      })
+    }
     return menuItems
-  }, [configured, settings?.menu_slug, menuItems])
+  }, [configured, settings?.menu_slug, menuItems, user, profileSystemId])
 
   useEffect(() => {
     if (isMobile) return undefined;
@@ -1096,6 +1136,8 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
                   schoolRoleLabel={schoolRoleLabelText}
                   gymLinks={gymMenuLinks}
                   gymRoleLabelText={gymRoleLabelText}
+                  festivalLinks={festivalMenuLinks}
+                  festivalRoleLabelText={festivalRoleLabelText}
                 />
               </div>
             )}
@@ -1149,6 +1191,8 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
                       schoolRoleLabel={schoolRoleLabelText}
                       gymLinks={gymMenuLinks}
                       gymRoleLabelText={gymRoleLabelText}
+                      festivalLinks={festivalMenuLinks}
+                      festivalRoleLabelText={festivalRoleLabelText}
                     />
                   </div>
                 </div>,

@@ -25,6 +25,7 @@ export const SHARED_INTERNAL_LAYOUT_EVENT =
  *   event: string,
  *   keepOwnChrome?: boolean,
  *   ownChromeWhenSchool?: boolean,
+ *   ownChromeWhenFestival?: boolean,
  *   relatedPaths?: string[],
  * }} ModulePageDef
  */
@@ -42,20 +43,25 @@ export function isModulePageModuleOn(def, moduleMap = {}) {
 }
 
 /**
- * قالب مدرسه (بدون کاریابی) کروم اختصاصی news/profile دارد
+ * قالب مدرسه / غرفه (بدون کاریابی) کروم اختصاصی news/profile دارد
  * تا در adminsettings?tab=pages جدا از چیدمان مشترک / قالب شغلی تنظیم شود.
  */
 export function pageKeepsOwnChrome(def, moduleMap = {}) {
   if (!def) return false
   if (def.keepOwnChrome === true) return true
-  if (!def.ownChromeWhenSchool) return false
+  if (!def.ownChromeWhenSchool && !def.ownChromeWhenFestival) return false
   const map = moduleMap && typeof moduleMap === 'object' ? moduleMap : {}
   const schoolOn =
     !!map[SITE_MODULE_KEYS.SCHOOL] ||
     !!map[SITE_MODULE_KEYS.SCHOOL_PROFILE] ||
     !!map[SITE_MODULE_KEYS.DATA_PACK_SCHOOL_THEME_ONE]
+  const festivalOn =
+    !!map[SITE_MODULE_KEYS.FESTIVAL] ||
+    !!map[SITE_MODULE_KEYS.FESTIVAL_PROFILE]
   const jobOn = !!map[SITE_MODULE_KEYS.JOB_BOARD]
-  return schoolOn && !jobOn
+  if (def.ownChromeWhenSchool && schoolOn && !jobOn) return true
+  if (def.ownChromeWhenFestival && festivalOn && !jobOn) return true
+  return false
 }
 
 /** @type {ModulePageDef[]} */
@@ -90,6 +96,26 @@ export const MODULE_PAGE_DEFS = [
     event: 'module-page-layout-changed:booking',
   },
   {
+    key: 'festival',
+    path: '/festival',
+    label: 'صفحه رزرو غرفه',
+    desc: 'ماتریس غرفه‌ها و ثبت رزرو — /festival',
+    moduleKey: SITE_MODULE_KEYS.FESTIVAL,
+    contentWidget: 'festival_page',
+    event: 'module-page-layout-changed:festival',
+    relatedPaths: ['/festival-manage'],
+  },
+  {
+    key: 'tirpark',
+    path: '/tirpark',
+    label: 'صفحه تیرپارک',
+    desc: 'صف پارکینگ تیرپارک — /tirpark',
+    moduleKey: SITE_MODULE_KEYS.TIRPARK,
+    contentWidget: 'tirpark_page',
+    event: 'module-page-layout-changed:tirpark',
+    relatedPaths: ['/tirpark-manage'],
+  },
+  {
     key: 'about',
     path: '/about',
     label: 'صفحه درباره ما',
@@ -97,6 +123,32 @@ export const MODULE_PAGE_DEFS = [
     moduleKey: SITE_MODULE_KEYS.ABOUT_US,
     contentWidget: 'about_page',
     event: 'module-page-layout-changed:about',
+  },
+  {
+    key: 'faq',
+    path: '/faq',
+    label: 'صفحه سوالات متداول',
+    desc: 'پرسش و پاسخ‌های پرتکرار — /faq',
+    moduleKey: SITE_MODULE_KEYS.FAQ,
+    contentWidget: 'faq_page',
+    event: 'module-page-layout-changed:faq',
+  },
+  {
+    key: 'shop',
+    path: '/shop',
+    label: 'صفحه فروشگاه',
+    desc:
+      'لیست فروشگاه (/shop) — هدر و منو را با سوییچ روشن کنید؛ جزئیات چیدمان لیست/سینگل در تب «طراحی فروشگاه» هم هست',
+    moduleKey: SITE_MODULE_KEYS.SHOP,
+    altModuleKeys: [
+      SITE_MODULE_KEYS.SHOP_LISTINGS,
+      SITE_MODULE_KEYS.SHOP_PROFILE,
+    ],
+    contentWidget: 'shop_page',
+    event: 'shop-list-layout-changed',
+    /** چیدمان از shop_list_layout ذخیره می‌شود نه module_page_layouts */
+    usesShopListLayout: true,
+    keepOwnChrome: false,
   },
   {
     key: 'profile',
@@ -111,11 +163,14 @@ export const MODULE_PAGE_DEFS = [
       SITE_MODULE_KEYS.BOOKING_PROFILE,
       SITE_MODULE_KEYS.REPAIRS_PROFILE,
       SITE_MODULE_KEYS.GYM_PROFILE,
+      SITE_MODULE_KEYS.FESTIVAL_PROFILE,
+      SITE_MODULE_KEYS.FESTIVAL,
     ],
     contentWidget: 'profile_page',
     event: 'module-page-layout-changed:profile',
-    /** مدرسه: خبر فوری و منو روی خود صفحه؛ کاریابی: چیدمان مشترک */
+    /** مدرسه/غرفه: خبر فوری و منو روی خود صفحه؛ کاریابی: چیدمان مشترک */
     ownChromeWhenSchool: true,
+    ownChromeWhenFestival: true,
   },
   {
     key: 'news',

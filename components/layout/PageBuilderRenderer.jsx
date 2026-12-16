@@ -123,6 +123,19 @@ import {
   RepairsTechniciansWidget,
   RepairsTrackWidget,
 } from '@/components/Repairs/RepairsWidgets'
+import {
+  FestivalCtaWidget,
+  FestivalMatrixWidget,
+  FestivalServicesWidget,
+  FestivalSponsorsWidget,
+} from '@/components/Festival/FestivalWidgets'
+import {
+  TirparkCtaWidget,
+  TirparkQueueWidget,
+  TirparkStatsWidget,
+} from '@/components/Tirpark/TirparkWidgets'
+import { normalizeFestivalCtaSettings } from '@/config/festivalWidgetSettings'
+import { normalizeTirparkCtaSettings } from '@/config/tirparkWidgetSettings'
 import { TodoServiceWidget } from '@/modules/todoservice'
 import { isModulePageContentWidget } from '@/config/modulePageLayouts'
 import { SITE_MODULE_KEYS } from '@/config/siteModules'
@@ -386,6 +399,22 @@ function widgetBleedClass(instance, sectionWidth, constrainBleed) {
   }
   if (type === 'repairs_cta') {
     return !!normalizeRepairsCtaSettings(raw).section_full
+  }
+  if (type === 'festival_cta') {
+    return !!normalizeFestivalCtaSettings(raw).section_full
+  }
+  if (type === 'tirpark_cta') {
+    return !!normalizeTirparkCtaSettings(raw).section_full
+  }
+  if (type === 'tirpark_stats' || type === 'tirpark_queue') {
+    return !!(raw && raw.section_full)
+  }
+  if (
+    type === 'festival_matrix' ||
+    type === 'festival_sponsors' ||
+    type === 'festival_services'
+  ) {
+    return !!(raw && raw.section_full)
   }
   if (isNavWidgetType(type) || type === 'breaking_news') {
     return normalizeNavWidgetSettings(raw).bar_full_bleed !== false
@@ -710,6 +739,48 @@ function renderWidget(instance, { articleSlot, settings, productContext } = {}) 
       return (
         <ModuleGate moduleKey={SITE_MODULE_KEYS.REPAIRS}>
           <TodoServiceWidget settings={s} />
+        </ModuleGate>
+      )
+    case 'festival_cta':
+      return (
+        <ModuleGate moduleKey={SITE_MODULE_KEYS.FESTIVAL}>
+          <FestivalCtaWidget settings={s} />
+        </ModuleGate>
+      )
+    case 'festival_matrix':
+      return (
+        <ModuleGate moduleKey={SITE_MODULE_KEYS.FESTIVAL}>
+          <FestivalMatrixWidget settings={s} />
+        </ModuleGate>
+      )
+    case 'festival_sponsors':
+      return (
+        <ModuleGate moduleKey={SITE_MODULE_KEYS.FESTIVAL}>
+          <FestivalSponsorsWidget settings={s} />
+        </ModuleGate>
+      )
+    case 'festival_services':
+      return (
+        <ModuleGate moduleKey={SITE_MODULE_KEYS.FESTIVAL}>
+          <FestivalServicesWidget settings={s} />
+        </ModuleGate>
+      )
+    case 'tirpark_cta':
+      return (
+        <ModuleGate moduleKey={SITE_MODULE_KEYS.TIRPARK}>
+          <TirparkCtaWidget settings={s} />
+        </ModuleGate>
+      )
+    case 'tirpark_stats':
+      return (
+        <ModuleGate moduleKey={SITE_MODULE_KEYS.TIRPARK}>
+          <TirparkStatsWidget settings={s} />
+        </ModuleGate>
+      )
+    case 'tirpark_queue':
+      return (
+        <ModuleGate moduleKey={SITE_MODULE_KEYS.TIRPARK}>
+          <TirparkQueueWidget settings={s} />
         </ModuleGate>
       )
     case 'nobat_hero':

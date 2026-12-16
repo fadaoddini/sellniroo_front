@@ -66,7 +66,7 @@ export const DEFAULT_SCHOOL_TEACHER_INTRO_SETTINGS = {
   more_label: 'همه معلمان',
   more_href: '/teachers',
   limit: 8,
-  use_demo_data: true,
+  use_demo_data: false,
   items: [],
   show_qr: true,
   show_specialty: true,
@@ -346,7 +346,8 @@ export function normalizeSchoolTeacherIntroSettings(raw = {}) {
 export function resolveTeacherIntroList(settings, apiTeachers = null) {
   const s = normalizeSchoolTeacherIntroSettings(settings)
   if (s.items.length) return s.items.slice(0, s.limit)
-  if (Array.isArray(apiTeachers) && apiTeachers.length) {
+  /* پاسخ API (حتی لیست خالی) اولویت دارد — دمو فقط وقتی هنوز لود نشده و فلگ دمو روشن است */
+  if (Array.isArray(apiTeachers)) {
     return apiTeachers
       .map(mapApiTeacherToIntroItem)
       .filter(Boolean)

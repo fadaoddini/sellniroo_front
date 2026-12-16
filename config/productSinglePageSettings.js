@@ -275,7 +275,7 @@ export const DEFAULT_PRODUCT_SINGLE_PAGE_SETTINGS = {
   thumbs_radius: 10,
   thumb_border: '#B38C00',
 
-  title_font: 'edameh',
+  title_font: 'iran_extra',
   body_font: 'iran',
   price_font: 'iran_bold',
   btn_font: 'iran',
@@ -431,7 +431,7 @@ function skeletonPatchFor(id) {
       ...base,
       title_size: 'lg',
       title_font_size: 34,
-      title_font: 'edameh',
+      title_font: 'iran_extra',
       gallery_col_pct: 100,
       gallery_max_h: 420,
       gallery_ratio: '16_9',
@@ -456,7 +456,7 @@ function skeletonPatchFor(id) {
       ...base,
       title_size: 'xl',
       title_font_size: 40,
-      title_font: 'edameh',
+      title_font: 'iran_extra',
       gallery_col_pct: 100,
       gallery_max_h: 480,
       gallery_ratio: '16_9',
@@ -642,7 +642,10 @@ export function productSingleCssVars(settings) {
     '--pdp-btn-h': `${s.btn_height}px`,
     '--pdp-btn-radius': `${s.btn_radius}px`,
     '--pdp-action-gap': `${s.action_gap}px`,
-    '--pdp-max': `${s.section_max_width}px`,
+    '--pdp-max':
+      !s.section_max_width || s.section_max_width >= 1000
+        ? 'var(--home-max-width, 1200px)'
+        : `${s.section_max_width}px`,
     '--pdp-gap': `${s.content_gap}px`,
     '--pdp-section-radius': `${s.section_radius}px`,
     '--pdp-radius-tl': `${s.section_radius_tl}px`,

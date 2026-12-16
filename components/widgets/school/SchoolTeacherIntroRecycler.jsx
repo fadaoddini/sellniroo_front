@@ -61,7 +61,7 @@ export default function SchoolTeacherIntroRecycler({ settings: raw = {} }) {
     () => normalizeSchoolTeacherIntroSettings(raw),
     [raw],
   )
-  const [apiTeachers, setApiTeachers] = useState(null)
+  const [apiTeachers, setApiTeachers] = useState([])
   const trackRef = useRef(null)
 
   useEffect(() => {
@@ -69,8 +69,14 @@ export default function SchoolTeacherIntroRecycler({ settings: raw = {} }) {
     let cancelled = false
     ;(async () => {
       try {
-        const res = await schoolService.listTeachers()
-        if (cancelled || !res?.success) return
+        const res = await schoolService.listPublicTeachers({
+          limit: settings.limit || 40,
+        })
+        if (cancelled) return
+        if (!res?.success) {
+          setApiTeachers([])
+          return
+        }
         const list = Array.isArray(res.data)
           ? res.data
           : Array.isArray(res.data?.results)
@@ -79,15 +85,15 @@ export default function SchoolTeacherIntroRecycler({ settings: raw = {} }) {
         const publicOnes = list.filter(
           (t) => t && t.is_active !== false && t.is_profile_public !== false,
         )
-        if (publicOnes.length) setApiTeachers(publicOnes)
+        setApiTeachers(publicOnes)
       } catch {
-        /* دمو */
+        if (!cancelled) setApiTeachers([])
       }
     })()
     return () => {
       cancelled = true
     }
-  }, [settings.items])
+  }, [settings.items, settings.limit])
 
   const items = useMemo(
     () => resolveTeacherIntroList(settings, apiTeachers),

@@ -18,6 +18,7 @@ const PRIMARY_SHELLS = new Set([
   'booking',
   'repairs',
   'school',
+  'festival',
   'basic',
   'composite',
 ])
@@ -72,7 +73,7 @@ async function primaryModuleReady(primary, force = false) {
 /**
  * تشخیص پروفایل اختصاصی فعال برای /profile
  * تنظیمات ادمین (profile_layout.primary) اولویت دارد.
- * @returns {Promise<'rebo'|'sales'|'crm'|'inventory'|'gym_bodybuilding'|'job'|'shop'|'booking'|'repairs'|'school'|'basic'|'composite'>}
+ * @returns {Promise<'rebo'|'sales'|'crm'|'inventory'|'gym_bodybuilding'|'job'|'shop'|'booking'|'repairs'|'school'|'festival'|'basic'|'composite'>}
  */
 export async function resolveProfileSystemId({ force = false } = {}) {
   let layout = normalizeProfileLayout({})
@@ -117,11 +118,26 @@ export async function resolveProfileSystemId({ force = false } = {}) {
   )
   if (crmOn) return 'sales'
 
+  // سیستم غرفه نمایشگاهی — مثل پک باشگاه: وقتی ماژول فعال است پروفایل اختصاصی می‌آید
+  const festivalOn = await isSiteModuleActive(SITE_MODULE_KEYS.FESTIVAL, {
+    force,
+  })
+  const festivalProfileOn = await isSiteModuleActive(
+    SITE_MODULE_KEYS.FESTIVAL_PROFILE,
+    { force },
+  )
+  if (
+    (festivalOn || festivalProfileOn) &&
+    (primary === 'auto' || primary === 'festival')
+  ) {
+    return 'festival'
+  }
+
   // auto: چند بخش کسب‌وکار بدون ربو → ترکیبی
   try {
     const { map } = await fetchSiteModules({ force })
     const visible = getVisibleProfileSections(layout, map || {}).filter(
-      (s) => !['account', 'cloud', 'quiz'].includes(s.id),
+      (s) => !['account', 'cloud', 'quiz', 'festival'].includes(s.id),
     )
     if (visible.length >= 2) return 'composite'
   } catch {

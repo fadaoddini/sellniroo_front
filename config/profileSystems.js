@@ -7,6 +7,14 @@ import { SITE_MODULE_KEYS } from '@/config/siteModules'
  */
 export const PROFILE_SYSTEMS = [
   {
+    id: 'festival',
+    moduleKey: SITE_MODULE_KEYS.FESTIVAL_PROFILE,
+    parentKey: SITE_MODULE_KEYS.FESTIVAL,
+    label: 'پروفایل رزرو غرفه',
+    defaultTab: 'overview',
+    fallbackParentOnly: true,
+  },
+  {
     id: 'job',
     moduleKey: SITE_MODULE_KEYS.JOB_PROFILE,
     parentKey: SITE_MODULE_KEYS.JOB_BOARD,

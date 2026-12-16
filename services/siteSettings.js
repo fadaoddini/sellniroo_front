@@ -54,6 +54,9 @@ import { normalizeCustomBreakingNewsThemes } from '@/config/breakingNewsThemes'
 import { normalizeCustomSiteMenuThemes } from '@/config/siteMenuThemes'
 import { normalizeCustomLatestProductsThemes } from '@/config/latestProductsThemes'
 import { normalizeCustomSecondhandThemes } from '@/config/secondhandMarketThemes'
+import { normalizeCustomFestivalMatrixThemes } from '@/config/festivalMatrixThemes'
+import { normalizeCustomFestivalServicesThemes } from '@/config/festivalServicesThemes'
+import { normalizeCustomFestivalSponsorsThemes } from '@/config/festivalSponsorsThemes'
 import { normalizeCustomCtaThemes } from '@/config/ctaThemes'
 import {
   normalizeProductSingleLayoutsMap,
@@ -153,6 +156,9 @@ export const DEFAULT_SITE_SETTINGS = {
     site_menu: [],
     latest_products: [],
     secondhand_market: [],
+    festival_matrix: [],
+    festival_services: [],
+    festival_sponsors: [],
     cta_contact: [],
   },
 }
@@ -265,6 +271,15 @@ export const normalizeSiteSettings = (raw = {}) => {
     ),
     secondhand_market: normalizeCustomSecondhandThemes(
       presetsRaw.secondhand_market || [],
+    ),
+    festival_matrix: normalizeCustomFestivalMatrixThemes(
+      presetsRaw.festival_matrix || [],
+    ),
+    festival_services: normalizeCustomFestivalServicesThemes(
+      presetsRaw.festival_services || [],
+    ),
+    festival_sponsors: normalizeCustomFestivalSponsorsThemes(
+      presetsRaw.festival_sponsors || [],
     ),
     cta_contact: normalizeCustomCtaThemes(presetsRaw.cta_contact || []),
   }
@@ -988,7 +1003,10 @@ export async function saveModulePageLayout(pageKey, layout, authHeaders = {}) {
   const storageKey = savingShared ? SHARED_INTERNAL_LAYOUT_KEY : key
   const def = savingShared || savingChrome ? null : getModulePageDef(key)
   let keepOwnChrome = savingShared || savingChrome || !!def?.keepOwnChrome
-  if (!keepOwnChrome && def?.ownChromeWhenSchool) {
+  if (
+    !keepOwnChrome &&
+    (def?.ownChromeWhenSchool || def?.ownChromeWhenFestival)
+  ) {
     try {
       const { map } = await fetchSiteModules({ force: false })
       keepOwnChrome = pageKeepsOwnChrome(def, map || {})
@@ -1171,6 +1189,9 @@ const WIDGET_PRESET_NORMALIZERS = {
   site_menu: normalizeCustomSiteMenuThemes,
   latest_products: normalizeCustomLatestProductsThemes,
   secondhand_market: normalizeCustomSecondhandThemes,
+  festival_matrix: normalizeCustomFestivalMatrixThemes,
+  festival_services: normalizeCustomFestivalServicesThemes,
+  festival_sponsors: normalizeCustomFestivalSponsorsThemes,
   cta_contact: normalizeCustomCtaThemes,
 }
 

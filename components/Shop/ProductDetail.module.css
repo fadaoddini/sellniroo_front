@@ -4,12 +4,12 @@
   --pdp-gray: #e6e6e6;
   --pdp-border: #dbdbdb;
   --pdp-success: #dbbe00;
-  max-width: var(--pdp-max, 1140px);
+  max-width: var(--pdp-max, var(--home-max-width, 1200px));
   margin: 0 auto;
-  padding: var(--pdp-section-pad, 12px);
+  padding: var(--pdp-section-pad, 12px) 0;
   color: var(--pdp-ink, #3f3f3f);
   background: var(--pdp-surface, transparent);
-  font-family: var(--pdp-body-font, var(--font-iran, Shabnam, Tahoma, sans-serif));
+  font-family: var(--pdp-body-font, var(--font-iran, 'iran', Tahoma, sans-serif));
   font-size: var(--pdp-body, 14px);
   border-radius:
     var(--pdp-radius-tl, var(--pdp-section-radius, 0))
@@ -71,7 +71,7 @@
 .layoutStack,
 .layoutMagazine {
   grid-template-columns: minmax(0, 1fr);
-  max-width: min(100%, var(--pdp-max, 1140px));
+  max-width: min(100%, var(--pdp-max, var(--home-max-width, 1200px)));
   margin-inline: auto;
 }
 

@@ -251,7 +251,7 @@ export const DEFAULT_FEATURE_CARDS_SETTINGS = {
   preset: 'light',
   columns: 4,
   head_align: 'center',
-  max_width: 1120,
+  max_width: 1200,
   gap: 14,
   card_radius: 18,
   card_padding: 18,
@@ -272,9 +272,9 @@ export const DEFAULT_FEATURE_CARDS_SETTINGS = {
   section_bg_mode: LIGHT.section_bg_mode,
   ...LIGHT,
   padding_top: 28,
-  padding_right: 16,
+  padding_right: 0,
   padding_bottom: 20,
-  padding_left: 16,
+  padding_left: 0,
   margin_top: 8,
   margin_right: 0,
   margin_bottom: 4,
@@ -414,7 +414,10 @@ export function featureCardsCssVars(settings) {
 
   return {
     '--fc-cols': String(s.columns),
-    '--fc-max': `${s.max_width}px`,
+    '--fc-max':
+      !s.max_width || s.max_width >= 1000
+        ? 'var(--home-max-width, 1200px)'
+        : `${s.max_width}px`,
     '--fc-gap': `${s.gap}px`,
     '--fc-pt': `${s.padding_top}px`,
     '--fc-pr': `${s.padding_right}px`,

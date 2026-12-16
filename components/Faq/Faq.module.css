@@ -1,17 +1,20 @@
-/* FAQ — مینیمال، روشن، بدون کارت‌های شلوغ */
+/* FAQ — هم‌عرض خبر فوری (--home-max-width) · تم از --page-* */
 
 .page {
-  --ink: #1c2420;
-  --muted: #5f6b64;
-  --line: rgba(28, 36, 32, 0.1);
-  --accent: #2d5a45;
-  --accent-soft: rgba(45, 90, 69, 0.1);
-  --paper: #f7f8f5;
+  --ink: var(--page-ink, #2b1810);
+  --muted: var(--page-muted, #785946);
+  --line: var(--page-line, rgba(139, 74, 19, 0.16));
+  --accent: var(--page-accent, #c97a22);
+  --accent-2: var(--page-accent-2, #4a2511);
+  --wash: var(--page-wash, #f5ead8);
+  --chip-bg: var(--page-chip-bg, #f5ead8);
+  --chip-text: var(--page-chip-text, #8c4a13);
+  --card-bg: var(--page-card-bg, #ffffff);
+  --cta-text: var(--page-btn-text, #fffdf9);
   position: relative;
   min-height: 70vh;
-  padding: 3.5rem 0 5rem;
-  background:
-    linear-gradient(180deg, #eef2ec 0%, var(--paper) 38%, #fafbf9 100%);
+  padding: 1.75rem 0 3rem;
+  background: transparent;
   color: var(--ink);
   font-family: var(--font-iran);
   overflow: hidden;
@@ -22,45 +25,56 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(680px 320px at 88% -4%, rgba(45, 90, 69, 0.14), transparent 58%),
-    radial-gradient(520px 280px at 6% 88%, rgba(28, 36, 32, 0.05), transparent 60%);
+    radial-gradient(
+      720px 300px at 100% -8%,
+      color-mix(in srgb, var(--accent) 16%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      560px 260px at 0% 100%,
+      color-mix(in srgb, var(--accent-2) 10%, transparent),
+      transparent 60%
+    );
 }
 
 .inner {
   position: relative;
   z-index: 1;
-  width: min(720px, calc(100% - 2rem));
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--home-max-width, 1200px);
   margin: 0 auto;
+  padding: 0;
 }
 
 .hero {
-  text-align: center;
-  margin-bottom: 2.25rem;
+  text-align: start;
+  margin-bottom: 1.5rem;
   animation: fadeUp 0.55s ease both;
 }
 
 .brand {
-  margin: 0 0 0.65rem;
-  font-family: var(--font-edameh);
-  font-size: clamp(1.85rem, 4.5vw, 2.45rem);
-  font-weight: 700;
+  margin: 0 0 0.45rem;
+  font-family: var(--font-iran-extra, var(--font-iran));
+  font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+  font-weight: normal;
   letter-spacing: -0.02em;
-  color: var(--accent);
-  line-height: 1.1;
+  color: var(--accent-2);
+  line-height: 1.2;
 }
 
 .title {
-  margin: 0 0 0.55rem;
-  font-family: var(--font-edameh);
-  font-size: clamp(1.15rem, 2.6vw, 1.45rem);
-  font-weight: 600;
+  margin: 0 0 0.45rem;
+  font-family: var(--font-iran-bold, var(--font-iran));
+  font-size: clamp(1.05rem, 2.2vw, 1.28rem);
+  font-weight: normal;
   color: var(--ink);
 }
 
 .subtitle {
-  margin: 0 auto;
-  max-width: 28rem;
-  font-size: 0.92rem;
+  margin: 0;
+  max-width: 42rem;
+  font-size: 0.9rem;
   line-height: 1.7;
   color: var(--muted);
 }
@@ -68,34 +82,37 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.45rem;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.35rem;
   animation: fadeUp 0.55s ease 0.08s both;
 }
 
 .chip {
   appearance: none;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.55);
-  color: var(--muted);
+  background: var(--chip-bg);
+  color: var(--chip-text);
   padding: 0.4rem 0.85rem;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: 0.8rem;
   font-family: inherit;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .chip:hover {
-  border-color: rgba(45, 90, 69, 0.35);
-  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent-2);
 }
 
 .chipOn {
   background: var(--accent);
   border-color: var(--accent);
-  color: #f4f7f4;
+  color: var(--cta-text);
 }
 
 .list {
@@ -108,8 +125,12 @@
 }
 
 .item {
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-bg);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 4%, transparent);
   animation: fadeUp 0.45s ease both;
+  overflow: hidden;
 }
 
 .question {
@@ -118,20 +139,21 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.05rem 0.15rem;
+  padding: 1rem 1.05rem;
   border: 0;
   background: transparent;
   text-align: start;
-  font-family: var(--font-edameh);
-  font-size: 1rem;
-  font-weight: 600;
+  font-family: var(--font-iran-bold, var(--font-iran));
+  font-size: 0.98rem;
+  font-weight: normal;
   color: var(--ink);
   cursor: pointer;
   line-height: 1.55;
 }
 
 .question:hover {
-  color: var(--accent);
+  color: var(--accent-2);
+  background: var(--wash);
 }
 
 .chevron {
@@ -143,6 +165,10 @@
 .itemOpen .chevron {
   transform: rotate(180deg);
   color: var(--accent);
+}
+
+.itemOpen .question {
+  background: var(--wash);
 }
 
 .answerWrap {
@@ -157,11 +183,13 @@
 
 .answer {
   margin: 0;
-  padding: 0 0.15rem 1.15rem;
-  font-size: 0.92rem;
+  padding: 0 1.05rem 1.1rem;
+  font-size: 0.9rem;
   line-height: 1.85;
   color: var(--muted);
   white-space: pre-wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 0.85rem;
 }
 
 .state {
@@ -182,13 +210,34 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .page {
-    padding: 2.5rem 0 3.5rem;
+    padding: 1.25rem 0 2.75rem;
+  }
+
+  .inner {
+    padding-inline: var(--home-gutter, 16px);
   }
 
   .question {
-    font-size: 0.95rem;
-    padding: 0.95rem 0;
+    font-size: 0.92rem;
+    padding: 0.9rem 0.95rem;
+  }
+
+  .answer {
+    padding: 0.75rem 0.95rem 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero,
+  .filters,
+  .item {
+    animation: none !important;
+  }
+
+  .chevron,
+  .answerWrap {
+    transition: none !important;
   }
 }

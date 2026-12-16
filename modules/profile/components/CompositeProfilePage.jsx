@@ -32,6 +32,7 @@ const BookingProfilePanel = lazy(() => import('./BookingProfilePanel'))
 const SchoolProfilePanel = lazy(() =>
   import('@/components/School/SchoolProfilePanel'),
 )
+const FestivalReservationsPanel = lazy(() => import('./FestivalReservationsPanel'))
 
 const SECTION_TAB = {
   account: { key: 'account', label: 'حساب', icon: 'user' },
@@ -43,6 +44,7 @@ const SECTION_TAB = {
   booking: { key: 'booking', label: 'نوبت‌دهی', icon: 'calendar' },
   repairs: { key: 'repairs', label: 'تعمیرات', icon: 'wrench' },
   school: { key: 'school', label: 'مدرسه', icon: 'school' },
+  festival: { key: 'festival', label: 'رزرو غرفه', icon: 'layout' },
   quiz: { key: 'quiz', label: 'آزمون', icon: 'brain' },
   softapps: { key: 'softapps', label: 'نرم‌افزارها', icon: 'appwindow' },
 }
@@ -269,6 +271,12 @@ function CompositeInner() {
           {activeTab === 'school' ? (
             <Suspense fallback={<PanelFallback />}>
               <SchoolProfilePanel />
+            </Suspense>
+          ) : null}
+
+          {activeTab === 'festival' ? (
+            <Suspense fallback={<PanelFallback />}>
+              <FestivalReservationsPanel />
             </Suspense>
           ) : null}
 

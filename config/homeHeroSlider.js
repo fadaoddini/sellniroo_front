@@ -2,10 +2,8 @@
 
 export const HOME_PAGE_FONTS = [
   { id: 'iran', label: 'ایران', css: 'var(--font-iran)' },
-  { id: 'edameh', label: 'ادامه', css: 'var(--font-edameh), var(--font-iran)' },
-  { id: 'ravi', label: 'راوی', css: 'var(--font-r), var(--font-iran)' },
-  { id: 'bold', label: 'ضخیم', css: 'var(--font-b), var(--font-iran)' },
-  { id: 'display', label: 'نمایشی', css: 'var(--font-x), var(--font-edameh), var(--font-iran)' },
+  { id: 'iran_bold', label: 'ایران بولد', css: 'var(--font-iran-bold)' },
+  { id: 'iran_extra', label: 'ایران اکسترا', css: 'var(--font-iran-extra)' },
 ]
 
 export const DEFAULT_HOME_HERO_SLIDER = {
@@ -171,9 +169,9 @@ export const DEFAULT_HOME_HERO_SLIDER = {
     crimson: '#8e0413',
     white: '#ffffff',
     ink: '#004733',
-    font_body: 'ravi',
-    font_title: 'display',
-    font_brand: 'display',
+    font_body: 'iran',
+    font_title: 'iran_extra',
+    font_brand: 'iran_extra',
     size_brand: 72,
     size_headline: 22,
     size_body: 15,
@@ -236,8 +234,17 @@ function normalizeItems(list, fallback, mapRow) {
   return src.map((row, i) => mapRow(row || {}, fallback[i] || fallback[0] || {}))
 }
 
+const HOME_PAGE_FONT_ALIASES = {
+  edameh: 'iran_extra',
+  bold: 'iran_bold',
+  display: 'iran_extra',
+  ravi: 'iran',
+  tahoma: 'iran',
+}
+
 export function resolveHomePageFont(id) {
-  const found = HOME_PAGE_FONTS.find((f) => f.id === id)
+  const mapped = HOME_PAGE_FONT_ALIASES[id] || id
+  const found = HOME_PAGE_FONTS.find((f) => f.id === mapped)
   return found?.css || HOME_PAGE_FONTS[0].css
 }
 
@@ -404,15 +411,18 @@ export function normalizeHomeHeroSlider(raw = {}) {
       crimson: hex(theme.crimson, d.theme.crimson),
       white: hex(theme.white, d.theme.white),
       ink: hex(theme.ink, d.theme.ink),
-      font_body: HOME_PAGE_FONTS.some((f) => f.id === theme.font_body)
-        ? theme.font_body
-        : d.theme.font_body,
-      font_title: HOME_PAGE_FONTS.some((f) => f.id === theme.font_title)
-        ? theme.font_title
-        : d.theme.font_title,
-      font_brand: HOME_PAGE_FONTS.some((f) => f.id === theme.font_brand)
-        ? theme.font_brand
-        : d.theme.font_brand,
+      font_body: (() => {
+        const id = HOME_PAGE_FONT_ALIASES[theme.font_body] || theme.font_body
+        return HOME_PAGE_FONTS.some((f) => f.id === id) ? id : d.theme.font_body
+      })(),
+      font_title: (() => {
+        const id = HOME_PAGE_FONT_ALIASES[theme.font_title] || theme.font_title
+        return HOME_PAGE_FONTS.some((f) => f.id === id) ? id : d.theme.font_title
+      })(),
+      font_brand: (() => {
+        const id = HOME_PAGE_FONT_ALIASES[theme.font_brand] || theme.font_brand
+        return HOME_PAGE_FONTS.some((f) => f.id === id) ? id : d.theme.font_brand
+      })(),
       size_brand: px(theme.size_brand, d.theme.size_brand, 28, 120),
       size_headline: px(theme.size_headline, d.theme.size_headline, 12, 48),
       size_body: px(theme.size_body, d.theme.size_body, 11, 24),

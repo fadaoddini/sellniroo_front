@@ -72,6 +72,14 @@ export const PROFILE_SECTION_DEFS = [
     defaultOn: true,
   },
   {
+    id: 'festival',
+    label: 'رزرو غرفه',
+    desc: 'رزروها و مدیریت غرفه نمایشگاهی',
+    moduleKey: SITE_MODULE_KEYS.FESTIVAL_PROFILE,
+    fallbackModuleKey: SITE_MODULE_KEYS.FESTIVAL,
+    defaultOn: true,
+  },
+  {
     id: 'quiz',
     label: 'آزمون',
     desc: 'تاریخچه و شرکت در آزمون',
@@ -127,6 +135,11 @@ export const PROFILE_PRIMARY_OPTIONS = [
   { id: 'booking', label: 'نوبت‌دهی', desc: 'پروفایل نوبت‌دهی' },
   { id: 'repairs', label: 'تعمیرات', desc: 'پروفایل تعمیرات' },
   { id: 'school', label: 'مدرسه', desc: 'پروفایل مدرسه' },
+  {
+    id: 'festival',
+    label: 'رزرو غرفه',
+    desc: 'پروفایل رزرو و مدیریت غرفه نمایشگاهی',
+  },
   { id: 'basic', label: 'پایه', desc: 'فقط حساب + بخش‌های روشن' },
 ]
 

@@ -2075,6 +2075,81 @@ news: {
     // FAQ MODULE
     // ============================================
     // ============================================
+    // FESTIVAL — رزرو غرفه نمایشگاهی
+    // ============================================
+    festival: {
+      list: () => Config.getApiUrl({
+        segment: 'festival', endpoint: 'festival',
+      }),
+      detail: (id) => Config.getApiUrl({
+        segment: 'festival', endpoint: `festival/${id}`,
+      }),
+      rooms: (festivalId) => Config.getApiUrl({
+        segment: 'festival', endpoint: `festival/${festivalId}/room`,
+      }),
+      room: (festivalId, roomId) => Config.getApiUrl({
+        segment: 'festival', endpoint: `festival/${festivalId}/room/${roomId}`,
+      }),
+      matrix: (festivalId) => Config.getApiUrl({
+        segment: 'festival', endpoint: `festival/${festivalId}/matrix`,
+      }),
+      availableRooms: (festivalId) => Config.getApiUrl({
+        segment: 'festival', endpoint: `festival/${festivalId}/available-rooms`,
+      }),
+      reserve: () => Config.getApiUrl({
+        segment: 'festival', endpoint: 'room/reservation',
+      }),
+      myReservations: () => Config.getApiUrl({
+        segment: 'festival', endpoint: 'user/reservations',
+      }),
+      reservation: (id) => Config.getApiUrl({
+        segment: 'festival', endpoint: `reservation/${id}`,
+      }),
+      reservationInfo: (roomId) => Config.getApiUrl({
+        segment: 'festival', endpoint: `room/${roomId}/reservation-info`,
+      }),
+      reservationStatus: (id) => Config.getApiUrl({
+        segment: 'festival', endpoint: `reservation/${id}/status`,
+      }),
+      sponsorsCatalog: () => Config.getApiUrl({
+        segment: 'festival', endpoint: 'sponsors',
+      }),
+      sponsorCatalogItem: (id) => Config.getApiUrl({
+        segment: 'festival', endpoint: `sponsors/${id}`,
+      }),
+      serviceCategories: () => Config.getApiUrl({
+        segment: 'festival', endpoint: 'service-categories',
+      }),
+      serviceCategory: (id) => Config.getApiUrl({
+        segment: 'festival', endpoint: `service-categories/${id}`,
+      }),
+      serviceProviders: (params) => Config.getApiUrl({
+        segment: 'festival', endpoint: 'service-providers', params,
+      }),
+      serviceProvider: (id) => Config.getApiUrl({
+        segment: 'festival', endpoint: `service-providers/${id}`,
+      }),
+    },
+
+    // ============================================
+    // TIRPARK — صف پارکینگ
+    // ============================================
+    tirpark: {
+      list: (params = {}) => Config.getApiUrl({
+        segment: 'tirpark', endpoint: 'v1/list/', params, noVersion: true,
+      }),
+      sync: () => Config.getApiUrl({
+        segment: 'tirpark', endpoint: 'v1/sync/', noVersion: true,
+      }),
+      history: () => Config.getApiUrl({
+        segment: 'tirpark', endpoint: 'v1/history/', noVersion: true,
+      }),
+      stats: () => Config.getApiUrl({
+        segment: 'tirpark', endpoint: 'v1/stats/', noVersion: true,
+      }),
+    },
+
+    // ============================================
     // NOBAT — نوبت‌دهی
     // ============================================
     nobat: {
@@ -2661,10 +2736,13 @@ news: {
       teachers: (params = {}) => Config.getApiUrl({ segment: 'api', endpoint: 'v1/school/teachers/', params, noVersion: true }),
       teacher: (id) => Config.getApiUrl({ segment: 'api', endpoint: `v1/school/teachers/${id}/`, noVersion: true }),
       teacherMe: (params = {}) => Config.getApiUrl({ segment: 'api', endpoint: 'v1/school/teachers/me/', params, noVersion: true }),
+      teachersPublic: (params = {}) => Config.getApiUrl({ segment: 'api', endpoint: 'v1/school/teachers/public/', params, noVersion: true }),
       teacherPublic: (slug) => Config.getApiUrl({ segment: 'api', endpoint: `v1/school/teachers/public/${encodeURIComponent(slug)}/`, noVersion: true }),
+      topStudentsPublic: (params = {}) => Config.getApiUrl({ segment: 'api', endpoint: 'v1/school/top-students/public/', params, noVersion: true }),
       counselors: (params = {}) => Config.getApiUrl({ segment: 'api', endpoint: 'v1/school/counselors/', params, noVersion: true }),
       counselor: (id) => Config.getApiUrl({ segment: 'api', endpoint: `v1/school/counselors/${id}/`, noVersion: true }),
       counselorMe: (params = {}) => Config.getApiUrl({ segment: 'api', endpoint: 'v1/school/counselors/me/', params, noVersion: true }),
+      counselorsPublic: (params = {}) => Config.getApiUrl({ segment: 'api', endpoint: 'v1/school/counselors/public/', params, noVersion: true }),
       counselorPublic: (slug) => Config.getApiUrl({ segment: 'api', endpoint: `v1/school/counselors/public/${encodeURIComponent(slug)}/`, noVersion: true }),
       counselorDashboard: (params = {}) => Config.getApiUrl({ segment: 'api', endpoint: 'v1/school/dashboard/counselor/', params, noVersion: true }),
       counselingTests: (params = {}) => Config.getApiUrl({ segment: 'api', endpoint: 'v1/school/counseling/tests/', params, noVersion: true }),

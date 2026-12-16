@@ -83,6 +83,12 @@ export const SITE_MODULE_KEYS = {
   SCHOOL: 'school',
   SOFTAPPS: 'softapps',
   REPAIRS: 'repairs',
+  /** رزرو غرفه نمایشگاهی — ماتریس غرفه و تایید رزرو */
+  FESTIVAL: 'festival',
+  /** پروفایل اختصاصی رزرو غرفه — /profile */
+  FESTIVAL_PROFILE: 'festival_profile',
+  /** صف پارکینگ تیرپارک — همگام‌سازی از tirpark.ir */
+  TIRPARK: 'tirpark',
   /** مدیریت باشگاه بدنسازی — /gym/profile */
   GYM_BODYBUILDING: 'gym_bodybuilding',
   /** مدیریت باشگاه بیلیارد — /gym/billiard */
@@ -915,6 +921,39 @@ export const SITE_MODULES_CATALOG = [
     defaultActive: true,
   },
   {
+    key: SITE_MODULE_KEYS.FESTIVAL,
+    name: 'رزرو غرفه نمایشگاهی',
+    name_en: 'Exhibition Booth Reservation',
+    description:
+      'ماتریس غرفه‌ها، رزرو با فیش واریزی و تایید مدیر — /festival و /festival-manage',
+    category: 'pages',
+    parentKey: null,
+    componentPath: 'modules/festival',
+    defaultActive: false,
+  },
+  {
+    key: SITE_MODULE_KEYS.FESTIVAL_PROFILE,
+    name: 'پروفایل رزرو غرفه',
+    name_en: 'Festival Booth Profile',
+    description:
+      'پروفایل اختصاصی /profile برای رزروهای کاربر و مدیریت کامل غرفه توسط سوپریوزر',
+    category: 'pages',
+    parentKey: SITE_MODULE_KEYS.FESTIVAL,
+    componentPath: 'modules/profile/components/FestivalProfilePage.jsx',
+    defaultActive: true,
+  },
+  {
+    key: SITE_MODULE_KEYS.TIRPARK,
+    name: 'صف پارکینگ تیرپارک',
+    name_en: 'Tirpark Parking Queue',
+    description:
+      'همگام‌سازی و مدیریت صف کامیون‌های تیرپارک — /tirpark و /tirpark-manage',
+    category: 'pages',
+    parentKey: null,
+    componentPath: 'app/(admin)/tirpark-manage',
+    defaultActive: false,
+  },
+  {
     key: SITE_MODULE_KEYS.GYM_BODYBUILDING,
     name: 'مدیریت باشگاه بدنسازی',
     name_en: 'Gym Bodybuilding Management',
@@ -1272,6 +1311,10 @@ export const DASHBOARD_ROUTE_MODULES = {
   '/apps-manage': SITE_MODULE_KEYS.SOFTAPPS,
   '/repairs': SITE_MODULE_KEYS.REPAIRS,
   '/todoservice': SITE_MODULE_KEYS.REPAIRS,
+  '/festival': SITE_MODULE_KEYS.FESTIVAL,
+  '/festival-manage': SITE_MODULE_KEYS.FESTIVAL,
+  '/tirpark': SITE_MODULE_KEYS.TIRPARK,
+  '/tirpark-manage': SITE_MODULE_KEYS.TIRPARK,
   '/gym/profile': SITE_MODULE_KEYS.GYM_BODYBUILDING,
   '/gym/bodybuilding': SITE_MODULE_KEYS.GYM_BODYBUILDING,
   '/gym/bodybuilding/dashboard': SITE_MODULE_KEYS.GYM_BODYBUILDING,
@@ -1456,6 +1499,10 @@ export const DASHBOARD_SECTION_MODULES = {
   'data-pack-inventory-theme-one': SITE_MODULE_KEYS.DATA_PACK_INVENTORY_THEME_ONE,
   booking: SITE_MODULE_KEYS.BOOKING,
   'booking-manage': SITE_MODULE_KEYS.BOOKING,
+  festival: SITE_MODULE_KEYS.FESTIVAL,
+  'festival-manage': SITE_MODULE_KEYS.FESTIVAL,
+  tirpark: SITE_MODULE_KEYS.TIRPARK,
+  'tirpark-manage': SITE_MODULE_KEYS.TIRPARK,
   'booking-widget': SITE_MODULE_KEYS.BOOKING_WIDGET,
   'booking-services': SITE_MODULE_KEYS.BOOKING_SERVICES,
   'booking-staff': SITE_MODULE_KEYS.BOOKING_STAFF,

@@ -105,7 +105,7 @@
 }
 
 .logoFallback {
-  font-family: var(--font-edameh, Georgia, serif);
+  font-family: var(--font-iran-extra, 'iran_extra', Tahoma, sans-serif);
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--ch-hover, #fff);

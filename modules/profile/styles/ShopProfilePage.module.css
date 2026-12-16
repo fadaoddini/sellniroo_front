@@ -1,21 +1,24 @@
 .page {
-  --ink: #12241f;
-  --muted: rgba(18, 36, 31, 0.62);
-  --line: rgba(18, 36, 31, 0.1);
-  --accent: #26a680;
-  background:
-    radial-gradient(900px 360px at 100% -10%, rgba(38, 166, 128, 0.14), transparent 55%),
-    radial-gradient(700px 300px at -10% 0%, rgba(15, 118, 110, 0.08), transparent 50%),
-    #f4faf7;
+  --ink: var(--page-ink, #12241f);
+  --muted: var(--page-muted, rgba(18, 36, 31, 0.62));
+  --line: var(--page-line, rgba(18, 36, 31, 0.1));
+  --accent: var(--page-accent, #26a680);
+  --accent-2: var(--page-accent-2, #0f6b52);
+  --wash: var(--page-wash, #eef7f3);
+  --card-bg: var(--page-card-bg, #ffffff);
+  background: transparent;
   color: var(--ink);
 }
 
 .container {
-  max-width: 1100px;
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 .loading {
-  background: #f4faf7;
+  background: transparent;
 }
 
 .loading :global(.spinner),
@@ -30,22 +33,134 @@
   gap: 0.75rem;
   padding: 0.85rem 1rem;
   border-radius: 14px;
-  background: #12241f;
-  color: #f4faf7;
+  background: var(--ink);
+  color: var(--page-bg, #f4faf7);
   font-family: var(--font-iran, sans-serif);
 }
 
 .walletBar span {
   font-size: 0.8rem;
-  opacity: 0.8;
+  opacity: 0.82;
 }
 
 .walletBar strong {
   font-size: 1rem;
 }
 
+.hub {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  color: var(--ink);
+  font-family: var(--font-iran, Tahoma, sans-serif);
+}
+
+.hubIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.15rem 0.1rem;
+}
+
+.hubIntro h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-family: var(--font-iran-extra, var(--font-iran, Tahoma, sans-serif));
+  font-weight: normal;
+  color: var(--ink);
+}
+
+.hubIntro p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 38rem;
+}
+
+.hubGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 860px) {
+  .hubGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.hubCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 1rem 1.05rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--card-bg);
+  text-decoration: none;
+  color: inherit;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 4%, transparent);
+}
+
+.hubCard:hover {
+  border-color: var(--accent);
+  background: var(--wash);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.hubIcon {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 12px;
+  background: var(--wash);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  color: var(--accent-2);
+}
+
+.hubCard strong {
+  font-size: 0.92rem;
+  font-family: var(--font-iran-bold, var(--font-iran, Tahoma, sans-serif));
+  font-weight: normal;
+  color: var(--ink);
+}
+
+.hubCard span {
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.hubCta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  font-family: var(--font-iran-bold, var(--font-iran, Tahoma, sans-serif));
+  font-weight: normal;
+  color: var(--accent-2) !important;
+}
+
 .accountCard {
   padding: 0.25rem 0;
+}
+
+.accountHeading {
+  margin: 0 0 0.65rem;
+  font-size: 0.92rem;
+  font-family: var(--font-iran-bold, var(--font-iran, Tahoma, sans-serif));
+  font-weight: normal;
+  color: var(--ink);
 }
 
 .infoList {
@@ -64,7 +179,7 @@
   gap: 1rem;
   padding: 0.85rem 1rem;
   border-radius: 12px;
-  background: #fff;
+  background: var(--card-bg);
   border: 1px solid var(--line);
 }
 

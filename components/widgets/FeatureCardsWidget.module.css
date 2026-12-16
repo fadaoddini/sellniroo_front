@@ -1,11 +1,11 @@
 .shell {
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--fc-max, 1120px);
+  max-width: var(--fc-max, var(--home-max-width, 1200px));
   margin-inline: auto;
   margin-top: var(--fc-mt, 0);
   margin-bottom: var(--fc-mb, 0);
-  padding: var(--fc-pt, 20px) var(--fc-pr, 16px) var(--fc-pb, 8px) var(--fc-pl, 16px);
+  padding: var(--fc-pt, 20px) var(--fc-pr, 0px) var(--fc-pb, 8px) var(--fc-pl, 0px);
   background: var(--fc-section-bg, transparent);
 }
 
@@ -15,7 +15,7 @@
 }
 
 .shellFull .inner {
-  max-width: var(--fc-max, 1120px);
+  max-width: var(--fc-max, var(--home-max-width, 1200px));
   margin-inline: auto;
 }
 

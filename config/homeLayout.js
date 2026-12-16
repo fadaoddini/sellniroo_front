@@ -19,6 +19,14 @@ import {
   isRepairsWidgetType,
 } from './repairsWidgetSettings'
 import {
+  getFestivalWidgetDefaults,
+  isFestivalWidgetType,
+} from './festivalWidgetSettings'
+import {
+  getTirparkWidgetDefaults,
+  isTirparkWidgetType,
+} from './tirparkWidgetSettings'
+import {
   createDefaultReboWidgetSettings,
   isReboWidgetType,
 } from './reboWidgetSettings'
@@ -348,6 +356,12 @@ export function createWidgetInstance(type, settings = {}) {
   }
   if (isRepairsWidgetType(type) && Object.keys(base).length === 0) {
     base = getRepairsWidgetDefaults(type)
+  }
+  if (isFestivalWidgetType(type) && Object.keys(base).length === 0) {
+    base = getFestivalWidgetDefaults(type)
+  }
+  if (isTirparkWidgetType(type) && Object.keys(base).length === 0) {
+    base = getTirparkWidgetDefaults(type)
   }
   if (isReboWidgetType(type) && Object.keys(base).length === 0) {
     base = createDefaultReboWidgetSettings(type)

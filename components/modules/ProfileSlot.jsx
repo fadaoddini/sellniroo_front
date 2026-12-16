@@ -8,6 +8,7 @@ import ShopProfilePage from '@/modules/profile/components/ShopProfilePage'
 import BookingProfilePage from '@/modules/profile/components/BookingProfilePage'
 import RepairsProfilePage from '@/modules/profile/components/RepairsProfilePage'
 import SchoolProfilePage from '@/modules/profile/components/SchoolProfilePage'
+import FestivalProfilePage from '@/modules/profile/components/FestivalProfilePage'
 import ReboProfilePage from '@/modules/profile/components/ReboProfilePage'
 import CrmProfilePage from '@/modules/profile/components/CrmProfilePage'
 import InventoryProfilePage from '@/modules/profile/components/InventoryProfilePage'
@@ -26,6 +27,7 @@ const SHELLS = {
   booking: BookingProfilePage,
   repairs: RepairsProfilePage,
   school: SchoolProfilePage,
+  festival: FestivalProfilePage,
   composite: CompositeProfilePage,
   basic: BasicProfilePage,
 }

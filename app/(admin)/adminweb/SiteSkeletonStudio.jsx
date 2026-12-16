@@ -98,6 +98,13 @@ import { isJobBoardWidgetType } from '@/config/jobBoardWidgetSettings'
 import { isShopWidgetType } from '@/config/shopWidgetSettings'
 import { isSoftAppsWidgetType } from '@/config/softappsWidgetSettings'
 import { isRepairsWidgetType } from '@/config/repairsWidgetSettings'
+import { isFestivalWidgetType } from '@/config/festivalWidgetSettings'
+import { isTirparkWidgetType } from '@/config/tirparkWidgetSettings'
+import WidgetFestivalSettings from './WidgetFestivalSettings'
+import WidgetFestivalMatrixSettings from './WidgetFestivalMatrixSettings'
+import WidgetFestivalServicesSettings from './WidgetFestivalServicesSettings'
+import WidgetFestivalSponsorsSettings from './WidgetFestivalSponsorsSettings'
+import WidgetTirparkSettings from './WidgetTirparkSettings'
 import { isReboWidgetType } from '@/config/reboWidgetSettings'
 import { isHeroWithMenuWidgetType } from '@/config/heroWithMenuSettings'
 import WidgetHeroWithMenuSettings from './WidgetHeroWithMenuSettings'
@@ -277,6 +284,25 @@ function resolveLayoutModeMeta(layoutMode, moduleMap = {}) {
         isSharedInternal: true,
       }
     }
+    // /shop در صفحات داخلی — همان shop_list_layout با سوییچ هدر/منو
+    if (pageKey === 'shop') {
+      return {
+        empty: DEFAULT_SHOP_LIST_LAYOUT,
+        normalize: normalizeShopListLayout,
+        settingsKey: 'shop_list_layout',
+        getRaw: (settings) => settings?.shop_list_layout,
+        save: (layout, headers) => saveShopListLayout(layout, headers),
+        event: 'shop-list-layout-changed',
+        title: 'طراحی صفحه فروشگاه',
+        hint:
+          'محتوای /shop را اینجا بچینید. هدر و منو را با سوییچ بالا از تب‌های «هدر بالا» و «منوی بالا» روشن کنید.',
+        savedMsg: 'چیدمان صفحه فروشگاه ذخیره شد',
+        modulePageKey: 'shop',
+        contentWidget: 'shop_page',
+        showChromeOptIn: true,
+        usesShopListLayout: true,
+      }
+    }
     const def = getModulePageDef(pageKey)
     const ownChrome = pageKeepsOwnChrome(def, moduleMap)
     const isProfile = pageKey === 'profile'
@@ -332,6 +358,7 @@ function resolveLayoutModeMeta(layoutMode, moduleMap = {}) {
       savedMsg: `چیدمان فروشگاه «${def.label}» ذخیره شد`,
       shopLayoutVariant: variant,
       contentWidget: 'shop_page',
+      showChromeOptIn: true,
     }
   }
   if (mode === 'product_single' || mode.startsWith('product_single:')) {
@@ -1086,6 +1113,83 @@ export default function SiteSkeletonStudio({
                 />
               ) : isRepairsWidgetType(selectedWidgetInfo.widget.type) ? (
                 <WidgetRepairsSettings
+                  type={selectedWidgetInfo.widget.type}
+                  settings={selectedWidgetInfo.widget.settings}
+                  onChange={(patch) => {
+                    if (!selectedWidgetRef) return
+                    updateRow(selectedWidgetRef.sectionId, (sec) =>
+                      updateWidgetSettings(
+                        sec,
+                        selectedWidgetRef.columnId,
+                        selectedWidgetRef.widgetId,
+                        patch
+                      )
+                    )
+                  }}
+                />
+              ) : selectedWidgetInfo.widget.type === 'festival_matrix' ? (
+                <WidgetFestivalMatrixSettings
+                  settings={selectedWidgetInfo.widget.settings}
+                  onChange={(patch) => {
+                    if (!selectedWidgetRef) return
+                    updateRow(selectedWidgetRef.sectionId, (sec) =>
+                      updateWidgetSettings(
+                        sec,
+                        selectedWidgetRef.columnId,
+                        selectedWidgetRef.widgetId,
+                        patch
+                      )
+                    )
+                  }}
+                />
+              ) : selectedWidgetInfo.widget.type === 'festival_services' ? (
+                <WidgetFestivalServicesSettings
+                  settings={selectedWidgetInfo.widget.settings}
+                  onChange={(patch) => {
+                    if (!selectedWidgetRef) return
+                    updateRow(selectedWidgetRef.sectionId, (sec) =>
+                      updateWidgetSettings(
+                        sec,
+                        selectedWidgetRef.columnId,
+                        selectedWidgetRef.widgetId,
+                        patch
+                      )
+                    )
+                  }}
+                />
+              ) : selectedWidgetInfo.widget.type === 'festival_sponsors' ? (
+                <WidgetFestivalSponsorsSettings
+                  settings={selectedWidgetInfo.widget.settings}
+                  onChange={(patch) => {
+                    if (!selectedWidgetRef) return
+                    updateRow(selectedWidgetRef.sectionId, (sec) =>
+                      updateWidgetSettings(
+                        sec,
+                        selectedWidgetRef.columnId,
+                        selectedWidgetRef.widgetId,
+                        patch
+                      )
+                    )
+                  }}
+                />
+              ) : isFestivalWidgetType(selectedWidgetInfo.widget.type) ? (
+                <WidgetFestivalSettings
+                  type={selectedWidgetInfo.widget.type}
+                  settings={selectedWidgetInfo.widget.settings}
+                  onChange={(patch) => {
+                    if (!selectedWidgetRef) return
+                    updateRow(selectedWidgetRef.sectionId, (sec) =>
+                      updateWidgetSettings(
+                        sec,
+                        selectedWidgetRef.columnId,
+                        selectedWidgetRef.widgetId,
+                        patch
+                      )
+                    )
+                  }}
+                />
+              ) : isTirparkWidgetType(selectedWidgetInfo.widget.type) ? (
+                <WidgetTirparkSettings
                   type={selectedWidgetInfo.widget.type}
                   settings={selectedWidgetInfo.widget.settings}
                   onChange={(patch) => {

@@ -237,8 +237,8 @@ export const DEFAULT_SOFTAPPS_WIDGET_SETTINGS = {
   recycler_card_width: 220,
   gap: 18,
   max_width: 1080,
-  title_font: 'edameh',
-  card_title_font: 'edameh',
+  title_font: 'iran_extra',
+  card_title_font: 'iran_bold',
   body_font: 'iran',
 
   show_icon: true,

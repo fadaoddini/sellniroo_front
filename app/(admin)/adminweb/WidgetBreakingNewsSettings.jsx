@@ -536,7 +536,7 @@ export default function WidgetBreakingNewsSettings({
               <div className={styles.bnLabelRow}>
                 <p className={styles.bnLabel}>منوی فعال</p>
                 <Link href="/menu-lists" className={styles.wsGhostLink}>
-                  مدیریت
+                  مدیریت فهرست‌ها
                 </Link>
               </div>
               <select
@@ -555,6 +555,14 @@ export default function WidgetBreakingNewsSettings({
                   ))
                 )}
               </select>
+              <p className={styles.bnHint || undefined} style={{ fontSize: '0.75rem', opacity: 0.75, margin: '0.35rem 0 0' }}>
+                برای سیستم غرفه، «منوی رزرو غرفه نمایشگاهی» (`festival_menu`) را
+                انتخاب کنید تا در دراپ‌داون پروفایل دیده شود. لینک‌های هدر سایت را از{' '}
+                <Link href="/header-menu?tab=links" className={styles.wsGhostLink}>
+                  لینک‌های منو
+                </Link>{' '}
+                ویرایش کنید.
+              </p>
               {settings.show_ticker ? (
                 <Link href="/ticker" className={styles.wsGhostLink}>
                   مدیریت تیترها

@@ -35,6 +35,8 @@ const schoolService = {
   },
 
   listTeachers: (params) => wrap(() => axios.get(Config.endpoints.school.teachers(params), { headers: authHeaders() })),
+  listPublicTeachers: (params) => wrap(() => axios.get(Config.endpoints.school.teachersPublic(params))),
+  listPublicTopStudents: (params) => wrap(() => axios.get(Config.endpoints.school.topStudentsPublic(params))),
   createTeacher: (payload) => wrap(() => axios.post(Config.endpoints.school.teachers(), payload, { headers: authHeaders() })),
   getTeacher: (id) => wrap(() => axios.get(Config.endpoints.school.teacher(id), { headers: authHeaders() })),
   updateTeacher: (id, payload) => {
@@ -229,6 +231,7 @@ const schoolService = {
   myTimetable: (params = {}) => wrap(() => axios.get(Config.endpoints.school.myTimetable(params), { headers: authHeaders() })),
 
   listCounselors: (params) => wrap(() => axios.get(Config.endpoints.school.counselors(params), { headers: authHeaders() })),
+  listPublicCounselors: (params) => wrap(() => axios.get(Config.endpoints.school.counselorsPublic(params))),
   createCounselor: (payload) => wrap(() => axios.post(Config.endpoints.school.counselors(), payload, { headers: authHeaders() })),
   getCounselor: (id) => wrap(() => axios.get(Config.endpoints.school.counselor(id), { headers: authHeaders() })),
   updateCounselor: (id, payload) => {

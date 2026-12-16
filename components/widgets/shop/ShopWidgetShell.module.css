@@ -12,7 +12,7 @@
   --shop-border: #dbdbdb;
   --shop-bg-grey: #fafafa;
   --shop-white: #fff;
-  --shop-max-w: 1140px;
+  --shop-max-w: var(--home-max-width, 1200px);
 
   --shop-accent: var(--shop-success-light);
   padding: var(--shop-pad-t, 8px) var(--shop-pad-r, 0)
@@ -21,7 +21,7 @@
     var(--shop-mar-l, 0);
   color: var(--shop-ink, var(--shop-dark-text));
   background: transparent;
-  font-family: var(--font-iran, Shabnam, Tahoma, sans-serif);
+  font-family: var(--font-iran, 'iran', Tahoma, sans-serif);
   box-sizing: border-box;
 }
 
@@ -61,8 +61,14 @@
   max-width: var(--shop-max, var(--shop-max-w));
   margin: 0 auto;
   width: 100%;
-  padding: 0 12px;
+  padding: 0;
   box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  .shellSurfaceFull .inner {
+    padding-inline: var(--home-gutter, 16px);
+  }
 }
 
 /* صفحه /shop — هم‌عرض با اینر منوی بالا (--home-max-width) */
@@ -84,7 +90,7 @@
 
 /* ── Header (مثل header_product) ── */
 .head {
-  max-width: var(--shop-max-w);
+  max-width: var(--shop-max, var(--shop-max-w));
   margin: 10px auto 12px;
   min-height: 48px;
   display: flex;
@@ -122,7 +128,7 @@
 
 .title {
   margin: 0;
-  font-family: var(--shop-head-ff, var(--font-edameh, var(--font-iran), Tahoma, sans-serif));
+  font-family: var(--shop-head-ff, var(--font-iran-extra, 'iran_extra', Tahoma, sans-serif));
   font-weight: var(--shop-head-title-weight, 400);
   font-size: var(--shop-head-title-size, 18px);
   color: var(--shop-head-title, var(--shop-dark-text));

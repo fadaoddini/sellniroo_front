@@ -14,7 +14,7 @@ import {
   RefreshCw, Briefcase, TrendingUp, CheckCircle,
   Newspaper, Zap, Eye, Settings, Warehouse, Headphones, Calendar,
   BarChart3, Megaphone, Images, Settings2, Tags, Radio, Info, PanelTop, BookOpen, Brain, HelpCircle, GraduationCap, Star, FolderOpen, GalleryHorizontal, FileText, CreditCard, ShoppingBag, Package, Store, Wallet,
-  Database, MapPin, Handshake, Building2, ClipboardList, ScrollText, ChevronDown, CalendarCheck, AppWindow, Wrench, ExternalLink, UserCog, Boxes, Dumbbell, GitBranch, Radar, HeartHandshake, UserRound,
+  Database, MapPin, Handshake, Building2, ClipboardList, ScrollText, ChevronDown, CalendarCheck, AppWindow, Wrench, ExternalLink, UserCog, Boxes, Dumbbell, GitBranch, Radar, HeartHandshake, UserRound, LayoutGrid, Truck,
 } from 'lucide-react'
 import GuidedTour, { useGuidedTour } from '@/components/Admin/GuidedTour'
 import {
@@ -115,6 +115,10 @@ const Dashboard = () => {
       repairsPage: 'صفحه عمومی تعمیرات',
       bookingManage: 'مدیریت سیستم نوبت‌دهی',
       bookingPage: 'صفحه رزرو نوبت',
+      festivalManage: 'مدیریت غرفه نمایشگاهی',
+      festivalPage: 'صفحه رزرو غرفه',
+      tirparkManage: 'مدیریت تیرپارک',
+      tirparkPage: 'صفحه صف پارکینگ',
       requestTypes: 'انواع درخواست تماس',
       jobsManage: 'مدیریت آگهی‌ها',
       jobSingle: 'صفحه سینگل آگهی',
@@ -213,6 +217,10 @@ const Dashboard = () => {
       repairsPage: 'Public repairs page',
       bookingManage: 'Booking system management',
       bookingPage: 'Booking page',
+      festivalManage: 'Exhibition booth management',
+      festivalPage: 'Booth reservation page',
+      tirparkManage: 'Tirpark management',
+      tirparkPage: 'Parking queue page',
       requestTypes: 'Contact request types',
       jobsManage: 'Job listings',
       jobSingle: 'Job single page',
@@ -936,6 +944,46 @@ const Dashboard = () => {
         sectionCode: 'booking',
       })
       pushAction({
+        id: 'festival-manage',
+        icon: <LayoutGrid />,
+        label: t.festivalManage,
+        href: '/festival-manage',
+        color: '#7c3aed',
+        bgColor: '#f3e8ff',
+        group: 'content',
+        sectionCode: 'festival-manage',
+      })
+      pushAction({
+        id: 'festival-page',
+        icon: <LayoutGrid />,
+        label: t.festivalPage,
+        href: '/festival',
+        color: '#6d28d9',
+        bgColor: '#ede9fe',
+        group: 'content',
+        sectionCode: 'festival',
+      })
+      pushAction({
+        id: 'tirpark-manage',
+        icon: <Truck />,
+        label: t.tirparkManage,
+        href: '/tirpark-manage',
+        color: '#b45309',
+        bgColor: '#ffedd5',
+        group: 'content',
+        sectionCode: 'tirpark-manage',
+      })
+      pushAction({
+        id: 'tirpark-page',
+        icon: <Truck />,
+        label: t.tirparkPage,
+        href: '/tirpark',
+        color: '#c2410c',
+        bgColor: '#fed7aa',
+        group: 'content',
+        sectionCode: 'tirpark',
+      })
+      pushAction({
         id: 'request-types',
         icon: <Tags />,
         label: t.requestTypes,
@@ -1235,6 +1283,10 @@ const Dashboard = () => {
     t.repairsPage,
     t.bookingManage,
     t.bookingPage,
+    t.festivalManage,
+    t.festivalPage,
+    t.tirparkManage,
+    t.tirparkPage,
     t.requestTypes,
     t.jobsManage,
     t.jobSingle,

@@ -51,7 +51,7 @@ export const DEFAULT_SCHOOL_TOP_STUDENTS_SETTINGS = {
   more_href: '/login?next=/profile',
   limit: 12,
   per_class_limit: 5,
-  use_demo_data: true,
+  use_demo_data: false,
   items: [],
   classes: [],
   show_arrows: true,
@@ -291,15 +291,17 @@ export function normalizeSchoolTopStudentsSettings(raw = {}) {
   }
 }
 
-export function resolveSchoolTopClassCards(settings) {
+export function resolveSchoolTopClassCards(settings, apiClasses = null) {
   const s = normalizeSchoolTopStudentsSettings(settings)
   const custom = s.classes || []
-  const source =
-    custom.length > 0
-      ? custom
-      : s.use_demo_data
-        ? DEMO_SCHOOL_TOP_CLASS_CARDS
-        : []
+  let source = []
+  if (custom.length > 0) {
+    source = custom
+  } else if (Array.isArray(apiClasses)) {
+    source = apiClasses
+  } else if (s.use_demo_data) {
+    source = DEMO_SCHOOL_TOP_CLASS_CARDS
+  }
   return source.slice(0, s.limit).map((card, i) => {
     const normalized = normalizeSchoolTopClassCard(card, i)
     return {

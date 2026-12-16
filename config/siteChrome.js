@@ -9,6 +9,10 @@ import {
   getSharedInternalLayoutRaw,
   sharedInternalLayoutHasContent,
 } from '@/config/modulePageLayouts'
+import {
+  buildChromeRow,
+  extractChromeWidgets,
+} from '@/config/chromeThemeSync'
 
 export const CHROME_LAYOUT_KEYS = {
   header: 'chrome_header',
@@ -136,8 +140,45 @@ export function getChromeLayoutFromMap(modulePageLayouts, kind) {
   return normalizeChromeLayout(root[key], kind)
 }
 
+/** ویجت‌های مخصوص نوار منو — بقیهٔ کروم خانه به هدر می‌روند */
+const MENU_FALLBACK_TYPES = new Set(['site_menu'])
+
 /**
- * اگر هدر/منوی جدید خالی باشد، از چیدمان مشترک قدیمی به‌عنوان منبع موقت استفاده کن.
+ * اگر تب هدر/منو هنوز طراحی نشده، از سکشن ۱ خانه (یا چیدمان مشترک قدیمی) بگیر
+ * تا سوییچ «هدر بالا» روی صفحات (مثل /profile غرفه) عملاً چیزی نشان بدهد.
+ */
+function buildFallbackChromeRows(settings, kind) {
+  if (kind !== 'header' && kind !== 'menu') return []
+
+  const homeWidgets = extractChromeWidgets(settings?.home_layout)
+  if (homeWidgets.length) {
+    const filtered = homeWidgets.filter((w) => {
+      const isMenu = MENU_FALLBACK_TYPES.has(String(w?.type || ''))
+      return kind === 'menu' ? isMenu : !isMenu
+    })
+    // اگر فقط هدر روشن است و فیلتر خالی شد، کل کروم خانه را در هدر نشان بده
+    const use =
+      filtered.length > 0
+        ? filtered
+        : kind === 'header'
+          ? homeWidgets
+          : []
+    if (use.length) {
+      return cloneRows([buildChromeRow(use, `fallback_${kind}`)], kind)
+    }
+  }
+
+  const shared = normalizeSharedInternalLayout(
+    getSharedInternalLayoutRaw(settings?.module_page_layouts),
+  )
+  if (sharedInternalLayoutHasContent(shared) && layoutHasWidgets(shared)) {
+    return cloneRows(shared.rows, `fallback_shared_${kind}`)
+  }
+  return []
+}
+
+/**
+ * اگر هدر/منوی جدید خالی باشد، از خانه / چیدمان مشترک قدیمی استفاده کن.
  */
 function resolveChromeRows(settings, kind, enabled) {
   if (!enabled) return []
@@ -145,18 +186,7 @@ function resolveChromeRows(settings, kind, enabled) {
   if (layoutHasWidgets(designed)) {
     return cloneRows(designed.rows, kind)
   }
-  // فقط برای هدر/منو: fallback به shared قدیمی (یک‌جا)
-  if (kind === 'header' || kind === 'menu') {
-    const shared = normalizeSharedInternalLayout(
-      getSharedInternalLayoutRaw(settings?.module_page_layouts),
-    )
-    if (kind === 'header' && sharedInternalLayoutHasContent(shared)) {
-      // shared کامل را فقط وقتی هر دو هدر و منو با هم خواسته شده‌اند نچسبان؛
-      // اگر فقط یکی روشن است و طراحی جدا خالی است، چیزی نشان نده تا کاربر در تب مربوط طراحی کند.
-      return []
-    }
-  }
-  return []
+  return buildFallbackChromeRows(settings, kind)
 }
 
 /** ویجت‌هایی که می‌توانند هدر/منو را روی بک‌گراند خود بنشانند */

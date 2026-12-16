@@ -548,8 +548,12 @@ export function buildSyncedLayoutsFromHome(settings) {
 
   MODULE_PAGE_DEFS.forEach((def) => {
     const prev = normalizeModulePageLayout(moduleMap[def.key], def.key)
-    // keepOwnChrome یا صفحات مدرسه (ownChromeWhenSchool): کروم صفحه حفظ شود
-    if (def.keepOwnChrome || def.ownChromeWhenSchool) {
+    // keepOwnChrome یا صفحات مدرسه/غرفه: کروم صفحه حفظ شود
+    if (
+      def.keepOwnChrome ||
+      def.ownChromeWhenSchool ||
+      def.ownChromeWhenFestival
+    ) {
       moduleMap[def.key] = stripSyncedHeroWidgets(prev)
     } else {
       // فقط محتوا؛ کروم از shared در زمان اجرا می‌آید

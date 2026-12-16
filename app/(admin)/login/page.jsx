@@ -185,11 +185,19 @@ export default function LoginPage() {
     }
 
     if (result.success) {
-      setSuccess(
-        result.alreadySent
-          ? "کد قبلی هنوز معتبر است"
-          : "کد تایید به شماره شما پیامک شد"
-      );
+      if (result.debugOtp) {
+        setSuccess(
+          `پیامک ارسال نشد (سرویس قطع است). کد موقت: ${result.debugOtp}`
+        );
+      } else {
+        setSuccess(
+          result.alreadySent
+            ? "کد قبلی هنوز معتبر است"
+            : result.smsSent === false
+              ? "کد تایید ثبت شد؛ پیامک ارسال نشد"
+              : "کد تایید به شماره شما پیامک شد"
+        );
+      }
       setStep(2);
       setCode(["", "", "", ""]);
       if (!(result.waitTime > 0)) {
@@ -295,11 +303,17 @@ export default function LoginPage() {
     }
 
     if (result.success) {
-      setSuccess(
-        result.alreadySent
-          ? "کد قبلی هنوز معتبر است"
-          : "کد جدید به شماره شما پیامک شد"
-      );
+      if (result.debugOtp) {
+        setSuccess(
+          `پیامک ارسال نشد (سرویس قطع است). کد موقت: ${result.debugOtp}`
+        );
+      } else {
+        setSuccess(
+          result.alreadySent
+            ? "کد قبلی هنوز معتبر است"
+            : "کد جدید به شماره شما پیامک شد"
+        );
+      }
       if (!(result.waitTime > 0)) {
         applyWait(mobile, 120);
       }

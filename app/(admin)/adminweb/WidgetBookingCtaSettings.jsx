@@ -6,6 +6,7 @@ import { ChevronDown, Monitor, Smartphone } from 'lucide-react'
 import {
   BOOKING_CTA_BG_MODES,
   BOOKING_CTA_COLORS,
+  BOOKING_CTA_FONTS,
   BOOKING_CTA_LAYOUTS,
   BOOKING_DEVICES,
   BOOKING_MARGIN_FIELDS,
@@ -336,6 +337,48 @@ export default function WidgetBookingCtaSettings({ settings: raw, onChange }) {
         </div>
       </Accordion>
 
+      <Accordion id="fonts" title="فونت و اندازه متن" openId={openId} setOpenId={setOpenId}>
+        <p className={styles.wsHint}>فقط ایران، ایران بلد و ایران اکسترا</p>
+        <p className={styles.wsMiniLabel}>فونت عنوان</p>
+        <Seg
+          options={BOOKING_CTA_FONTS}
+          value={settings.title_font}
+          onChange={(v) => patch('title_font', v)}
+        />
+        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
+          فونت زیرعنوان
+        </p>
+        <Seg
+          options={BOOKING_CTA_FONTS}
+          value={settings.body_font}
+          onChange={(v) => patch('body_font', v)}
+        />
+        <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
+          فونت دکمه‌ها
+        </p>
+        <Seg
+          options={BOOKING_CTA_FONTS}
+          value={settings.btn_font}
+          onChange={(v) => patch('btn_font', v)}
+        />
+        <div className={styles.wsPxGrid} style={{ marginTop: 10 }}>
+          <PxField
+            label="اندازه عنوان"
+            value={settings.title_size}
+            onChange={(v) => patch('title_size', v)}
+            min={16}
+            max={42}
+          />
+          <PxField
+            label="اندازه زیرعنوان"
+            value={settings.subtitle_size}
+            onChange={(v) => patch('subtitle_size', v)}
+            min={11}
+            max={22}
+          />
+        </div>
+      </Accordion>
+
       <Accordion id="space" title="شکل و فاصله" openId={openId} setOpenId={setOpenId}>
         <div className={styles.wsPxGrid}>
           <PxField
@@ -362,20 +405,6 @@ export default function WidgetBookingCtaSettings({ settings: raw, onChange }) {
             value={settings.band_padding_x}
             onChange={(v) => patch('band_padding_x', v)}
             max={64}
-          />
-          <PxField
-            label="اندازه عنوان"
-            value={settings.title_size}
-            onChange={(v) => patch('title_size', v)}
-            min={16}
-            max={42}
-          />
-          <PxField
-            label="اندازه زیرعنوان"
-            value={settings.subtitle_size}
-            onChange={(v) => patch('subtitle_size', v)}
-            min={11}
-            max={22}
           />
         </div>
         <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>

@@ -18,6 +18,10 @@ import {
   extractChromeWidgets,
 } from '@/config/chromeThemeSync'
 import {
+  composeHomeWithSiteChrome,
+  layoutHasChromeOpts,
+} from '@/config/siteChrome'
+import {
   DEFAULT_SHOP_LIST_LAYOUT,
   findFirstWidgetByType,
   normalizeHomeLayout,
@@ -25,10 +29,15 @@ import {
 } from '@/config/homeLayout'
 import { resolveActiveShopLayoutMode } from '@/config/shopLayoutModes'
 
-/** اگر چیدمان فروشگاه هدر/منو نداشت، از صفحه اصلی قرض می‌گیرد */
+/** چیدمان /shop با هدر/منوی سراسری (مدل جدید) یا قرض از خانه (قدیمی) */
 function resolveShopListLayout(settings, moduleMap = {}) {
   const mode = resolveActiveShopLayoutMode(moduleMap)
   const pageLayout = resolveShopListLayoutForMode(settings, mode)
+
+  if (layoutHasChromeOpts(pageLayout)) {
+    return composeHomeWithSiteChrome(pageLayout, settings)
+  }
+
   const home = normalizeHomeLayout(settings?.home_layout)
   const hasChrome = extractChromeWidgets(pageLayout).length > 0
   if (hasChrome || !extractChromeWidgets(home).length) {
@@ -91,16 +100,38 @@ export default function ShopPageClient() {
         })
         .catch(() => {})
     }
+    const onChrome = () => {
+      reload()
+        .then((next) => {
+          if (!cancelled) setLayout(next)
+        })
+        .catch(() => {})
+    }
     window.addEventListener('shop-list-layout-changed', onShop)
     window.addEventListener('shop-list-layouts-changed', onShop)
     window.addEventListener('home-layout-changed', onHome)
     window.addEventListener('site-modules-changed', onModules)
+    window.addEventListener('module-page-layout-changed:chrome_header', onChrome)
+    window.addEventListener('module-page-layout-changed:chrome_menu', onChrome)
+    window.addEventListener('module-page-layout-changed:chrome_footer', onChrome)
     return () => {
       cancelled = true
       window.removeEventListener('shop-list-layout-changed', onShop)
       window.removeEventListener('shop-list-layouts-changed', onShop)
       window.removeEventListener('home-layout-changed', onHome)
       window.removeEventListener('site-modules-changed', onModules)
+      window.removeEventListener(
+        'module-page-layout-changed:chrome_header',
+        onChrome,
+      )
+      window.removeEventListener(
+        'module-page-layout-changed:chrome_menu',
+        onChrome,
+      )
+      window.removeEventListener(
+        'module-page-layout-changed:chrome_footer',
+        onChrome,
+      )
     }
   }, [reload])
 

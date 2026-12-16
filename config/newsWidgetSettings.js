@@ -3,8 +3,7 @@
 export const NEWS_FONTS = [
   { id: 'iran', label: 'ایران', css: "var(--font-iran, 'iran', Tahoma, sans-serif)" },
   { id: 'iran_bold', label: 'ایران بولد', css: "var(--font-iran-bold, 'iran_bold', Tahoma, sans-serif)" },
-  { id: 'edameh', label: 'ادامه', css: "var(--font-edameh, Tahoma, sans-serif)" },
-  { id: 'tahoma', label: 'تاهوما', css: 'Tahoma, Arial, sans-serif' },
+  { id: 'iran_extra', label: 'ایران اکسترا', css: "var(--font-iran-extra, 'iran_extra', Tahoma, sans-serif)" },
 ]
 
 export const NEWS_BORDER_STYLES = [
@@ -1264,8 +1263,14 @@ export function normalizeNewsWidgetSettings(raw = {}) {
   return s
 }
 
+const NEWS_FONT_ALIASES = {
+  edameh: 'iran_extra',
+  tahoma: 'iran',
+}
+
 export function newsFontCss(id) {
-  return NEWS_FONTS.find((f) => f.id === id)?.css || NEWS_FONTS[0].css
+  const mapped = NEWS_FONT_ALIASES[id] || id
+  return NEWS_FONTS.find((f) => f.id === mapped)?.css || NEWS_FONTS[0].css
 }
 
 export function newsWidgetCssVars(settings) {

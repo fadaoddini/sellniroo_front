@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useRef } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import ModuleGate from '@/components/modules/ModuleGate'
 import { SITE_MODULE_KEYS } from '@/config/siteModules'
+import schoolService from '@/components/School/services/schoolService'
 import {
   isTopStudentsFramePlain,
   normalizeSchoolTopStudentsSettings,
@@ -71,11 +72,41 @@ export default function SchoolTopStudentsRecycler({ settings: raw = {} }) {
     () => normalizeSchoolTopStudentsSettings(raw),
     [raw],
   )
+  const [apiClasses, setApiClasses] = useState([])
   const classCards = useMemo(
-    () => resolveSchoolTopClassCards(settings),
-    [settings],
+    () => resolveSchoolTopClassCards(settings, apiClasses),
+    [settings, apiClasses],
   )
   const trackRef = useRef(null)
+
+  useEffect(() => {
+    if (settings.classes?.length) return undefined
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await schoolService.listPublicTopStudents({
+          limit: settings.limit || 12,
+          per_class: settings.per_class_limit || 5,
+        })
+        if (cancelled) return
+        if (!res?.success) {
+          setApiClasses([])
+          return
+        }
+        const list = Array.isArray(res.data)
+          ? res.data
+          : Array.isArray(res.data?.results)
+            ? res.data.results
+            : []
+        setApiClasses(list)
+      } catch {
+        if (!cancelled) setApiClasses([])
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [settings.classes, settings.limit, settings.per_class_limit])
 
   const visibilityClass =
     !settings.show_on_mobile && !settings.show_on_desktop
@@ -314,7 +345,9 @@ export default function SchoolTopStudentsRecycler({ settings: raw = {} }) {
                       </header>
 
                       {!cls.students.length ? (
-                        <p className={styles.cardEmpty}>لیست خالی است</p>
+                        <p className={styles.cardEmpty}>
+                          هنوز دانش‌آموزی در این کلاس ثبت نشده
+                        </p>
                       ) : (
                         <ol className={styles.list}>
                           {cls.students.map((person, index) => {

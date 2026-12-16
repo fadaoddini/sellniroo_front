@@ -77,6 +77,10 @@ const PUBLIC_PATHS = [
   "/booking/",
   "/repairs",
   "/repairs/",
+  "/festival",
+  "/festival/",
+  "/tirpark",
+  "/tirpark/",
   "/faq",
   "/faq/",
   "/teachers",
@@ -100,6 +104,8 @@ const isPublicPath = (pathname) => {
   if (pathname.startsWith("/cart")) return true;
   if (pathname.startsWith("/booking")) return true;
   if (pathname.startsWith("/repairs")) return true;
+  if (pathname.startsWith("/festival")) return true;
+  if (pathname.startsWith("/tirpark")) return true;
   if (pathname.startsWith("/faq")) return true;
   if (pathname.startsWith("/teachers")) return true;
   if (pathname.startsWith("/counselors")) return true;
@@ -539,11 +545,18 @@ export const AuthProvider = ({ children }) => {
       console.log("Send OTP response:", response.data);
 
       const data = response.data || {};
-      // هرگز کد OTP را از پاسخ API در UI نشان نده
-      const safeMessage = String(data.message || "").replace(
-        /(?:کد\s*(?:موقت|تایید)?[^\d]{0,20})?\b\d{4}\b/g,
-        ""
-      ).replace(/\s{2,}/g, " ").trim();
+      const debugOtp =
+        data.debug_otp != null && String(data.debug_otp).trim()
+          ? String(data.debug_otp).trim()
+          : null;
+      // در پروداکشن کد را از پیام ننشان بده؛ در لوکال اگر debug_otp آمد همان را نگه دار
+      let safeMessage = String(data.message || "");
+      if (!debugOtp) {
+        safeMessage = safeMessage
+          .replace(/(?:کد\s*(?:موقت|تایید)?[^\d]{0,20})?\b\d{4}\b/g, "")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+      }
       // کد قبلی هنوز معتبر است — برو به مرحلهٔ ورود کد
       if (data.status === "ok" || data.status === "failed") {
         return {
@@ -555,6 +568,7 @@ export const AuthProvider = ({ children }) => {
               : "کد تایید ارسال شد"),
           waitTime: data.wait_time || 0,
           smsSent: data.sms_sent !== false,
+          debugOtp,
         };
       }
       return {

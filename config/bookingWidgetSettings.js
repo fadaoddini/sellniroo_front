@@ -1,6 +1,25 @@
 // config/bookingWidgetSettings.js — تنظیمات فرم رزرو (دسکتاپ / موبایل جدا مثل نوار خبر فوری)
 
-import { shopFontCss } from '@/config/shopWidgetSettings'
+import { SHOP_FONTS, shopFontCss } from '@/config/shopWidgetSettings'
+
+/** فقط ایران / ایران بلد / ایران اکسترا */
+export const BOOKING_CTA_FONTS = SHOP_FONTS.filter((f) =>
+  ['iran', 'iran_bold', 'iran_extra'].includes(f.id),
+)
+
+const BOOKING_CTA_FONT_ALIASES = {
+  edameh: 'iran_extra',
+  tahoma: 'iran',
+  display: 'iran_extra',
+  bold: 'iran_bold',
+  ravi: 'iran',
+  iran_thin: 'iran',
+}
+
+function pickBookingCtaFont(id, fallback = 'iran') {
+  const mapped = BOOKING_CTA_FONT_ALIASES[id] || id
+  return BOOKING_CTA_FONTS.some((f) => f.id === mapped) ? mapped : fallback
+}
 
 export const BOOKING_FORM_WIDGET_TYPES = new Set(['booking_form'])
 
@@ -357,7 +376,10 @@ export function bookingFormCssVars(settings, opts = {}) {
 
 /* ─── فراخوان رزرو نوبت (booking_cta) ─── */
 
-export const BOOKING_CTA_WIDGET_TYPES = new Set(['booking_cta'])
+export const BOOKING_CTA_WIDGET_TYPES = new Set([
+  'booking_cta',
+  'dual_cta_buttons',
+])
 
 export const BOOKING_CTA_LAYOUTS = [
   { id: 'row', label: 'ردیفی' },
@@ -423,6 +445,9 @@ export const BOOKING_CTA_SHARED_ROOT_KEYS = new Set([
   'secondary_label',
   'primary_href',
   'secondary_href',
+  'title_font',
+  'body_font',
+  'btn_font',
 ])
 
 export const DEFAULT_BOOKING_CTA_SETTINGS = {
@@ -442,6 +467,9 @@ export const DEFAULT_BOOKING_CTA_SETTINGS = {
   secondary_label: 'پیگیری نوبت',
   primary_href: '/booking',
   secondary_href: '/booking?tab=lookup',
+  title_font: 'iran_extra',
+  body_font: 'iran',
+  btn_font: 'iran_bold',
   bg_solid: '#0f766e',
   bg_from: '#0b3d3a',
   bg_mid: '#0f766e',
@@ -539,6 +567,7 @@ function coerceBookingCtaSettings(merged, rawRoot = {}) {
   }
   BOOKING_CTA_SHARED_ROOT_KEYS.forEach((k) => {
     if (k === 'show_on_mobile' || k === 'show_on_desktop') return
+    if (k === 'title_font' || k === 'body_font' || k === 'btn_font') return
     let fromRoot = rawRoot[k]
     if (fromRoot === undefined && k === 'primary_label') {
       fromRoot = rawRoot.primaryLabel ?? rawRoot.cta_label
@@ -555,6 +584,20 @@ function coerceBookingCtaSettings(merged, rawRoot = {}) {
     if (fromRoot !== undefined) s[k] = String(fromRoot ?? '').trim()
     else s[k] = String(s[k] ?? '').trim()
   })
+
+  // فونت‌ها (سازگاری با form_font قدیمی CTA)
+  const titleFontRaw =
+    merged.title_font ?? rawRoot.title_font ?? DEFAULT_BOOKING_CTA_SETTINGS.title_font
+  const bodyFontRaw =
+    merged.body_font ??
+    rawRoot.body_font ??
+    rawRoot.form_font ??
+    DEFAULT_BOOKING_CTA_SETTINGS.body_font
+  const btnFontRaw =
+    merged.btn_font ?? rawRoot.btn_font ?? DEFAULT_BOOKING_CTA_SETTINGS.btn_font
+  s.title_font = pickBookingCtaFont(titleFontRaw, 'iran_extra')
+  s.body_font = pickBookingCtaFont(bodyFontRaw, 'iran')
+  s.btn_font = pickBookingCtaFont(btnFontRaw, 'iran_bold')
 
   // سازگاری رنگ‌های قدیمی صدرا/تعمیرات (accent / button_*)
   if (!colorStr(merged.primary_bg)) {
@@ -638,9 +681,6 @@ export function buildBookingCtaViewportPatch(raw, device, key, value) {
 
 export function bookingCtaCssVars(settings, opts = {}) {
   const s = normalizeBookingCtaSettings(settings || {}, opts)
-  const root = settings && typeof settings === 'object' ? settings : {}
-  const titleFontId = String(root.title_font || 'iran_extra').trim() || 'iran_extra'
-  const bodyFontId = String(root.body_font || 'iran').trim() || 'iran'
   return {
     '--bkc-pt': `${s.padding_top}px`,
     '--bkc-pr': `${s.padding_right}px`,
@@ -650,14 +690,18 @@ export function bookingCtaCssVars(settings, opts = {}) {
     '--bkc-mr': `${s.margin_right}px`,
     '--bkc-mb': `${s.margin_bottom}px`,
     '--bkc-ml': `${s.margin_left}px`,
-    '--bkc-max': `${s.max_width}px`,
+    '--bkc-max':
+      !s.max_width || s.max_width >= 1000
+        ? 'var(--home-max-width, 1200px)'
+        : `${s.max_width}px`,
     '--bkc-band-py': `${s.band_padding_y}px`,
     '--bkc-band-px': `${s.band_padding_x}px`,
     '--bkc-radius': `${s.band_radius}px`,
     '--bkc-title-size': `${s.title_size}px`,
     '--bkc-sub-size': `${s.subtitle_size}px`,
-    '--bkc-title-ff': shopFontCss(titleFontId),
-    '--bkc-body-ff': shopFontCss(bodyFontId),
+    '--bkc-title-ff': shopFontCss(s.title_font),
+    '--bkc-body-ff': shopFontCss(s.body_font),
+    '--bkc-btn-ff': shopFontCss(s.btn_font),
     '--bkc-bg-solid': s.bg_solid || s.bg_mid,
     '--bkc-bg-from': s.bg_from,
     '--bkc-bg-mid': s.bg_mid,

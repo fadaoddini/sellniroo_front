@@ -301,7 +301,7 @@
   font-size: 1.12rem;
   font-weight: 800;
   color: var(--ink);
-  font-family: var(--font-edameh, var(--font-iran-bold, var(--font-iran)));
+  font-family: var(--font-iran-extra, var(--font-iran-bold, var(--font-iran)));
   letter-spacing: -0.02em;
   line-height: 1.3;
   overflow: hidden;
@@ -532,7 +532,7 @@ button.metaItem:hover .copyIcon {
   font-size: 0.95rem;
   font-weight: 800;
   color: var(--ink);
-  font-family: var(--font-edameh, var(--font-iran-bold, var(--font-iran)));
+  font-family: var(--font-iran-extra, var(--font-iran-bold, var(--font-iran)));
 }
 
 .editHead p {
@@ -689,12 +689,12 @@ button.metaItem:hover .copyIcon {
 }
 
 .headerShop {
-  --ink: #12241f;
-  --muted: rgba(18, 36, 31, 0.62);
-  --line: rgba(18, 36, 31, 0.1);
-  --gold: #26a680;
-  --gold-dark: #0f6b52;
-  --cream: #eef7f3;
+  --ink: var(--page-ink, #12241f);
+  --muted: var(--page-muted, rgba(18, 36, 31, 0.62));
+  --line: var(--page-line, rgba(18, 36, 31, 0.1));
+  --gold: var(--page-accent, #26a680);
+  --gold-dark: var(--page-accent-2, #0f6b52);
+  --cream: var(--page-wash, #eef7f3);
 }
 
 .headerRebo {
@@ -711,7 +711,7 @@ button.metaItem:hover .copyIcon {
 }
 
 .headerShop .accentBar {
-  background: linear-gradient(90deg, #3dd4a5, #0f6b52);
+  background: linear-gradient(90deg, var(--page-accent, #3dd4a5), var(--page-accent-2, #0f6b52));
 }
 
 .headerRebo .accentBar {
@@ -742,6 +742,25 @@ button.metaItem:hover .copyIcon {
 
 .headerRepairs .accentBar {
   background: linear-gradient(90deg, #f87171, #b91c1c);
+}
+
+.headerFestival {
+  --ink: var(--page-ink, #1a2e14);
+  --muted: var(--page-muted, #5c6b52);
+  --line: var(--page-line, rgba(44, 72, 30, 0.14));
+  --gold: var(--page-accent, #c4a35a);
+  --gold-dark: var(--page-accent-2, var(--page-ink, #2c481e));
+  --cream: var(--page-wash, #f3f6f0);
+  --surface: var(--page-card-bg, #ffffff);
+}
+
+.headerFestival .accentBar {
+  background: linear-gradient(
+    90deg,
+    var(--page-accent, #c4a35a),
+    var(--page-accent-2, #2c481e) 55%,
+    var(--page-ink, #1a2e14)
+  );
 }
 
 .headerSchool {
