@@ -32,42 +32,58 @@ import Pagination from './Pagination'
 import NewsContributeDialog from './NewsContributeDialog'
 import ViewToggle from '@/components/AllBoxItem/components/ViewToggle/ViewToggle'
 import { useAuth } from '@/contexts/AuthContext'
+import { useLanguage } from '@/contexts/LanguageContext'
+import {
+  formatNewsCount,
+  isNewsEn,
+  pickNewsText,
+} from '@/utils/newsI18n'
+import {
+  magazineCardCssVars,
+  newsPageFontCssVars,
+  resolveNewsPageContentSettings,
+} from '@/config/newsWidgetSettings'
 import styles from './News.module.css'
 
 const LIMIT = 12
 const VIEW_STORAGE_KEY = 'sellniroo_news_view_mode'
+const MOBILE_MQ = '(max-width: 768px)'
 
 const NEWS_SORT_OPTIONS = [
-  { id: '-publish_date', label: 'جدیدترین' },
-  { id: 'publish_date', label: 'قدیمی‌ترین' },
-  { id: '-view_count', label: 'پربازدید' },
-  { id: '-like_count', label: 'محبوب‌ترین' },
+  { id: '-publish_date', fa: 'جدیدترین', en: 'Newest' },
+  { id: 'publish_date', fa: 'قدیمی‌ترین', en: 'Oldest' },
+  { id: '-view_count', fa: 'پربازدید', en: 'Most viewed' },
+  { id: '-like_count', fa: 'محبوب‌ترین', en: 'Most liked' },
 ]
 
 const SPECIAL_TABS = [
-  { id: 'all', label: 'همه', icon: Newspaper },
-  { id: 'featured', label: 'ویژه‌ها', icon: Star },
-  { id: 'breaking', label: 'فوری', icon: Zap },
-  { id: 'newest', label: 'تازه‌ها', icon: Clock },
+  { id: 'all', fa: 'همه', en: 'All', icon: Newspaper },
+  { id: 'featured', fa: 'ویژه‌ها', en: 'Featured', icon: Star },
+  { id: 'breaking', fa: 'فوری', en: 'Breaking', icon: Zap },
+  { id: 'newest', fa: 'تازه‌ها', en: 'Latest', icon: Clock },
 ]
 
 const VIEW_CARD = {
   'grid-3': { variant: 'classic', cols: 3 },
   'grid-2': { variant: 'framed', cols: 2 },
-  /* عکس کنار محتوا — سه ستون افقی */
-  'image-left': { variant: 'split', cols: 3 },
+  'image-left': { variant: 'split', cols: 2 },
   list: { variant: 'editorial', cols: 1 },
 }
 
-function readViewMode() {
-  if (typeof window === 'undefined') return 'grid-3'
+function readViewMode(fallback = 'grid-2') {
+  if (typeof window === 'undefined') return fallback
   try {
     const v = localStorage.getItem(VIEW_STORAGE_KEY)
     if (v && VIEW_CARD[v]) return v
   } catch {
     /* ignore */
   }
-  return 'grid-3'
+  return fallback
+}
+
+function readIsMobile() {
+  if (typeof window === 'undefined') return false
+  return window.matchMedia(MOBILE_MQ).matches
 }
 
 function buildQuery({
@@ -89,10 +105,31 @@ function buildQuery({
   return q ? `/news?${q}` : '/news'
 }
 
-const NewsList = () => {
+function flattenCats(nodes, language, depth = 0, out = []) {
+  ;(nodes || []).forEach((n) => {
+    if (!n?.slug) return
+    out.push({
+      ...n,
+      displayName: `${depth ? `${'— '.repeat(depth)}` : ''}${pickNewsText(
+        n.name,
+        n.name_en,
+        language,
+        n.name || n.slug
+      )}`,
+    })
+    if (Array.isArray(n.children) && n.children.length) {
+      flattenCats(n.children, language, depth + 1, out)
+    }
+  })
+  return out
+}
+
+const NewsList = ({ settings: rawSettings, hideDesktopSidebar = false } = {}) => {
   const router = useRouter()
   const searchParams = useSearchParams()
   const { user } = useAuth()
+  const { language, dir } = useLanguage()
+  const isEn = isNewsEn(language)
 
   const [news, setNews] = useState([])
   const [loading, setLoading] = useState(true)
@@ -100,13 +137,19 @@ const NewsList = () => {
   const [totalPages, setTotalPages] = useState(0)
   const [totalCount, setTotalCount] = useState(0)
 
-  const [categories, setCategories] = useState([])
+  const [categoriesRaw, setCategoriesRaw] = useState([])
   const [loadingCategories, setLoadingCategories] = useState(true)
 
   const [searchInput, setSearchInput] = useState('')
-  const [viewMode, setViewMode] = useState('grid-3')
+  const [viewMode, setViewMode] = useState('grid-2')
+  const [isMobile, setIsMobile] = useState(false)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const [contributeOpen, setContributeOpen] = useState(false)
+  const pageSettings = resolveNewsPageContentSettings(
+    rawSettings,
+    isMobile ? 'mobile' : 'desktop'
+  )
+  const perPage = pageSettings.per_page || LIMIT
 
   const [refreshing, setRefreshing] = useState(false)
   const [refreshStatus, setRefreshStatus] = useState('idle')
@@ -114,25 +157,116 @@ const NewsList = () => {
 
   const isAdmin = user?.is_staff === true || user?.is_superuser === true
 
-  // فیلترها از URL
+  const t = useMemo(
+    () =>
+      isEn
+        ? {
+            filters: pageSettings.filters_label_en,
+            clear: 'Clear',
+            searchPh: pageSettings.search_placeholder_en,
+            search: 'Search',
+            clearSearch: 'Clear search',
+            special: pageSettings.special_label_en,
+            categories: pageSettings.categories_label_en,
+            allCats: 'All categories',
+            sort: pageSettings.sort_label_en,
+            refresh: 'Refresh content',
+            refreshing: 'Updating…',
+            refreshed: 'Updated',
+            scrapeErr: 'Scrape failed',
+            refreshErr: 'Update failed',
+            magazine: pageSettings.title_en,
+            newsWord: 'stories',
+            filter: 'Filter',
+            writeTitle: pageSettings.contribute_title_en,
+            writeBody: pageSettings.contribute_body_en,
+            send: pageSettings.contribute_btn_en,
+            searchChip: 'Search',
+            loadError: 'Failed to load content',
+            networkError: 'Could not reach the server',
+            retry: 'Try again',
+            emptyTitle: 'No stories found',
+            emptyHint: 'Change filters or try another search',
+            clearFilters: 'Clear filters',
+            pageOf: (cur, total) => `Page ${cur} of ${total}`,
+            perPage: ` ${perPage} stories per page`,
+            close: 'Close',
+            showResults: (n) => `Show ${n} results`,
+            readMore: pageSettings.read_more_text_en,
+          }
+        : {
+            filters: pageSettings.filters_label,
+            clear: 'پاک کردن',
+            searchPh: pageSettings.search_placeholder,
+            search: 'جستجو',
+            clearSearch: 'پاک کردن جستجو',
+            special: pageSettings.special_label,
+            categories: pageSettings.categories_label,
+            allCats: 'همه دسته‌ها',
+            sort: pageSettings.sort_label,
+            refresh: 'بروزرسانی محتوا',
+            refreshing: 'در حال بروزرسانی…',
+            refreshed: 'بروزرسانی انجام شد',
+            scrapeErr: 'خطا در اسکرپینگ',
+            refreshErr: 'خطا در بروزرسانی',
+            magazine: pageSettings.title,
+            newsWord: 'خبر',
+            filter: 'فیلتر',
+            writeTitle: pageSettings.contribute_title,
+            writeBody: pageSettings.contribute_body,
+            send: pageSettings.contribute_btn,
+            searchChip: 'جستجو',
+            loadError: 'خطا در دریافت محتوا',
+            networkError: 'خطا در ارتباط با سرور',
+            retry: 'تلاش مجدد',
+            emptyTitle: 'هیچ خبری یافت نشد',
+            emptyHint: 'فیلترها را تغییر دهید یا عبارت دیگری جستجو کنید',
+            clearFilters: 'پاک کردن فیلترها',
+            pageOf: (cur, total) => `صفحه ${cur} از ${total}`,
+            perPage: `هر صفحه ${perPage} خبر`,
+            close: 'بستن',
+            showResults: (n) => `مشاهده ${n} نتیجه`,
+            readMore: pageSettings.read_more_text,
+          },
+    [isEn, pageSettings, perPage]
+  )
+
   const currentPage = Math.max(
     1,
     parseInt(searchParams?.get('page') || '1', 10) || 1
   )
   const searchTerm = searchParams?.get('search') || ''
-  const selectedCategory = searchParams?.get('category') || 'all'
+  const selectedCategory =
+    searchParams?.get('category') || pageSettings.category_slug || 'all'
   const special =
     searchParams?.get('filter') ||
     (searchParams?.get('featured') === '1' ? 'featured' : 'all')
   const ordering = searchParams?.get('ordering') || '-publish_date'
+
+  const categories = useMemo(
+    () => flattenCats(categoriesRaw, language),
+    [categoriesRaw, language]
+  )
 
   useEffect(() => {
     setSearchInput(searchTerm)
   }, [searchTerm])
 
   useEffect(() => {
-    setViewMode(readViewMode())
+    const sync = () => setIsMobile(readIsMobile())
+    sync()
+    const mq = window.matchMedia(MOBILE_MQ)
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
   }, [])
+
+  useEffect(() => {
+    if (!pageSettings.show_view_toggle) {
+      setViewMode(pageSettings.view_mode || 'grid-2')
+      return
+    }
+    setViewMode(readViewMode(pageSettings.view_mode || 'grid-2'))
+  }, [pageSettings.show_view_toggle, pageSettings.view_mode])
 
   const pushFilters = useCallback(
     (patch) => {
@@ -156,7 +290,7 @@ const NewsList = () => {
     try {
       setLoadingCategories(true)
       const result = await newsService.getCategories()
-      if (result.success) setCategories(result.data || [])
+      if (result.success) setCategoriesRaw(result.data || [])
     } catch (err) {
       console.error('Error fetching categories:', err)
     } finally {
@@ -181,7 +315,7 @@ const NewsList = () => {
 
       const result = await newsService.getNews({
         page: currentPage,
-        limit: LIMIT,
+        limit: perPage,
         search: searchTerm,
         category: selectedCategory,
         is_featured: special === 'featured',
@@ -195,14 +329,14 @@ const NewsList = () => {
         setTotalCount(result.total || 0)
         setTotalPages(result.totalPages || 0)
       } else {
-        setError(result.error || 'خطا در دریافت محتوا')
+        setError(result.error || t.loadError)
         setNews([])
         setTotalPages(0)
         setTotalCount(0)
       }
     } catch (err) {
       console.error('Fetch error:', err)
-      setError('خطا در ارتباط با سرور')
+      setError(t.networkError)
       setNews([])
       setTotalPages(0)
     } finally {
@@ -214,6 +348,9 @@ const NewsList = () => {
     selectedCategory,
     special,
     ordering,
+    t.loadError,
+    t.networkError,
+    perPage,
   ])
 
   useEffect(() => {
@@ -254,12 +391,12 @@ const NewsList = () => {
     if (refreshing || refreshStatus === 'running') return
     setRefreshStatus('running')
     setRefreshing(true)
-    setRefreshMessage('در حال بروزرسانی…')
+    setRefreshMessage(t.refreshing)
     try {
       const scrapeResult = await newsService.triggerScrape()
       if (!scrapeResult.success) {
         setRefreshStatus('error')
-        setRefreshMessage(scrapeResult.error || 'خطا در اسکرپینگ')
+        setRefreshMessage(scrapeResult.error || t.scrapeErr)
         return
       }
       await new Promise((r) => setTimeout(r, 2000))
@@ -268,49 +405,79 @@ const NewsList = () => {
         await fetchCategories()
         await fetchNews()
         setRefreshStatus('success')
-        setRefreshMessage('بروزرسانی انجام شد')
+        setRefreshMessage(t.refreshed)
         setTimeout(() => {
           setRefreshStatus('idle')
           setRefreshMessage('')
         }, 3000)
       } else {
         setRefreshStatus('error')
-        setRefreshMessage(refreshResult.error || 'خطا')
+        setRefreshMessage(refreshResult.error || t.refreshErr)
       }
     } catch {
       setRefreshStatus('error')
-      setRefreshMessage('خطا در بروزرسانی')
+      setRefreshMessage(t.refreshErr)
     } finally {
       setRefreshing(false)
     }
-  }, [refreshing, refreshStatus, fetchCategories, fetchNews])
+  }, [refreshing, refreshStatus, fetchCategories, fetchNews, t])
 
-  const viewMeta = VIEW_CARD[viewMode] || VIEW_CARD['grid-3']
+  const viewMeta = VIEW_CARD[viewMode] || VIEW_CARD['grid-2']
+  const gridCols =
+    viewMode === 'list'
+      ? 1
+      : viewMode === 'image-left'
+        ? Math.min(2, pageSettings.columns || 2)
+        : pageSettings.columns || viewMeta.cols
   const gridClass =
-    viewMeta.cols === 3
-      ? styles.newsGridCols3
-      : viewMeta.cols === 2
-        ? styles.newsGridCols2
-        : styles.newsGridCols1
+    gridCols >= 4
+      ? styles.newsGridCols4
+      : gridCols === 3
+        ? styles.newsGridCols3
+        : gridCols === 2
+          ? styles.newsGridCols2
+          : styles.newsGridCols1
+  const cardVariant =
+    pageSettings.card_style && pageSettings.card_style !== 'auto'
+      ? pageSettings.card_style
+      : viewMeta.variant
 
   const cardOptions = {
-    show_card_image: true,
-    show_card_title: true,
-    show_card_excerpt: viewMode === 'grid-2' || viewMode === 'list',
-    show_card_date: true,
-    show_card_source: viewMode === 'list' || viewMode === 'grid-2',
-    show_read_more: true,
-    show_likes: viewMode === 'list',
-    show_share: false,
-    read_more_text: 'ادامه مطلب',
+    show_card_image: pageSettings.show_card_image,
+    show_card_title: pageSettings.show_card_title,
+    show_card_excerpt: pageSettings.show_card_excerpt,
+    show_card_date: pageSettings.show_card_date,
+    show_card_source: pageSettings.show_card_source,
+    show_read_more: pageSettings.show_read_more,
+    show_likes: pageSettings.show_likes,
+    show_share: pageSettings.show_share,
+    read_more_text: t.readMore,
   }
+  const cardCssVars = {
+    ...magazineCardCssVars(pageSettings),
+    ...newsPageFontCssVars(pageSettings, isEn),
+  }
+  const showSidebar =
+    pageSettings.show_sidebar &&
+    (pageSettings.show_search ||
+      pageSettings.show_special ||
+      pageSettings.show_categories ||
+      pageSettings.show_sort)
+  const showDesktopAside = showSidebar && !hideDesktopSidebar
+  const deviceVisible = isMobile
+    ? pageSettings.show_on_mobile
+    : pageSettings.show_on_desktop
+
+  const selectedCatLabel =
+    categories.find((c) => c.slug === selectedCategory)?.displayName ||
+    selectedCategory
 
   const filtersPanel = (
     <aside className={styles.nlFilters}>
       <div className={styles.nlFiltersHead}>
         <span className={styles.nlFiltersTitle}>
           <SlidersHorizontal size={16} />
-          فیلتر اخبار
+          {t.filters}
         </span>
         {activeFilterCount > 0 ? (
           <button
@@ -319,27 +486,28 @@ const NewsList = () => {
             onClick={handleClearAll}
           >
             <RotateCcw size={13} />
-            پاک کردن
-            <em>{activeFilterCount}</em>
+            {t.clear}
+            <em>{formatNewsCount(activeFilterCount, language)}</em>
           </button>
         ) : null}
       </div>
 
+      {pageSettings.show_search ? (
       <form onSubmit={handleSearchSubmit} className={styles.nlSearchForm}>
         <Search size={16} className={styles.nlSearchIcon} aria-hidden />
         <input
           type="search"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="جستجو در اخبار…"
+          placeholder={t.searchPh}
           className={styles.nlSearchInput}
-          dir="rtl"
+          dir={isEn ? 'ltr' : 'rtl'}
         />
         {searchInput ? (
           <button
             type="button"
             className={styles.nlSearchClear}
-            aria-label="پاک کردن جستجو"
+            aria-label={t.clearSearch}
             onClick={() => {
               setSearchInput('')
               if (searchTerm) pushFilters({ search: '', page: 1 })
@@ -349,17 +517,19 @@ const NewsList = () => {
           </button>
         ) : null}
         <button type="submit" className={styles.nlSearchSubmit}>
-          جستجو
+          {t.search}
         </button>
       </form>
+      ) : null}
 
+      {pageSettings.show_special ? (
       <div className={styles.nlFilterBlock}>
         <p className={styles.nlFilterLabel}>
           <Star size={14} />
-          ویژه و تازه‌ها
+          {t.special}
         </p>
         <div className={styles.nlSpecialGrid}>
-          {SPECIAL_TABS.map(({ id, label, icon: Icon }) => (
+          {SPECIAL_TABS.map(({ id, fa, en, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -369,16 +539,18 @@ const NewsList = () => {
               onClick={() => pushFilters({ special: id, page: 1 })}
             >
               <Icon size={15} />
-              {label}
+              {isEn ? en : fa}
             </button>
           ))}
         </div>
       </div>
+      ) : null}
 
+      {pageSettings.show_categories ? (
       <div className={styles.nlFilterBlock}>
         <p className={styles.nlFilterLabel}>
           <Tags size={14} />
-          دسته‌بندی
+          {t.categories}
         </p>
         <div className={styles.nlCatList}>
           <button
@@ -388,7 +560,7 @@ const NewsList = () => {
             }`}
             onClick={() => pushFilters({ category: 'all', page: 1 })}
           >
-            همه دسته‌ها
+            {t.allCats}
           </button>
           {loadingCategories
             ? [...Array(4)].map((_, i) => (
@@ -405,16 +577,18 @@ const NewsList = () => {
                     pushFilters({ category: cat.slug, page: 1 })
                   }
                 >
-                  {cat.name}
+                  {cat.displayName}
                 </button>
               ))}
         </div>
       </div>
+      ) : null}
 
+      {pageSettings.show_sort ? (
       <div className={styles.nlFilterBlock}>
         <p className={styles.nlFilterLabel}>
           <Clock size={14} />
-          مرتب‌سازی
+          {t.sort}
         </p>
         <div className={styles.nlSortList}>
           {NEWS_SORT_OPTIONS.map((opt) => (
@@ -428,11 +602,12 @@ const NewsList = () => {
                 pushFilters({ ordering: opt.id, page: 1 })
               }
             >
-              {opt.label}
+              {isEn ? opt.en : opt.fa}
             </button>
           ))}
         </div>
       </div>
+      ) : null}
 
       {isAdmin ? (
         <button
@@ -448,55 +623,76 @@ const NewsList = () => {
           ) : (
             <RotateCcw size={15} />
           )}
-          {refreshMessage || 'بروزرسانی محتوا'}
+          {refreshMessage || t.refresh}
         </button>
       ) : null}
     </aside>
   )
 
+  if (!deviceVisible) return null
+
   return (
-    <div className={styles.nlShell}>
-      <div className={styles.nlLayout}>
-        <div className={styles.nlAsideDesktop}>{filtersPanel}</div>
+    <div
+      className={styles.nlShell}
+      dir={dir}
+      lang={isEn ? 'en' : 'fa'}
+      style={cardCssVars}
+    >
+      <div
+        className={`${styles.nlLayout} ${
+          showDesktopAside ? '' : styles.nlLayoutSolo
+        }`}
+      >
+        {showDesktopAside ? (
+          <div className={styles.nlAsideDesktop}>{filtersPanel}</div>
+        ) : null}
 
         <main className={styles.nlMain}>
           <header className={styles.nlToolbar}>
             <div className={styles.nlToolbarStart}>
+              {pageSettings.show_title ? (
               <h1 className={styles.nlTitle}>
                 <Newspaper size={22} aria-hidden />
-                مجله
+                {t.magazine}
               </h1>
+              ) : null}
+              {pageSettings.show_count ? (
               <span className={styles.nlCount}>
-                {loading ? '…' : `${totalCount.toLocaleString('fa-IR')} خبر`}
+                {loading
+                  ? '…'
+                  : `${formatNewsCount(totalCount, language)} ${t.newsWord}`}
               </span>
+              ) : null}
             </div>
 
             <div className={styles.nlToolbarEnd}>
+              {showSidebar ? (
               <button
                 type="button"
                 className={styles.nlMobileFilterBtn}
                 onClick={() => setMobileFiltersOpen(true)}
               >
                 <SlidersHorizontal size={16} />
-                فیلتر
+                {t.filter}
                 {activeFilterCount > 0 ? (
-                  <em>{activeFilterCount}</em>
+                  <em>{formatNewsCount(activeFilterCount, language)}</em>
                 ) : null}
               </button>
+              ) : null}
+              {pageSettings.show_view_toggle ? (
               <ViewToggle
                 viewMode={viewMode}
                 onViewChange={handleViewChange}
               />
+              ) : null}
             </div>
           </header>
 
+          {pageSettings.show_contribute ? (
           <section className={styles.nlContributeBanner}>
             <div className={styles.nlContributeBannerText}>
-              <strong>شما هم بنویسید</strong>
-              <p>
-                مطلب مفید یا خبر جالبی به ذهنتان رسیده؟ با نام خودتان ارسال کنید؛
-                بعد از تایید مدیر روی مجله منتشر می‌شود.
-              </p>
+              <strong>{t.writeTitle}</strong>
+              <p>{t.writeBody}</p>
             </div>
             <button
               type="button"
@@ -504,11 +700,11 @@ const NewsList = () => {
               onClick={() => setContributeOpen(true)}
             >
               <PenLine size={16} />
-              ارسال مطلب
+              {t.send}
             </button>
           </section>
+          ) : null}
 
-          {/* چیپ‌های فعال */}
           {activeFilterCount > 0 ? (
             <div className={styles.nlChips}>
               {searchTerm ? (
@@ -517,7 +713,7 @@ const NewsList = () => {
                   className={styles.nlChip}
                   onClick={() => pushFilters({ search: '', page: 1 })}
                 >
-                  جستجو: {searchTerm}
+                  {t.searchChip}: {searchTerm}
                   <X size={12} />
                 </button>
               ) : null}
@@ -529,8 +725,7 @@ const NewsList = () => {
                     pushFilters({ category: 'all', page: 1 })
                   }
                 >
-                  {categories.find((c) => c.slug === selectedCategory)
-                    ?.name || selectedCategory}
+                  {selectedCatLabel}
                   <X size={12} />
                 </button>
               ) : null}
@@ -542,17 +737,19 @@ const NewsList = () => {
                     pushFilters({ special: 'all', page: 1 })
                   }
                 >
-                  {SPECIAL_TABS.find((t) => t.id === special)?.label ||
-                    special}
+                  {(() => {
+                    const tab = SPECIAL_TABS.find((x) => x.id === special)
+                    return tab ? (isEn ? tab.en : tab.fa) : special
+                  })()}
                   <X size={12} />
                 </button>
               ) : null}
             </div>
           ) : null}
 
-          {/* تب‌های سریع ویژه روی دسکتاپ هم در تولبار */}
+          {pageSettings.show_quick_tabs ? (
           <div className={styles.nlQuickTabs} role="tablist">
-            {SPECIAL_TABS.map(({ id, label, icon: Icon }) => (
+            {SPECIAL_TABS.map(({ id, fa, en, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
@@ -564,40 +761,41 @@ const NewsList = () => {
                 onClick={() => pushFilters({ special: id, page: 1 })}
               >
                 <Icon size={14} />
-                {label}
+                {isEn ? en : fa}
               </button>
             ))}
           </div>
+          ) : null}
 
           {error && !loading ? (
             <div className={styles.errorState}>
               <AlertTriangle className={styles.errorIcon} size={36} />
-              <h3>خطا در دریافت محتوا</h3>
+              <h3>{t.loadError}</h3>
               <p>{error}</p>
               <button
                 type="button"
                 className={styles.errorBtn}
                 onClick={fetchNews}
               >
-                تلاش مجدد
+                {t.retry}
               </button>
             </div>
           ) : null}
 
-          {!error && loading ? <NewsSkeleton count={LIMIT} /> : null}
+          {!error && loading ? <NewsSkeleton count={perPage} /> : null}
 
           {!error && !loading && news.length === 0 ? (
             <div className={styles.emptyState}>
               <Newspaper className={styles.emptyIcon} size={48} />
-              <h3>هیچ خبری یافت نشد</h3>
-              <p>فیلترها را تغییر دهید یا عبارت دیگری جستجو کنید</p>
+              <h3>{t.emptyTitle}</h3>
+              <p>{t.emptyHint}</p>
               {activeFilterCount > 0 ? (
                 <button
                   type="button"
                   className={styles.emptyBtn}
                   onClick={handleClearAll}
                 >
-                  پاک کردن فیلترها
+                  {t.clearFilters}
                 </button>
               ) : null}
             </div>
@@ -617,13 +815,13 @@ const NewsList = () => {
                     key={item.slug || item.id || index}
                     news={item}
                     index={index}
-                    variant={viewMeta.variant}
+                    variant={cardVariant}
                     options={cardOptions}
                   />
                 ))}
               </div>
 
-              {totalPages > 1 ? (
+              {pageSettings.show_pagination && totalPages > 1 ? (
                 <div className={styles.nlPaginationWrap}>
                   <Pagination
                     currentPage={currentPage}
@@ -631,13 +829,16 @@ const NewsList = () => {
                     onPageChange={(page) =>
                       pushFilters({ page })
                     }
-                    variant="pills"
+                    variant={pageSettings.pagination_style || 'pills'}
+                    language={language}
                   />
                   <p className={styles.nlPageHint}>
-                    صفحه {currentPage.toLocaleString('fa-IR')} از{' '}
-                    {totalPages.toLocaleString('fa-IR')}
+                    {t.pageOf(
+                      formatNewsCount(currentPage, language),
+                      formatNewsCount(totalPages, language)
+                    )}
                     <span aria-hidden> · </span>
-                    هر صفحه {LIMIT} خبر
+                    {t.perPage}
                   </p>
                 </div>
               ) : null}
@@ -652,23 +853,22 @@ const NewsList = () => {
         categories={categories}
       />
 
-      {/* شیت فیلتر موبایل */}
-      {mobileFiltersOpen ? (
+      {showSidebar && mobileFiltersOpen ? (
         <div className={styles.nlSheet} role="dialog" aria-modal="true">
           <button
             type="button"
             className={styles.nlSheetBackdrop}
-            aria-label="بستن"
+            aria-label={t.close}
             onClick={() => setMobileFiltersOpen(false)}
           />
           <div className={styles.nlSheetPanel}>
             <div className={styles.nlSheetHead}>
-              <strong>فیلتر اخبار</strong>
+              <strong>{t.filters}</strong>
               <button
                 type="button"
                 className={styles.nlSheetClose}
                 onClick={() => setMobileFiltersOpen(false)}
-                aria-label="بستن"
+                aria-label={t.close}
               >
                 <X size={18} />
               </button>
@@ -680,7 +880,7 @@ const NewsList = () => {
                 className={styles.nlSheetApply}
                 onClick={() => setMobileFiltersOpen(false)}
               >
-                مشاهده {totalCount.toLocaleString('fa-IR')} نتیجه
+                {t.showResults(formatNewsCount(totalCount, language))}
               </button>
             </div>
           </div>

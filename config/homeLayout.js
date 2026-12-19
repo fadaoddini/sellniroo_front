@@ -46,6 +46,7 @@ import {
   createDefaultVideoArchiveWidgetSettings,
   isVideoArchiveWidgetType,
 } from './videoArchiveWidgetSettings'
+import { DEFAULT_NEWS_RELATED_WIDGET_SETTINGS } from './newsRelatedWidgetSettings'
 
 export const PAGE_WIDTH_OPTIONS = [
   {
@@ -89,6 +90,9 @@ export function createColumn(span = 100, widgets = []) {
 
 export function createWidgetInstance(type, settings = {}) {
   let base = settings && typeof settings === 'object' ? { ...settings } : {}
+  if (type === 'news_related' && Object.keys(base).length === 0) {
+    base = { ...DEFAULT_NEWS_RELATED_WIDGET_SETTINGS }
+  }
   if (type === 'latest_products' && Object.keys(base).length === 0) {
     base = {
       title_text: 'جدیدترین محصولات',
@@ -649,7 +653,7 @@ export const DEFAULT_HOME_LAYOUT = {
   rows: [],
 }
 
-/** چیدمان پیش‌فرض سینگل خبر — فقط صفحه‌ساز (بدون هدر/هیرو قدیمی سایت) */
+/** چیدمان پیش‌فرض سینگل خبر — سینگل مجله + مطالب مرتبط */
 export const DEFAULT_NEWS_SINGLE_LAYOUT = {
   version: 2,
   page_width: 'boxed',
@@ -658,18 +662,29 @@ export const DEFAULT_NEWS_SINGLE_LAYOUT = {
   rows: [
     {
       id: 'sec_news_article_default',
-      template: '1',
+      template: '2_70_30',
       width: 'inherit',
       padding_y: 'none',
       columns: [
         {
           id: 'col_news_article_default',
-          span: 100,
+          span: 70,
           widgets: [
             {
               id: 'w_news_article_default',
               type: 'news_article',
               settings: {},
+            },
+          ],
+        },
+        {
+          id: 'col_news_related_default',
+          span: 30,
+          widgets: [
+            {
+              id: 'w_news_related_default',
+              type: 'news_related',
+              settings: { ...DEFAULT_NEWS_RELATED_WIDGET_SETTINGS },
             },
           ],
         },
@@ -679,7 +694,8 @@ export const DEFAULT_NEWS_SINGLE_LAYOUT = {
 }
 
 /**
- * نرمال‌سازی چیدمان سینگل — اگر خالی باشد قالب پیش‌فرض با «محتوای کامل سینگل»
+ * نرمال‌سازی چیدمان سینگل — اگر خالی باشد قالب پیش‌فرض دو ویجته.
+ * چیدمان ذخیره‌شده دست‌نخورده می‌ماند تا کاربر خودش بچیند.
  */
 export function normalizeNewsSingleLayout(raw) {
   const L = normalizeHomeLayout(raw)

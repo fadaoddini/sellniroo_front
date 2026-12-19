@@ -506,12 +506,66 @@ export default function WidgetNewsSettings({
             گرید کارت، صفحه‌بندی، جستجو و دسته‌ها — ظاهر مجله اخبار
           </p>
           <label className={styles.wsPxField}>
-            <span>عنوان بخش</span>
+            <span>عنوان بخش (فارسی)</span>
             <input
               className={styles.wsInput}
               type="text"
               value={settings.title || ''}
               onChange={(e) => patch('title', e.target.value)}
+            />
+          </label>
+          <label className={styles.wsPxField}>
+            <span>عنوان بخش (English)</span>
+            <input
+              className={styles.wsInput}
+              type="text"
+              dir="ltr"
+              lang="en"
+              value={settings.title_en || ''}
+              onChange={(e) => patch('title_en', e.target.value)}
+              placeholder="Magazine"
+            />
+          </label>
+          <label className={styles.wsPxField}>
+            <span>متن جستجو (فارسی)</span>
+            <input
+              className={styles.wsInput}
+              type="text"
+              value={settings.search_placeholder || ''}
+              onChange={(e) => patch('search_placeholder', e.target.value)}
+            />
+          </label>
+          <label className={styles.wsPxField}>
+            <span>متن جستجو (English)</span>
+            <input
+              className={styles.wsInput}
+              type="text"
+              dir="ltr"
+              lang="en"
+              value={settings.search_placeholder_en || ''}
+              onChange={(e) => patch('search_placeholder_en', e.target.value)}
+              placeholder="Search content…"
+            />
+          </label>
+          <label className={styles.wsPxField}>
+            <span>ادامه مطلب (فارسی)</span>
+            <input
+              className={styles.wsInput}
+              type="text"
+              value={settings.read_more_text || ''}
+              onChange={(e) => patch('read_more_text', e.target.value)}
+            />
+          </label>
+          <label className={styles.wsPxField}>
+            <span>ادامه مطلب (English)</span>
+            <input
+              className={styles.wsInput}
+              type="text"
+              dir="ltr"
+              lang="en"
+              value={settings.read_more_text_en || ''}
+              onChange={(e) => patch('read_more_text_en', e.target.value)}
+              placeholder="Read more…"
             />
           </label>
           <p className={styles.wsMiniLabel}>دسته پیش‌فرض</p>
@@ -1316,13 +1370,25 @@ export default function WidgetNewsSettings({
 
         {settings.show_read_more ? (
           <div className={styles.wsGuest}>
-            <p className={styles.wsMiniLabel}>متن ادامه مطلب</p>
+            <p className={styles.wsMiniLabel}>متن ادامه مطلب (فارسی)</p>
             <input
               className={styles.wsInput}
               type="text"
               value={settings.read_more_text}
               onChange={(e) => patch('read_more_text', e.target.value)}
               placeholder="ادامه مطلب…"
+            />
+            <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
+              متن ادامه مطلب (English)
+            </p>
+            <input
+              className={styles.wsInput}
+              type="text"
+              dir="ltr"
+              lang="en"
+              value={settings.read_more_text_en || ''}
+              onChange={(e) => patch('read_more_text_en', e.target.value)}
+              placeholder="Read more…"
             />
 
             <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>

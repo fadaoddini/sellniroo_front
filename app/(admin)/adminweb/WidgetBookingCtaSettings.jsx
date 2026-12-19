@@ -129,7 +129,7 @@ function ColorRow({ label, value, onChange, allowTransparent = false }) {
   )
 }
 
-function TextField({ label, value, onChange, placeholder }) {
+function TextField({ label, value, onChange, placeholder, dir, lang }) {
   return (
     <label className={styles.wsPxField}>
       <span>{label}</span>
@@ -139,6 +139,8 @@ function TextField({ label, value, onChange, placeholder }) {
         style={{ width: '100%', maxWidth: 'none' }}
         value={value || ''}
         placeholder={placeholder}
+        dir={dir}
+        lang={lang}
         onChange={(e) => onChange(e.target.value)}
       />
     </label>
@@ -256,38 +258,82 @@ export default function WidgetBookingCtaSettings({ settings: raw, onChange }) {
       ) : null}
 
       <Accordion id="content" title="محتوا و لینک‌ها" openId={openId} setOpenId={setOpenId}>
-        <p className={styles.wsHint}>متن و لینک برای هر دو دستگاه مشترک است.</p>
+        <p className={styles.wsHint}>
+          متن فارسی/انگلیسی و لینک‌ها برای هر دو دستگاه مشترک است.
+        </p>
         <TextField
-          label="عنوان"
+          label="عنوان فارسی"
           value={settings.title}
           onChange={(v) => patch('title', v)}
+          dir="rtl"
+          lang="fa"
         />
         <TextField
-          label="زیرعنوان"
+          label="عنوان انگلیسی"
+          value={settings.title_en}
+          onChange={(v) => patch('title_en', v)}
+          placeholder="English title..."
+          dir="ltr"
+          lang="en"
+        />
+        <TextField
+          label="زیرعنوان فارسی"
           value={settings.subtitle}
           onChange={(v) => patch('subtitle', v)}
+          dir="rtl"
+          lang="fa"
         />
         <TextField
-          label="متن دکمه اصلی"
+          label="زیرعنوان انگلیسی"
+          value={settings.subtitle_en}
+          onChange={(v) => patch('subtitle_en', v)}
+          placeholder="English subtitle..."
+          dir="ltr"
+          lang="en"
+        />
+        <TextField
+          label="متن دکمه اصلی (فارسی)"
           value={settings.primary_label}
           onChange={(v) => patch('primary_label', v)}
+          dir="rtl"
+          lang="fa"
+        />
+        <TextField
+          label="متن دکمه اصلی (انگلیسی)"
+          value={settings.primary_label_en}
+          onChange={(v) => patch('primary_label_en', v)}
+          placeholder="Primary button..."
+          dir="ltr"
+          lang="en"
         />
         <TextField
           label="لینک دکمه اصلی"
           value={settings.primary_href}
           onChange={(v) => patch('primary_href', v)}
           placeholder="/booking"
+          dir="ltr"
         />
         <TextField
-          label="متن دکمه فرعی"
+          label="متن دکمه فرعی (فارسی)"
           value={settings.secondary_label}
           onChange={(v) => patch('secondary_label', v)}
+          dir="rtl"
+          lang="fa"
+        />
+        <TextField
+          label="متن دکمه فرعی (انگلیسی)"
+          value={settings.secondary_label_en}
+          onChange={(v) => patch('secondary_label_en', v)}
+          placeholder="Secondary button..."
+          dir="ltr"
+          lang="en"
         />
         <TextField
           label="لینک دکمه فرعی"
           value={settings.secondary_href}
           onChange={(v) => patch('secondary_href', v)}
           placeholder="/booking?tab=lookup"
+          dir="ltr"
         />
       </Accordion>
 

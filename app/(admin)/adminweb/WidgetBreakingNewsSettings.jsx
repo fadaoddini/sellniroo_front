@@ -356,6 +356,12 @@ export default function WidgetBreakingNewsSettings({
                   onChange={(v) => patch('show_date', v)}
                   label="تاریخ"
                 />
+                <Toggle
+                  checked={!!settings.show_lang}
+                  onChange={(v) => patch('show_lang', v)}
+                  label="انتخاب زبان"
+                  hint="فقط فارسی و انگلیسی"
+                />
               </div>
             </Section>
 

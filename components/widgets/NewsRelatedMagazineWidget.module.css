@@ -1,0 +1,85 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+  width: 100%;
+  margin-top: var(--nr-mt, 0px);
+}
+
+.wrapSticky {
+  position: sticky;
+  top: var(--nr-sticky-top, 12px);
+}
+
+.card {
+  background: var(--nr-surface, rgba(255, 255, 255, 0.86));
+  border: 1px solid var(--nr-border, rgba(42, 26, 14, 0.1));
+  border-radius: var(--nr-radius, 18px);
+  padding: 1rem 0.9rem 1.05rem;
+  box-shadow: 0 10px 28px rgba(42, 26, 14, 0.06);
+}
+
+.title {
+  margin: 0 0 0.85rem;
+  font-size: var(--nr-title-fs, 0.95rem);
+  font-weight: 800;
+  color: var(--nr-ink, #2a1a0e);
+  font-family: var(--nr-font-title, var(--font-iran-extra, sans-serif));
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nr-gap, 12px);
+}
+
+.listStack .list {
+  gap: calc(var(--nr-gap, 12px) * 0.7);
+}
+
+.list :global(h3),
+.list :global([class*='cardTitle']),
+.list :global([class*='magTitle']) {
+  font-family: var(--nr-font-title, var(--font-iran-extra, sans-serif));
+  font-size: var(--nr-card-title-fs, 0.88rem);
+}
+
+.list :global(p),
+.list :global(time),
+.list :global(span) {
+  font-family: var(--nr-font-body, var(--font-iran, sans-serif));
+  font-size: var(--nr-body-fs, 0.75rem);
+}
+
+.empty {
+  margin: 0;
+  color: var(--nr-muted, #6f675c);
+  font-size: var(--nr-body-fs, 0.82rem);
+  font-family: var(--nr-font-body, var(--font-iran, sans-serif));
+}
+
+.back {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: var(--nr-accent, #d4621a);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.84rem;
+  font-family: var(--nr-font-body, var(--font-iran, sans-serif));
+}
+
+.wrap[lang='en'],
+.wrap[lang='en'] * {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+@media (max-width: 960px) {
+  .wrapSticky {
+    position: static;
+  }
+}

@@ -14,6 +14,7 @@ import {
   Store,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
+import { useLanguage } from '@/contexts/LanguageContext'
 import { isSiteModuleActive } from '@/services/siteModules'
 import { fetchSiteSettings } from '@/services/siteSettings'
 import { SITE_MODULE_KEYS } from '@/config/siteModules'
@@ -29,14 +30,14 @@ const SchoolProfilePanel = lazy(() => import('@/components/School/SchoolProfileP
 const ReboPackageOrdersPanel = lazy(() => import('./ReboPackageOrdersPanel'))
 
 const BASE_TABS = [
-  { key: 'overview', label: 'پیشخوان', icon: 'layout' },
-  { key: 'orders', label: 'سفارش‌ها', icon: 'package' },
-  { key: 'addresses', label: 'آدرس‌ها', icon: 'pin' },
-  { key: 'account', label: 'حساب', icon: 'user' },
+  { key: 'overview', label: 'پیشخوان', label_en: 'Overview', icon: 'layout' },
+  { key: 'orders', label: 'سفارش‌ها', label_en: 'Orders', icon: 'package' },
+  { key: 'addresses', label: 'آدرس‌ها', label_en: 'Addresses', icon: 'pin' },
+  { key: 'account', label: 'حساب', label_en: 'Account', icon: 'user' },
 ]
-const QUIZ_TAB = { key: 'quiz', label: 'آزمون', icon: 'brain' }
-const SCHOOL_TAB = { key: 'school', label: 'مدرسه', icon: 'school' }
-const REBO_TAB = { key: 'rebo', label: 'سفارش ربو', icon: 'package' }
+const QUIZ_TAB = { key: 'quiz', label: 'آزمون', label_en: 'Quiz', icon: 'brain' }
+const SCHOOL_TAB = { key: 'school', label: 'مدرسه', label_en: 'School', icon: 'school' }
+const REBO_TAB = { key: 'rebo', label: 'سفارش ربو', label_en: 'Rebo orders', icon: 'package' }
 
 function PanelFallback() {
   return (
@@ -47,40 +48,55 @@ function PanelFallback() {
 }
 
 function ShopProfileHub({ user, siteName, faqOn, newsOn, onOpenTab }) {
+  const { language } = useLanguage()
+  const isEn = String(language || '').toLowerCase().startsWith('en')
+  const t = (fa, en) => (isEn ? en : fa)
   const cards = [
     {
       key: 'orders',
       href: '/profile?tab=orders',
       tab: 'orders',
-      title: 'سفارش‌های من',
-      desc: 'پیگیری خرید، وضعیت پرداخت، رسید و ارسال سفارش‌ها',
+      title: t('سفارش‌های من', 'My orders'),
+      desc: t(
+        'پیگیری خرید، وضعیت پرداخت، رسید و ارسال سفارش‌ها',
+        'Track purchases, payment status, receipts, and shipping',
+      ),
       icon: Package,
-      cta: 'مشاهده سفارش‌ها',
+      cta: t('مشاهده سفارش‌ها', 'View orders'),
     },
     {
       key: 'shop',
       href: '/shop',
-      title: 'ورود به فروشگاه',
-      desc: 'مشاهده محصولات، دسته‌بندی‌ها و ثبت سفارش جدید',
+      title: t('ورود به فروشگاه', 'Go to shop'),
+      desc: t(
+        'مشاهده محصولات، دسته‌بندی‌ها و ثبت سفارش جدید',
+        'Browse products, categories, and place a new order',
+      ),
       icon: Store,
-      cta: 'مشاهده فروشگاه',
+      cta: t('مشاهده فروشگاه', 'Browse shop'),
     },
     {
       key: 'cart',
       href: '/cart',
-      title: 'سبد خرید',
-      desc: 'بررسی کالاهای انتخابی و نهایی‌کردن پرداخت آنلاین',
+      title: t('سبد خرید', 'Cart'),
+      desc: t(
+        'بررسی کالاهای انتخابی و نهایی‌کردن پرداخت آنلاین',
+        'Review selected items and complete online payment',
+      ),
       icon: ShoppingBag,
-      cta: 'باز کردن سبد',
+      cta: t('باز کردن سبد', 'Open cart'),
     },
     {
       key: 'addresses',
       href: '/profile?tab=addresses',
       tab: 'addresses',
-      title: 'آدرس‌های تحویل',
-      desc: 'ثبت و مدیریت آدرس‌های ارسال روی نقشه',
+      title: t('آدرس‌های تحویل', 'Delivery addresses'),
+      desc: t(
+        'ثبت و مدیریت آدرس‌های ارسال روی نقشه',
+        'Add and manage shipping addresses on the map',
+      ),
       icon: MapPin,
-      cta: 'مدیریت آدرس‌ها',
+      cta: t('مدیریت آدرس‌ها', 'Manage addresses'),
     },
   ]
 
@@ -88,10 +104,13 @@ function ShopProfileHub({ user, siteName, faqOn, newsOn, onOpenTab }) {
     cards.push({
       key: 'faq',
       href: '/faq',
-      title: 'سوالات متداول',
-      desc: 'پاسخ پرسش‌های رایج درباره خرید، ارسال و نگهداری',
+      title: t('سوالات متداول', 'FAQ'),
+      desc: t(
+        'پاسخ پرسش‌های رایج درباره خرید، ارسال و نگهداری',
+        'Answers about buying, shipping, and storage',
+      ),
       icon: HelpCircle,
-      cta: 'مشاهده راهنما',
+      cta: t('مشاهده راهنما', 'View help'),
     })
   }
 
@@ -99,10 +118,13 @@ function ShopProfileHub({ user, siteName, faqOn, newsOn, onOpenTab }) {
     cards.push({
       key: 'news',
       href: '/news',
-      title: 'مجله و مقالات',
-      desc: 'تازه‌ترین مطالب، راهنماهای خرید و اخبار مجموعه',
+      title: t('مجله و مقالات', 'Magazine'),
+      desc: t(
+        'تازه‌ترین مطالب، راهنماهای خرید و اخبار مجموعه',
+        'Latest articles, buying guides, and news',
+      ),
       icon: Newspaper,
-      cta: 'مطالعه مجله',
+      cta: t('مطالعه مجله', 'Read magazine'),
     })
   }
 
@@ -110,10 +132,13 @@ function ShopProfileHub({ user, siteName, faqOn, newsOn, onOpenTab }) {
     cards.push({
       key: 'my-shop',
       href: '/dashboard/my-shop',
-      title: 'پنل مدیریت فروشگاه',
-      desc: 'مدیریت محصولات، موجودی، قیمت‌ها و سفارش‌های مشتریان',
+      title: t('پنل مدیریت فروشگاه', 'Shop admin'),
+      desc: t(
+        'مدیریت محصولات، موجودی، قیمت‌ها و سفارش‌های مشتریان',
+        'Manage products, stock, prices, and customer orders',
+      ),
       icon: Store,
-      cta: 'ورود به پنل',
+      cta: t('ورود به پنل', 'Open panel'),
     })
   }
 
@@ -127,9 +152,16 @@ function ShopProfileHub({ user, siteName, faqOn, newsOn, onOpenTab }) {
   return (
     <div className={shopStyles.hub}>
       <div className={shopStyles.hubIntro}>
-        <h2>{siteName ? `پیشخوان ${siteName}` : 'پیشخوان فروشگاه شما'}</h2>
+        <h2>
+          {siteName
+            ? t(`پیشخوان ${siteName}`, `${siteName} overview`)
+            : t('پیشخوان فروشگاه شما', 'Your shop overview')}
+        </h2>
         <p>
-          دسترسی سریع به سفارش‌ها، سبد خرید، آدرس‌های تحویل و بخش‌های فعال سایت.
+          {t(
+            'دسترسی سریع به سفارش‌ها، سبد خرید، آدرس‌های تحویل و بخش‌های فعال سایت.',
+            'Quick access to orders, cart, delivery addresses, and active site sections.',
+          )}
         </p>
       </div>
 
@@ -150,7 +182,10 @@ function ShopProfileHub({ user, siteName, faqOn, newsOn, onOpenTab }) {
               <span>{card.desc}</span>
               <span className={shopStyles.hubCta}>
                 {card.cta}
-                <ArrowLeft size={13} />
+                <ArrowLeft
+                  size={13}
+                  style={isEn ? { transform: 'scaleX(-1)' } : undefined}
+                />
               </span>
             </Link>
           )
@@ -158,18 +193,18 @@ function ShopProfileHub({ user, siteName, faqOn, newsOn, onOpenTab }) {
       </div>
 
       <section className={shopStyles.accountCard}>
-        <h3 className={shopStyles.accountHeading}>اطلاعات حساب</h3>
+        <h3 className={shopStyles.accountHeading}>{t('اطلاعات حساب', 'Account details')}</h3>
         <ul className={shopStyles.infoList}>
           <li>
-            <span>موبایل</span>
+            <span>{t('موبایل', 'Mobile')}</span>
             <strong dir="ltr">{user?.mobile || '—'}</strong>
           </li>
           <li>
-            <span>ایمیل</span>
+            <span>{t('ایمیل', 'Email')}</span>
             <strong dir="ltr">{user?.email || '—'}</strong>
           </li>
           <li>
-            <span>نام</span>
+            <span>{t('نام', 'Name')}</span>
             <strong>
               {[user?.first_name, user?.last_name].filter(Boolean).join(' ') ||
                 '—'}
@@ -183,6 +218,9 @@ function ShopProfileHub({ user, siteName, faqOn, newsOn, onOpenTab }) {
 
 function ShopProfileInner() {
   const { user, isAuthenticated, loading: authLoading } = useAuth()
+  const { language, dir } = useLanguage()
+  const isEn = String(language || '').toLowerCase().startsWith('en')
+  const t = (fa, en) => (isEn ? en : fa)
   const router = useRouter()
   const searchParams = useSearchParams()
   const [quizOn, setQuizOn] = useState(false)
@@ -198,8 +236,11 @@ function ShopProfileInner() {
     if (quizOn) list.push(QUIZ_TAB)
     if (schoolOn) list.push(SCHOOL_TAB)
     if (reboOn) list.push(REBO_TAB)
-    return list
-  }, [quizOn, schoolOn, reboOn])
+    return list.map((tab) => ({
+      ...tab,
+      label: isEn ? tab.label_en || tab.label : tab.label,
+    }))
+  }, [quizOn, schoolOn, reboOn, isEn])
   const tabKeys = useMemo(() => new Set(tabs.map((t) => t.key)), [tabs])
 
   const initialTab = useMemo(() => {
@@ -238,7 +279,11 @@ function ShopProfileInner() {
         setReboOn(!!rebo)
         setFaqOn(!!faq)
         setNewsOn(!!news)
-        setSiteName(settings?.site_name || '')
+        setSiteName(
+          isEn
+            ? settings?.site_name_en || settings?.site_name || ''
+            : settings?.site_name || settings?.site_name_en || '',
+        )
       })
     }
     refresh()
@@ -247,7 +292,7 @@ function ShopProfileInner() {
       cancelled = true
       window.removeEventListener('site-modules-changed', refresh)
     }
-  }, [])
+  }, [isEn])
 
   useEffect(() => {
     setActiveTab(initialTab)
@@ -287,19 +332,33 @@ function ShopProfileInner() {
   const walletLabel = useMemo(() => {
     const bal = Number(wallet?.balance ?? wallet?.amount ?? NaN)
     if (!Number.isFinite(bal)) return null
-    return `${bal.toLocaleString('fa-IR')} تومان`
-  }, [wallet])
+    return `${bal.toLocaleString(isEn ? 'en-US' : 'fa-IR')} ${t('تومان', 'Toman')}`
+  }, [wallet, isEn])
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    document.title = isEn ? 'My profile' : 'پروفایل من'
+  }, [isEn])
 
   if (authLoading || !isAuthenticated) {
     return (
-      <div className={`${styles.loadingContainer} ${shopStyles.loading}`} role="status">
+      <div
+        className={`${styles.loadingContainer} ${shopStyles.loading}`}
+        role="status"
+        lang={isEn ? 'en' : 'fa'}
+        dir={dir}
+      >
         <Loader2 className={styles.spinner} size={28} />
       </div>
     )
   }
 
   return (
-    <div className={`${styles.profilePage} ${shopStyles.page}`}>
+    <div
+      className={`${styles.profilePage} ${shopStyles.page}`}
+      lang={isEn ? 'en' : 'fa'}
+      dir={dir}
+    >
       <div className={`${styles.container} ${shopStyles.container}`}>
         <ProfileHeader
           user={user}
@@ -307,14 +366,17 @@ function ShopProfileInner() {
           showShortcuts
           welcome={
             siteName
-              ? `${siteName} — سفارش‌ها، آدرس‌های تحویل و کیف پول`
+              ? t(
+                  `${siteName} — سفارش‌ها، آدرس‌های تحویل و کیف پول`,
+                  `${siteName} — orders, delivery addresses, and wallet`,
+                )
               : undefined
           }
         />
 
         {walletLabel ? (
           <div className={shopStyles.walletBar}>
-            <span>موجودی کیف پول</span>
+            <span>{t('موجودی کیف پول', 'Wallet balance')}</span>
             <strong>{walletLabel}</strong>
           </div>
         ) : null}
@@ -348,15 +410,15 @@ function ShopProfileInner() {
             <section className={shopStyles.accountCard}>
               <ul className={shopStyles.infoList}>
                 <li>
-                  <span>موبایل</span>
+                  <span>{t('موبایل', 'Mobile')}</span>
                   <strong dir="ltr">{user?.mobile || '—'}</strong>
                 </li>
                 <li>
-                  <span>ایمیل</span>
+                  <span>{t('ایمیل', 'Email')}</span>
                   <strong dir="ltr">{user?.email || '—'}</strong>
                 </li>
                 <li>
-                  <span>نام</span>
+                  <span>{t('نام', 'Name')}</span>
                   <strong>
                     {[user?.first_name, user?.last_name].filter(Boolean).join(' ') ||
                       '—'}

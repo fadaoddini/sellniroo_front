@@ -123,6 +123,7 @@ export const SITE_TOP_NAV_SHARED_ROOT_KEYS = new Set([
   'site_name_fa',
   'site_name_en',
   'cta_label',
+  'cta_label_en',
   'cta_href',
   'filter_by_modules',
   /** نوار پایین موبایل (ظاهر از /header-menu) */
@@ -209,6 +210,7 @@ export const DEFAULT_SITE_TOP_NAV_WIDGET_SETTINGS = {
   site_name_fa: '',
   site_name_en: '',
   cta_label: '',
+  cta_label_en: '',
   cta_href: '/',
   filter_by_modules: true,
   mobile_bottom_nav: true,
@@ -275,6 +277,7 @@ export const DEFAULT_SITE_TOP_NAV_WIDGET_SETTINGS = {
   avatar_shape: 'circle',
   guest_visible: true,
   guest_label: 'ورود',
+  guest_label_en: 'Login',
   guest_icon: 'LogIn',
   guest_href: '/login',
   color_date: '#a7f3d0',
@@ -448,6 +451,9 @@ function coerceSiteTopNavSettings(merged, rawRoot = {}) {
   s.site_name_en = String((rawRoot.site_name_en ?? s.site_name_en) || '').trim()
   if (/^(سلنیرو|sellniroo)$/i.test(s.site_name_en)) s.site_name_en = ''
   s.cta_label = String((rawRoot.cta_label ?? s.cta_label) || '').trim()
+  s.cta_label_en = String(
+    (rawRoot.cta_label_en ?? s.cta_label_en) || '',
+  ).trim()
   s.cta_href = String((rawRoot.cta_href ?? s.cta_href) || '/').trim() || '/'
   if (
     !rawRoot.show_cta &&
@@ -455,6 +461,7 @@ function coerceSiteTopNavSettings(merged, rawRoot = {}) {
     s.cta_href.includes('post-job')
   ) {
     s.cta_label = ''
+    s.cta_label_en = ''
     s.cta_href = '/'
   }
   s.filter_by_modules =
@@ -488,6 +495,7 @@ function coerceSiteTopNavSettings(merged, rawRoot = {}) {
     'avatar_shape',
     'guest_visible',
     'guest_label',
+    'guest_label_en',
     'guest_icon',
     'guest_href',
     'color_date',
@@ -705,6 +713,7 @@ export function createDefaultSiteTopNavSettings() {
     site_name_fa: '',
     site_name_en: '',
     cta_label: '',
+    cta_label_en: '',
     cta_href: '/',
     filter_by_modules: true,
     mobile_bottom_nav: true,

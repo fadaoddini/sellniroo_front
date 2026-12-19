@@ -1134,6 +1134,44 @@
 /* ============================================
    تاریخ
    ============================================ */
+.langSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--bn-text, #fff) 18%, transparent);
+  background: color-mix(in srgb, var(--bn-text, #fff) 8%, transparent);
+  flex-shrink: 0;
+}
+
+.langBtn {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  min-width: 1.7rem;
+  height: 1.45rem;
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  background: transparent;
+  color: color-mix(in srgb, var(--bn-text, #fff) 70%, transparent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  font-family: var(--font-iran), 'iran', Tahoma, Arial, sans-serif;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.langBtn:hover {
+  color: var(--bn-text, #fff);
+}
+
+.langBtnActive {
+  background: var(--bn-accent, var(--bn-btn-bg, #26a680));
+  color: var(--bn-btn-text, #fff);
+}
+
 .datetime {
   display: flex;
   align-items: center;
@@ -1162,6 +1200,11 @@
 
 .breakingNewsConfigured .dateText {
   font-weight: var(--bn-date-fw, 400);
+}
+
+.datetimeEn,
+.datetimeEn .dateText {
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 /* ============================================

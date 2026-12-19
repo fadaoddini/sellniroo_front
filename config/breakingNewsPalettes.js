@@ -80,6 +80,7 @@ const BASE_VIEWPORT = {
   font_size: 13,
   show_cart: true,
   show_date: true,
+  show_lang: false,
   underline: false,
   bar_radius: 0,
   guest_href: '/login',

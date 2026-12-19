@@ -16,7 +16,17 @@ import {
 import Config from '@/config/config'
 import { iranShareTargets as buildIranShareTargets } from '@/utils/iranShare'
 import { getNewsHref, getNewsSlug } from '@/utils/newsSlug'
+import { useLanguage } from '@/contexts/LanguageContext'
 import styles from './News.module.css'
+
+const pickText = (fa, en, language, fallbackFa = '', fallbackEn = '') => {
+  const a = String(fa || '').trim()
+  const b = String(en || '').trim()
+  if (String(language || '').toLowerCase().startsWith('en')) {
+    return b || a || fallbackEn || fallbackFa
+  }
+  return a || b || fallbackFa || fallbackEn
+}
 
 function getFullImageUrl(imagePath) {
   if (!imagePath) return null
@@ -29,10 +39,11 @@ function getFullImageUrl(imagePath) {
   return `${baseUrl}/media/${imagePath.replace(/^\/+/, '')}`
 }
 
-function formatDate(dateStr) {
+function formatDate(dateStr, language) {
   if (!dateStr) return ''
+  const isEn = String(language || '').toLowerCase().startsWith('en')
   try {
-    return new Date(dateStr).toLocaleDateString('fa-IR', {
+    return new Date(dateStr).toLocaleDateString(isEn ? 'en-US' : 'fa-IR', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -80,6 +91,8 @@ export default function MagazineNewsCard({
   variant = 'classic',
   options = {},
 }) {
+  const { language } = useLanguage()
+  const isEn = String(language || '').toLowerCase().startsWith('en')
   const [shareOpen, setShareOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const shareRef = useRef(null)
@@ -99,7 +112,11 @@ export default function MagazineNewsCard({
 
   const {
     title,
+    title_en,
     excerpt,
+    excerpt_en,
+    lid,
+    lid_en,
     featured_image_display,
     featured_image,
     publish_date,
@@ -109,13 +126,27 @@ export default function MagazineNewsCard({
     likes,
   } = news
 
+  const displayTitle = pickText(
+    title,
+    title_en,
+    language,
+    isEn ? 'Untitled' : 'بدون عنوان'
+  )
+  const displayExcerpt = pickText(
+    excerpt || lid,
+    excerpt_en || lid_en,
+    language
+  )
+
   const newsSlug = getNewsSlug(news) || `news-${index}`
   const href = getNewsHref(news) || `/news/${newsSlug}`
   const imageUrl = getFullImageUrl(
     featured_image_display || featured_image || images?.[0]?.image_display
   )
   const hasImage = !!(imageUrl && imageUrl.length)
-  const dateLabel = formatDate(publish_date) || 'تاریخ نامشخص'
+  const dateLabel =
+    formatDate(publish_date, language) ||
+    (isEn ? 'Date unknown' : 'تاریخ نامشخص')
   const likeNum = like_count ?? likes ?? 0
 
   const showImage = options.show_card_image !== false
@@ -127,8 +158,16 @@ export default function MagazineNewsCard({
   const showLikes = !!options.show_likes
   const showShare = !!options.show_share
   const rmPlace = options.read_more_place || 'flow'
-  const rmText = options.read_more_text || 'ادامه مطلب…'
+  const rmText =
+    options.read_more_text || (isEn ? 'Read more…' : 'ادامه مطلب…')
   const rmAsBtn = !!options.read_more_as_button
+
+  const shareLabel = isEn ? 'Share' : 'اشتراک‌گذاری'
+  const shareMenuLabel = isEn ? 'Share on networks' : 'اشتراک در شبکه‌ها'
+  const copyDone = isEn ? 'Link copied' : 'لینک کپی شد'
+  const copyLink = isEn ? 'Copy link' : 'کپی لینک'
+  const viewAria = isEn ? 'View article' : 'مشاهده خبر'
+  const imageAlt = displayTitle || (isEn ? 'News' : 'خبر')
 
   const shellClass = [
     styles.magCardShell,
@@ -144,7 +183,7 @@ export default function MagazineNewsCard({
         {hasImage ? (
           <Image
             src={imageUrl}
-            alt={title || 'خبر'}
+            alt={imageAlt}
             fill
             className={styles.cardImageInner}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -184,7 +223,7 @@ export default function MagazineNewsCard({
 
   const socials = iranShareTargets(
     absoluteNewsUrl(newsSlug),
-    title,
+    displayTitle,
     options
   )
 
@@ -204,7 +243,7 @@ export default function MagazineNewsCard({
               className={`${styles.magShareBtn} ${
                 shareOpen ? styles.magShareBtnOn : ''
               }`}
-              aria-label="اشتراک‌گذاری"
+              aria-label={shareLabel}
               aria-expanded={shareOpen}
               onClick={(e) => {
                 e.preventDefault()
@@ -220,7 +259,7 @@ export default function MagazineNewsCard({
                 role="menu"
                 onClick={(e) => e.stopPropagation()}
               >
-                <p className={styles.magShareMenuLabel}>اشتراک در شبکه‌ها</p>
+                <p className={styles.magShareMenuLabel}>{shareMenuLabel}</p>
                 <div className={styles.magShareGrid}>
                   {socials.map((s) => (
                     <a
@@ -254,7 +293,7 @@ export default function MagazineNewsCard({
                   }}
                 >
                   <FontAwesomeIcon icon={copied ? faCheck : faLink} />
-                  {copied ? 'لینک کپی شد' : 'کپی لینک'}
+                  {copied ? copyDone : copyLink}
                 </button>
               </div>
             ) : null}
@@ -284,12 +323,12 @@ export default function MagazineNewsCard({
     ) : null
 
   const titleNode = showTitle ? (
-    <h3 className={styles.magTitle}>{title || 'بدون عنوان'}</h3>
+    <h3 className={styles.magTitle}>{displayTitle}</h3>
   ) : null
 
   const excerptNode =
-    showExcerpt && excerpt ? (
-      <p className={styles.magExcerpt}>{excerpt}</p>
+    showExcerpt && displayExcerpt ? (
+      <p className={styles.magExcerpt}>{displayExcerpt}</p>
     ) : null
 
   /* بدنه محتوا بر اساس واریانت */
@@ -388,11 +427,11 @@ export default function MagazineNewsCard({
   }
 
   return (
-    <article className={shellClass}>
+    <article className={shellClass} lang={isEn ? 'en' : 'fa'}>
       <Link
         href={href}
         className={styles.magCardHit}
-        aria-label={title || 'مشاهده خبر'}
+        aria-label={displayTitle || viewAria}
       />
       {body}
       {readMoreAbs}

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import {
   Copy,
@@ -12,6 +12,7 @@ import {
   Smartphone,
   SlidersHorizontal,
 } from 'lucide-react'
+import { useLanguage } from '@/contexts/LanguageContext'
 import {
   DEFAULT_SLIDER_WIDGET_SETTINGS,
   SLIDER_DEVICES,
@@ -29,17 +30,32 @@ import {
 } from './WidgetBarLayoutEditors'
 import styles from './AdminWeb.module.css'
 
-const TABS = [
-  { id: 'display', label: 'عناصر', Icon: Eye },
-  { id: 'layout', label: 'چیدمان', Icon: SlidersHorizontal },
-  { id: 'dots', label: 'نقطه‌ها', Icon: Palette },
-  { id: 'play', label: 'پخش', Icon: Play },
-  { id: 'content', label: 'محتوا', Icon: Images },
-]
-
-const WIDTH_OPTIONS = [
+const WIDTH_OPTIONS_FA = [
   { id: 'container', label: 'کانتینر' },
   { id: 'full', label: 'تمام‌عرض' },
+]
+const WIDTH_OPTIONS_EN = [
+  { id: 'container', label: 'Container' },
+  { id: 'full', label: 'Full width' },
+]
+
+const HEIGHTS_EN = [
+  { id: 'sm', label: 'Short' },
+  { id: 'md', label: 'Medium' },
+  { id: 'lg', label: 'Tall' },
+]
+const INTERVALS_EN = [
+  { id: 3000, label: '3 sec' },
+  { id: 5000, label: '5 sec' },
+  { id: 8000, label: '8 sec' },
+]
+const DOTS_PLACES_EN = [
+  { id: 'overlay', label: 'On slider' },
+  { id: 'below', label: 'Below slider' },
+]
+const DEVICES_EN = [
+  { id: 'desktop', label: 'Desktop' },
+  { id: 'mobile', label: 'Mobile / app' },
 ]
 
 const RADIUS_KEY = {
@@ -113,7 +129,13 @@ function Seg({ options, value, onChange, cols }) {
   )
 }
 
-function ColorRow({ label, value, onChange, allowTransparent = false }) {
+function ColorRow({
+  label,
+  value,
+  onChange,
+  allowTransparent = false,
+  clearLabel = 'شفاف',
+}) {
   const isTransparent = value === 'transparent'
   const hex = value && /^#/.test(value) ? value : '#0b1220'
   return (
@@ -146,7 +168,7 @@ function ColorRow({ label, value, onChange, allowTransparent = false }) {
               onChange(isTransparent ? 'rgba(0, 0, 0, 0.25)' : 'transparent')
             }
           >
-            شفاف
+            {clearLabel}
           </button>
         ) : null}
       </div>
@@ -176,6 +198,8 @@ export default function WidgetSliderSettings({
   onChange,
   type = 'hero_slider',
 }) {
+  const { language, dir } = useLanguage()
+  const isEn = language === 'en'
   const isFeaturedNews = type === 'featured_news_slider'
   const rawSettings = raw || DEFAULT_SLIDER_WIDGET_SETTINGS
   const [device, setDevice] = useState('desktop')
@@ -186,6 +210,142 @@ export default function WidgetSliderSettings({
   })
   const count = Math.max(1, Math.min(20, Number(rawSettings.count) || 5))
   const offset = Math.max(0, Math.min(40, Number(rawSettings.offset) || 0))
+
+  const t = useMemo(
+    () =>
+      isEn
+        ? {
+            tabs: [
+              { id: 'display', label: 'Elements', Icon: Eye },
+              { id: 'layout', label: 'Layout', Icon: SlidersHorizontal },
+              { id: 'dots', label: 'Dots', Icon: Palette },
+              { id: 'play', label: 'Playback', Icon: Play },
+              { id: 'content', label: 'Content', Icon: Images },
+            ],
+            visibleOn: 'Visible',
+            hidden: 'Hidden',
+            showDesktop: 'Show on desktop',
+            showMobile: 'Show on mobile',
+            copyDesktop: 'Copy desktop settings to mobile',
+            tabsAria: 'Settings sections',
+            elements: 'Slider elements',
+            caption: 'Title & description',
+            arrows: 'Prev / next arrows',
+            dots: 'Slide dots',
+            swipe: 'Drag to change slide',
+            swipeHint: 'App-like',
+            dotsPlace: 'Dots position',
+            width: 'Width',
+            height: 'Height',
+            marginFull: 'Margin (full width: left/right ignored)',
+            dotsBox: 'Dots container',
+            bg: 'Background',
+            border: 'Border',
+            borderW: 'Border width',
+            radius: 'Radius',
+            padY: 'Vertical padding',
+            padX: 'Horizontal padding',
+            gap: 'Gap',
+            blur: 'Blur',
+            marginTop: 'Top gap',
+            shadow: 'Shadow',
+            shadowBox: 'Container shadow',
+            shadowColor: 'Shadow color',
+            soft: 'Softness',
+            offsetY: 'Offset',
+            dotsSelf: 'Dots',
+            color: 'Color',
+            hover: 'Hover',
+            active: 'Active',
+            animFrom: 'Animation — start',
+            animTo: 'Animation — end',
+            size: 'Size',
+            activeW: 'Active width',
+            dotsOff: 'Turn on dots in the Elements tab first.',
+            autoplay: 'Autoplay',
+            rotate: 'Auto rotate',
+            featured: 'Featured news',
+            source: 'Slide source',
+            manage: 'Manage',
+            count: 'Count',
+            off: 'Offset',
+            offsetHint: (n) => `Offset ${n} = start from news #${n + 1}`,
+            slides: 'Slides',
+            heroManage: 'Hero manager',
+            contentHint:
+              'Slides are edited in Hero manager (FA + EN titles). Shared for both devices.',
+            transparent: 'Clear',
+          }
+        : {
+            tabs: [
+              { id: 'display', label: 'عناصر', Icon: Eye },
+              { id: 'layout', label: 'چیدمان', Icon: SlidersHorizontal },
+              { id: 'dots', label: 'نقطه‌ها', Icon: Palette },
+              { id: 'play', label: 'پخش', Icon: Play },
+              { id: 'content', label: 'محتوا', Icon: Images },
+            ],
+            visibleOn: 'نمایش روشن',
+            hidden: 'مخفی',
+            showDesktop: 'نمایش در دسکتاپ',
+            showMobile: 'نمایش در موبایل',
+            copyDesktop: 'کپی تنظیمات دسکتاپ روی موبایل',
+            tabsAria: 'بخش تنظیمات',
+            elements: 'عناصر اسلایدر',
+            caption: 'عنوان و توضیح',
+            arrows: 'فلش قبلی / بعدی',
+            dots: 'نقطه‌های اسلاید',
+            swipe: 'کشیدن برای عوض کردن',
+            swipeHint: 'مثل اپ',
+            dotsPlace: 'جای نقطه‌ها',
+            width: 'عرض',
+            height: 'ارتفاع',
+            marginFull: 'Margin (تمام‌عرض: چپ/راست بی‌اثر)',
+            dotsBox: 'ظرف نقطه‌ها',
+            bg: 'پس‌زمینه',
+            border: 'بردر',
+            borderW: 'ضخامت بردر',
+            radius: 'گردی',
+            padY: 'پدینگ عمودی',
+            padX: 'پدینگ افقی',
+            gap: 'فاصله',
+            blur: 'بلور',
+            marginTop: 'فاصله از بالا',
+            shadow: 'سایه',
+            shadowBox: 'سایه ظرف',
+            shadowColor: 'رنگ سایه',
+            soft: 'محو',
+            offsetY: 'جابه‌جایی',
+            dotsSelf: 'خود نقطه‌ها',
+            color: 'رنگ',
+            hover: 'هاور',
+            active: 'فعال',
+            animFrom: 'انیمیشن — شروع',
+            animTo: 'انیمیشن — پایان',
+            size: 'اندازه',
+            activeW: 'عرض فعال',
+            dotsOff: 'اول در تب «عناصر» نمایش نقطه‌ها را روشن کنید.',
+            autoplay: 'پخش خودکار',
+            rotate: 'چرخش خودکار',
+            featured: 'اخبار ویژه',
+            source: 'منبع اسلایدها',
+            manage: 'مدیریت',
+            count: 'تعداد',
+            off: 'افست',
+            offsetHint: (n) => `افست ${n} = شروع از خبر شماره ${n + 1}`,
+            slides: 'اسلایدها',
+            heroManage: 'مدیریت هیرو',
+            contentHint:
+              'اسلایدها از صفحه مدیریت هیرو خوانده می‌شوند (عنوان فارسی و انگلیسی). مشترک برای هر دو دستگاه.',
+            transparent: 'شفاف',
+          },
+    [isEn],
+  )
+
+  const devices = isEn ? DEVICES_EN : SLIDER_DEVICES
+  const widthOptions = isEn ? WIDTH_OPTIONS_EN : WIDTH_OPTIONS_FA
+  const heightOptions = isEn ? HEIGHTS_EN : SLIDER_HEIGHTS
+  const intervalOptions = isEn ? INTERVALS_EN : SLIDER_INTERVALS
+  const dotsPlaceOptions = isEn ? DOTS_PLACES_EN : SLIDER_DOTS_PLACES
 
   const patch = (key, value) => {
     onChange(buildSliderViewportPatch(rawSettings, device, key, value))
@@ -224,9 +384,9 @@ export default function WidgetSliderSettings({
   )
 
   return (
-    <div className={styles.bnPanel}>
+    <div className={styles.bnPanel} dir={dir} lang={isEn ? 'en' : 'fa'}>
       <div className={styles.bnDeviceRow}>
-        {SLIDER_DEVICES.map((d) => {
+        {devices.map((d) => {
           const on = device === d.id
           const visible =
             d.id === 'desktop'
@@ -243,7 +403,7 @@ export default function WidgetSliderSettings({
               <Icon size={14} strokeWidth={1.8} />
               <span className={styles.bnDeviceMeta}>
                 <strong>{d.label}</strong>
-                <em>{visible ? 'نمایش روشن' : 'مخفی'}</em>
+                <em>{visible ? t.visibleOn : t.hidden}</em>
               </span>
               <span
                 className={`${styles.wsSwitch} ${
@@ -263,9 +423,7 @@ export default function WidgetSliderSettings({
                     )
                   }
                   aria-label={
-                    d.id === 'desktop'
-                      ? 'نمایش در دسکتاپ'
-                      : 'نمایش در موبایل'
+                    d.id === 'desktop' ? t.showDesktop : t.showMobile
                   }
                 />
                 <i />
@@ -282,12 +440,12 @@ export default function WidgetSliderSettings({
           onClick={copyDesktopToMobile}
         >
           <Copy size={12} strokeWidth={2} />
-          کپی تنظیمات دسکتاپ روی موبایل
+          {t.copyDesktop}
         </button>
       ) : null}
 
-      <div className={styles.bnTabs} role="tablist" aria-label="بخش تنظیمات">
-        {TABS.map(({ id, label, Icon }) => {
+      <div className={styles.bnTabs} role="tablist" aria-label={t.tabsAria}>
+        {t.tabs.map(({ id, label, Icon }) => {
           const on = tab === id
           return (
             <button
@@ -309,35 +467,35 @@ export default function WidgetSliderSettings({
       <div className={styles.bnBody} role="tabpanel">
         {tab === 'display' ? (
           <div className={styles.bnStack}>
-            <Section title="عناصر اسلایدر">
+            <Section title={t.elements}>
               <div className={styles.bnStack}>
                 <Toggle
                   checked={!!settings.show_caption}
                   onChange={(v) => patch('show_caption', v)}
-                  label="عنوان و توضیح"
+                  label={t.caption}
                 />
                 <Toggle
                   checked={!!settings.show_arrows}
                   onChange={(v) => patch('show_arrows', v)}
-                  label="فلش قبلی / بعدی"
+                  label={t.arrows}
                 />
                 <Toggle
                   checked={!!settings.show_dots}
                   onChange={(v) => patch('show_dots', v)}
-                  label="نقطه‌های اسلاید"
+                  label={t.dots}
                 />
                 <Toggle
                   checked={!!settings.swipe_drag}
                   onChange={(v) => patch('swipe_drag', v)}
-                  label="کشیدن برای عوض کردن"
-                  hint="مثل اپ"
+                  label={t.swipe}
+                  hint={t.swipeHint}
                 />
               </div>
             </Section>
             {settings.show_dots ? (
-              <Section title="جای نقطه‌ها">
+              <Section title={t.dotsPlace}>
                 <Seg
-                  options={SLIDER_DOTS_PLACES}
+                  options={dotsPlaceOptions}
                   value={settings.dots_place}
                   onChange={(v) => patch('dots_place', v)}
                 />
@@ -348,17 +506,17 @@ export default function WidgetSliderSettings({
 
         {tab === 'layout' ? (
           <div className={styles.bnStack}>
-            <Section title="عرض">
+            <Section title={t.width}>
               <Seg
-                options={WIDTH_OPTIONS}
+                options={widthOptions}
                 value={settings.full_bleed ? 'full' : 'container'}
                 onChange={(id) => patch('full_bleed', id === 'full')}
               />
             </Section>
 
-            <Section title="ارتفاع">
+            <Section title={t.height}>
               <Seg
-                options={SLIDER_HEIGHTS}
+                options={heightOptions}
                 value={settings.height}
                 onChange={(v) => patch('height', v)}
               />
@@ -388,11 +546,7 @@ export default function WidgetSliderSettings({
             />
 
             <BoxSpacingEditor
-              label={
-                settings.full_bleed
-                  ? 'Margin (تمام‌عرض: چپ/راست بی‌اثر)'
-                  : 'Margin'
-              }
+              label={settings.full_bleed ? t.marginFull : 'Margin'}
               mode="margin"
               top={settings.margin_top}
               right={settings.margin_right}
@@ -406,61 +560,63 @@ export default function WidgetSliderSettings({
         {tab === 'dots' ? (
           settings.show_dots ? (
             <div className={styles.bnStack}>
-              <Section title="ظرف نقطه‌ها">
+              <Section title={t.dotsBox}>
                 <div className={styles.wsColorList}>
                   <ColorRow
-                    label="پس‌زمینه"
+                    label={t.bg}
                     value={settings.dots_bg}
                     onChange={(v) => patch('dots_bg', v)}
                     allowTransparent
+                    clearLabel={t.transparent}
                   />
                   <ColorRow
-                    label="بردر"
+                    label={t.border}
                     value={settings.dots_border_color}
                     onChange={(v) => patch('dots_border_color', v)}
                     allowTransparent
+                    clearLabel={t.transparent}
                   />
                 </div>
                 <div className={styles.wsPxGrid}>
                   <PxField
-                    label="ضخامت بردر"
+                    label={t.borderW}
                     value={settings.dots_border_width}
                     onChange={(v) => patch('dots_border_width', v)}
                     max={8}
                   />
                   <PxField
-                    label="گردی"
+                    label={t.radius}
                     value={settings.dots_radius}
                     onChange={(v) => patch('dots_radius', v)}
                     max={999}
                   />
                   <PxField
-                    label="پدینگ عمودی"
+                    label={t.padY}
                     value={settings.dots_pad_y}
                     onChange={(v) => patch('dots_pad_y', v)}
                     max={32}
                   />
                   <PxField
-                    label="پدینگ افقی"
+                    label={t.padX}
                     value={settings.dots_pad_x}
                     onChange={(v) => patch('dots_pad_x', v)}
                     max={48}
                   />
                   <PxField
-                    label="فاصله"
+                    label={t.gap}
                     value={settings.dots_gap}
                     onChange={(v) => patch('dots_gap', v)}
                     max={32}
                   />
                   <PxField
-                    label="بلور"
+                    label={t.blur}
                     value={settings.dots_blur}
                     onChange={(v) => patch('dots_blur', v)}
                     max={40}
                   />
                   {settings.dots_place === 'below' ? (
                     <PxField
-                      label="فاصله از بالا"
+                      label={t.marginTop}
                       value={settings.dots_margin_top}
                       onChange={(v) => patch('dots_margin_top', v)}
                       max={64}
@@ -469,30 +625,30 @@ export default function WidgetSliderSettings({
                 </div>
               </Section>
 
-              <Section title="سایه">
+              <Section title={t.shadow}>
                 <Toggle
                   checked={!!settings.dots_shadow}
                   onChange={(v) => patch('dots_shadow', v)}
-                  label="سایه ظرف"
+                  label={t.shadowBox}
                 />
                 {settings.dots_shadow ? (
                   <>
                     <div className={styles.wsColorList}>
                       <ColorRow
-                        label="رنگ سایه"
+                        label={t.shadowColor}
                         value={settings.dots_shadow_color}
                         onChange={(v) => patch('dots_shadow_color', v)}
                       />
                     </div>
                     <div className={styles.wsPxGrid}>
                       <PxField
-                        label="محو"
+                        label={t.soft}
                         value={settings.dots_shadow_blur}
                         onChange={(v) => patch('dots_shadow_blur', v)}
                         max={48}
                       />
                       <PxField
-                        label="جابه‌جایی"
+                        label={t.offsetY}
                         value={settings.dots_shadow_y}
                         onChange={(v) => patch('dots_shadow_y', v)}
                         max={40}
@@ -502,43 +658,43 @@ export default function WidgetSliderSettings({
                 ) : null}
               </Section>
 
-              <Section title="خود نقطه‌ها">
+              <Section title={t.dotsSelf}>
                 <div className={styles.wsColorList}>
                   <ColorRow
-                    label="رنگ"
+                    label={t.color}
                     value={settings.dots_dot_color}
                     onChange={(v) => patch('dots_dot_color', v)}
                   />
                   <ColorRow
-                    label="هاور"
+                    label={t.hover}
                     value={settings.dots_dot_hover}
                     onChange={(v) => patch('dots_dot_hover', v)}
                   />
                   <ColorRow
-                    label="فعال"
+                    label={t.active}
                     value={settings.dots_dot_active}
                     onChange={(v) => patch('dots_dot_active', v)}
                   />
                   <ColorRow
-                    label="انیمیشن — شروع"
+                    label={t.animFrom}
                     value={settings.dots_progress_from}
                     onChange={(v) => patch('dots_progress_from', v)}
                   />
                   <ColorRow
-                    label="انیمیشن — پایان"
+                    label={t.animTo}
                     value={settings.dots_progress_to}
                     onChange={(v) => patch('dots_progress_to', v)}
                   />
                 </div>
                 <div className={styles.wsPxGrid}>
                   <PxField
-                    label="اندازه"
+                    label={t.size}
                     value={settings.dots_dot_size}
                     onChange={(v) => patch('dots_dot_size', v)}
                     max={24}
                   />
                   <PxField
-                    label="عرض فعال"
+                    label={t.activeW}
                     value={settings.dots_dot_active_width}
                     onChange={(v) => patch('dots_dot_active_width', v)}
                     max={64}
@@ -547,23 +703,21 @@ export default function WidgetSliderSettings({
               </Section>
             </div>
           ) : (
-            <p className={styles.bnHint}>
-              اول در تب «عناصر» نمایش نقطه‌ها را روشن کنید.
-            </p>
+            <p className={styles.bnHint}>{t.dotsOff}</p>
           )
         ) : null}
 
         {tab === 'play' ? (
           <div className={styles.bnStack}>
-            <Section title="پخش خودکار">
+            <Section title={t.autoplay}>
               <Toggle
                 checked={!!settings.autoplay}
                 onChange={(v) => patch('autoplay', v)}
-                label="چرخش خودکار"
+                label={t.rotate}
               />
               {settings.autoplay ? (
                 <Seg
-                  options={SLIDER_INTERVALS}
+                  options={intervalOptions}
                   value={settings.autoplay_ms}
                   onChange={(v) => patch('autoplay_ms', v)}
                 />
@@ -575,19 +729,19 @@ export default function WidgetSliderSettings({
         {tab === 'content' ? (
           <div className={styles.bnStack}>
             {isFeaturedNews ? (
-              <Section title="اخبار ویژه">
+              <Section title={t.featured}>
                 <div className={styles.wsLabelRow}>
-                  <p className={styles.bnLabel}>منبع اسلایدها</p>
+                  <p className={styles.bnLabel}>{t.source}</p>
                   <Link
                     href="/news-management?tab=featured"
                     className={styles.wsGhostLink}
                   >
-                    مدیریت
+                    {t.manage}
                   </Link>
                 </div>
                 <div className={styles.wsPxGrid}>
                   <PxField
-                    label="تعداد"
+                    label={t.count}
                     value={count}
                     onChange={(v) =>
                       patchRoot('count', Math.max(1, Math.min(20, v || 1)))
@@ -596,7 +750,7 @@ export default function WidgetSliderSettings({
                     max={20}
                   />
                   <PxField
-                    label="افست"
+                    label={t.off}
                     value={offset}
                     onChange={(v) =>
                       patchRoot('offset', Math.max(0, Math.min(40, v || 0)))
@@ -604,22 +758,17 @@ export default function WidgetSliderSettings({
                     max={40}
                   />
                 </div>
-                <p className={styles.bnHint}>
-                  افست {offset} = شروع از خبر شماره {offset + 1}
-                </p>
+                <p className={styles.bnHint}>{t.offsetHint(offset)}</p>
               </Section>
             ) : (
-              <Section title="اسلایدها">
+              <Section title={t.slides}>
                 <div className={styles.wsLabelRow}>
-                  <p className={styles.bnLabel}>مدیریت هیرو</p>
+                  <p className={styles.bnLabel}>{t.heroManage}</p>
                   <Link href="/hero-slider" className={styles.wsGhostLink}>
-                    مدیریت
+                    {t.manage}
                   </Link>
                 </div>
-                <p className={styles.bnHint}>
-                  اسلایدها از صفحه مدیریت هیرو خوانده می‌شوند (مشترک برای هر دو
-                  دستگاه).
-                </p>
+                <p className={styles.bnHint}>{t.contentHint}</p>
               </Section>
             )}
           </div>

@@ -211,6 +211,7 @@ export default function ShopOwnerPanel({
   })
   const emptyProductForm = {
     title: '',
+    title_en: '',
     category: '',
     price_one: '',
     cost_price: '',
@@ -219,6 +220,7 @@ export default function ShopOwnerPanel({
     number_min: '1',
     number_max: '',
     lid: '',
+    lid_en: '',
     description: '',
     has_colors: false,
     has_sizes: false,
@@ -664,6 +666,7 @@ export default function ShopOwnerPanel({
 
       const created = await shopOwnerApi.createProduct({
         title: productForm.title,
+        title_en: (productForm.title_en || '').trim(),
         category: Number(productForm.category),
         price_one: Number(productForm.price_one) || 0,
         cost_price: Number(productForm.cost_price) || 0,
@@ -674,6 +677,7 @@ export default function ShopOwnerPanel({
         number_min: minOrder,
         number_max: maxOrder,
         lid: productForm.lid,
+        lid_en: (productForm.lid_en || '').trim(),
         description: productForm.description,
         price_tiers: tiersPayload,
         has_colors: !!productForm.has_colors,
@@ -1371,6 +1375,21 @@ export default function ShopOwnerPanel({
                         }
                       />
                     </label>
+                    <label>
+                      عنوان انگلیسی
+                      <input
+                        dir="ltr"
+                        lang="en"
+                        placeholder="e.g. Mazafati dates 1kg"
+                        value={productForm.title_en}
+                        onChange={(e) =>
+                          setProductForm((f) => ({
+                            ...f,
+                            title_en: e.target.value,
+                          }))
+                        }
+                      />
+                    </label>
                   </div>
                 </div>
 
@@ -1626,6 +1645,22 @@ export default function ShopOwnerPanel({
                         />
                       </div>
                     </div>
+                    <label>
+                      خلاصه انگلیسی
+                      <textarea
+                        dir="ltr"
+                        lang="en"
+                        rows={2}
+                        placeholder="Short English blurb for the product card…"
+                        value={productForm.lid_en}
+                        onChange={(e) =>
+                          setProductForm((f) => ({
+                            ...f,
+                            lid_en: e.target.value,
+                          }))
+                        }
+                      />
+                    </label>
                     <div className={styles.editorField}>
                       <span className={styles.editorLabel}>توضیحات کامل</span>
                       <div className={styles.editorShell}>

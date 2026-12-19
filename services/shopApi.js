@@ -37,6 +37,7 @@ export const DEMO_PRODUCTS = [
   {
     id: 9001,
     title: 'محصول ویژه نمونه',
+    title_en: 'Sample featured product',
     price_one: 450000,
     discount: 15,
     final_price: 382500,
@@ -45,6 +46,7 @@ export const DEMO_PRODUCTS = [
     shop: 9000,
     shop_id: 9000,
     shop_title: 'فروشگاه نمونه',
+    shop_title_en: 'Sample shop',
     category_title: 'عمومی',
     is_featured: true,
     sales_count: 120,
@@ -61,6 +63,7 @@ export const DEMO_PRODUCTS = [
   {
     id: 9002,
     title: 'کالای پرفروش',
+    title_en: 'Best-selling item',
     price_one: 220000,
     discount: 0,
     final_price: 220000,
@@ -69,6 +72,7 @@ export const DEMO_PRODUCTS = [
     shop: 9000,
     shop_id: 9000,
     shop_title: 'فروشگاه نمونه',
+    shop_title_en: 'Sample shop',
     category_title: 'پرفروش',
     is_featured: false,
     sales_count: 340,
@@ -82,6 +86,7 @@ export const DEMO_PRODUCTS = [
   {
     id: 9003,
     title: 'آیتم تخفیف‌دار',
+    title_en: 'Discounted item',
     price_one: 980000,
     discount: 30,
     final_price: 686000,
@@ -90,6 +95,7 @@ export const DEMO_PRODUCTS = [
     shop: 9000,
     shop_id: 9000,
     shop_title: 'فروشگاه نمونه',
+    shop_title_en: 'Sample shop',
     category_title: 'پیشنهاد',
     is_featured: true,
     sales_count: 55,
@@ -103,6 +109,7 @@ export const DEMO_PRODUCTS = [
   {
     id: 9004,
     title: 'محصول جدید',
+    title_en: 'New product',
     price_one: 175000,
     discount: 0,
     final_price: 175000,
@@ -111,6 +118,7 @@ export const DEMO_PRODUCTS = [
     shop: 9000,
     shop_id: 9000,
     shop_title: 'فروشگاه نمونه',
+    shop_title_en: 'Sample shop',
     category_title: 'تازه',
     is_featured: false,
     sales_count: 12,
@@ -199,9 +207,9 @@ const shopApi = {
     } catch (e) {
       if (!demoFallback) throw e
       return [
-        { id: 1, title: 'عمومی' },
-        { id: 2, title: 'پیشنهاد ویژه' },
-        { id: 3, title: 'تازه رسیده' },
+        { id: 1, title: 'عمومی', title_en: 'General' },
+        { id: 2, title: 'پیشنهاد ویژه', title_en: 'Special offers' },
+        { id: 3, title: 'تازه رسیده', title_en: 'New arrivals' },
       ]
     }
   },

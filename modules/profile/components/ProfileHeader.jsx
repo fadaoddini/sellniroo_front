@@ -7,6 +7,7 @@ import Link from "next/link";
 import axios from "axios";
 import Config from "@/config/config";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { getFullImageUrl } from "@/utils/imageUrl";
 import { goHomeHash } from "@/utils/goHomeHash";
 import styles from "../styles/ProfileHeader.module.css";
@@ -53,12 +54,12 @@ import moment from "moment-jalaali";
 
 moment.loadPersian({ dialect: "persian-modern", usePersianDigits: false });
 
-const getGreeting = () => {
+const getGreeting = (isEn = false) => {
   const hour = new Date().getHours();
-  if (hour < 12) return "صبح بخیر";
-  if (hour < 17) return "ظهر بخیر";
-  if (hour < 21) return "عصر بخیر";
-  return "شب بخیر";
+  if (hour < 12) return isEn ? "Good morning" : "صبح بخیر";
+  if (hour < 17) return isEn ? "Good afternoon" : "ظهر بخیر";
+  if (hour < 21) return isEn ? "Good evening" : "عصر بخیر";
+  return isEn ? "Good night" : "شب بخیر";
 };
 
 const VARIANT_META = {
@@ -74,12 +75,13 @@ const VARIANT_META = {
   },
   shop: {
     welcome: "حساب خریدار",
+    welcome_en: "Buyer account",
     headerClass: "headerShop",
     shortcuts: [
-      { href: "/profile?tab=orders", label: "سفارش‌ها", icon: Package },
-      { href: "/cart", label: "سبد", icon: ShoppingBag },
-      { href: "/shop", label: "فروشگاه", icon: Store },
-      { href: "/dashboard/my-shop", label: "فروشگاه من", icon: Store, primary: true },
+      { href: "/profile?tab=orders", label: "سفارش‌ها", label_en: "Orders", icon: Package },
+      { href: "/cart", label: "سبد", label_en: "Cart", icon: ShoppingBag },
+      { href: "/shop", label: "فروشگاه", label_en: "Shop", icon: Store },
+      { href: "/dashboard/my-shop", label: "فروشگاه من", label_en: "My shop", icon: Store, primary: true },
     ],
   },
   booking: {
@@ -184,13 +186,19 @@ const ProfileHeader = memo(function ProfileHeader({
   /** فقط نوار تب/اکشن — بدون کارت پروفایل شلوغ */
   chromeOnly = false,
 }) {
+  const { language } = useLanguage();
+  const isEn = String(language || "").toLowerCase().startsWith("en");
+  const t = (fa, en) => (isEn ? en : fa);
   const isBasic = variant === "basic";
   const meta = VARIANT_META[variant] || VARIANT_META.job;
-  const welcomeText = welcome ?? meta.welcome;
+  const welcomeText = welcome ?? (isEn ? meta.welcome_en || meta.welcome : meta.welcome);
   const canShowShortcuts =
     showShortcuts !== undefined ? showShortcuts : showJobShortcuts;
   const shortcutItems = useMemo(() => {
-    const base = shortcuts ?? meta.shortcuts ?? []
+    const base = (shortcuts ?? meta.shortcuts ?? []).map((item) => ({
+      ...item,
+      label: isEn ? item.label_en || item.label : item.label,
+    }))
     if (variant !== 'festival') return base
     return base.filter((s) => {
       const href = String(s.href || '')
@@ -201,7 +209,7 @@ const ProfileHeader = memo(function ProfileHeader({
       }
       return true
     })
-  }, [shortcuts, meta.shortcuts, variant, user?.is_superuser, user?.is_staff])
+  }, [shortcuts, meta.shortcuts, variant, user?.is_superuser, user?.is_staff, isEn])
   const { getAuthHeaders, refreshUser, patchUser } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -254,18 +262,26 @@ const ProfileHeader = memo(function ProfileHeader({
     if (user?.first_name && user?.last_name) {
       return `${user.first_name} ${user.last_name}`;
     }
-    return user?.first_name || user?.last_name || "کاربر عزیز";
-  }, [user?.first_name, user?.last_name]);
+    return user?.first_name || user?.last_name || t("کاربر عزیز", "Dear user");
+  }, [user?.first_name, user?.last_name, isEn]);
 
-  const joinDate = useMemo(
-    () =>
-      user?.date_joined
-        ? moment(user.date_joined).format("jYYYY/jMM/jDD")
-        : "—",
-    [user?.date_joined]
-  );
+  const joinDate = useMemo(() => {
+    if (!user?.date_joined) return "—";
+    if (isEn) {
+      try {
+        return new Date(user.date_joined).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+      } catch {
+        return "—";
+      }
+    }
+    return moment(user.date_joined).format("jYYYY/jMM/jDD");
+  }, [user?.date_joined, isEn]);
 
-  const greeting = useMemo(() => getGreeting(), []);
+  const greeting = useMemo(() => getGreeting(isEn), [isEn]);
   const profileImageUrl = getFullImageUrl(user?.image);
   const showImage = Boolean(profileImageUrl && !imageError);
 
@@ -274,11 +290,11 @@ const ProfileHeader = memo(function ProfileHeader({
       {
         key: "name",
         ok: !!(user?.first_name && user?.last_name),
-        label: "نام",
+        label: t("نام", "Name"),
       },
-      { key: "email", ok: !!user?.email, label: "ایمیل" },
-      { key: "photo", ok: showImage, label: "عکس" },
-      { key: "mobile", ok: !!user?.mobile, label: "موبایل" },
+      { key: "email", ok: !!user?.email, label: t("ایمیل", "Email") },
+      { key: "photo", ok: showImage, label: t("عکس", "Photo") },
+      { key: "mobile", ok: !!user?.mobile, label: t("موبایل", "Mobile") },
     ];
     const done = checks.filter((c) => c.ok).length;
     const percent = Math.round((done / checks.length) * 100);
@@ -289,6 +305,7 @@ const ProfileHeader = memo(function ProfileHeader({
     user?.email,
     user?.mobile,
     showImage,
+    isEn,
   ]);
 
   const handleCopy = async (key, value) => {
@@ -299,7 +316,7 @@ const ProfileHeader = memo(function ProfileHeader({
       if (copyTimer.current) clearTimeout(copyTimer.current);
       copyTimer.current = setTimeout(() => setCopied(null), 1800);
     } catch {
-      showMessage("error", "کپی نشد؛ دوباره تلاش کنید");
+      showMessage("error", t("کپی نشد؛ دوباره تلاش کنید", "Could not copy. Try again."));
     }
   };
 
@@ -326,16 +343,16 @@ const ProfileHeader = memo(function ProfileHeader({
             display_name: d.display_name,
           });
         }
-        showMessage("success", "اطلاعات ذخیره شد");
+        showMessage("success", t("اطلاعات ذخیره شد", "Details saved"));
         setIsEditing(false);
         if (refreshUser) await refreshUser();
       } else {
-        showMessage("error", "خطا در ذخیره اطلاعات");
+        showMessage("error", t("خطا در ذخیره اطلاعات", "Could not save details"));
       }
     } catch (err) {
       showMessage(
         "error",
-        err.response?.data?.message || "خطا در ارتباط با سرور"
+        err.response?.data?.message || t("خطا در ارتباط با سرور", "Could not reach the server")
       );
     } finally {
       setSaving(false);
@@ -347,11 +364,11 @@ const ProfileHeader = memo(function ProfileHeader({
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      showMessage("error", "فقط فایل تصویری مجاز است");
+      showMessage("error", t("فقط فایل تصویری مجاز است", "Only image files are allowed"));
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      showMessage("error", "حجم تصویر حداکثر ۵ مگابایت");
+      showMessage("error", t("حجم تصویر حداکثر ۵ مگابایت", "Image must be 5 MB or smaller"));
       return;
     }
 
@@ -377,16 +394,16 @@ const ProfileHeader = memo(function ProfileHeader({
             image: d.image,
           });
         }
-        showMessage("success", "تصویر بروزرسانی شد");
+        showMessage("success", t("تصویر بروزرسانی شد", "Photo updated"));
         setImageError(false);
         if (refreshUser) await refreshUser({ bustImageCache: true });
       } else {
-        showMessage("error", "خطا در آپلود تصویر");
+        showMessage("error", t("خطا در آپلود تصویر", "Could not upload photo"));
       }
     } catch (err) {
       showMessage(
         "error",
-        err.response?.data?.message || "خطا در آپلود تصویر"
+        err.response?.data?.message || t("خطا در آپلود تصویر", "Could not upload photo")
       );
     } finally {
       setUploadingImage(false);
@@ -453,7 +470,10 @@ const ProfileHeader = memo(function ProfileHeader({
                         aria-valuenow={completeness.percent}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        aria-label={`تکمیل پروفایل ${completeness.percent} درصد`}
+                        aria-label={t(
+                          `تکمیل پروفایل ${completeness.percent} درصد`,
+                          `Profile ${completeness.percent}% complete`,
+                        )}
                       >
                         <defs>
                           <linearGradient
@@ -491,9 +511,12 @@ const ProfileHeader = memo(function ProfileHeader({
                       </svg>
                       <span
                         className={styles.progressBadge}
-                        title={`تکمیل پروفایل ${completeness.percent}٪`}
+                        title={t(
+                          `تکمیل پروفایل ${completeness.percent}٪`,
+                          `Profile ${completeness.percent}% complete`,
+                        )}
                       >
-                        {completeness.percent}٪
+                        {isEn ? `${completeness.percent}%` : `${completeness.percent}٪`}
                       </span>
                     </>
                   ) : null}
@@ -503,7 +526,7 @@ const ProfileHeader = memo(function ProfileHeader({
                     className={styles.avatarBtn}
                     onClick={openFilePicker}
                     disabled={uploadingImage}
-                    aria-label="تغییر تصویر پروفایل"
+                    aria-label={t("تغییر تصویر پروفایل", "Change profile photo")}
                   >
                     <span className={styles.avatar}>
                       {showImage ? (
@@ -536,8 +559,8 @@ const ProfileHeader = memo(function ProfileHeader({
                     className={styles.cameraBtn}
                     onClick={openFilePicker}
                     disabled={uploadingImage}
-                    aria-label="آپلود تصویر"
-                    title="تغییر عکس"
+                    aria-label={t("آپلود تصویر", "Upload photo")}
+                    title={t("تغییر عکس", "Change photo")}
                   >
                     {uploadingImage ? (
                       <Loader2 size={13} className={styles.spin} />
@@ -583,7 +606,7 @@ const ProfileHeader = memo(function ProfileHeader({
                       {showCompleteness ? (
                         <div
                           className={styles.completeChips}
-                          aria-label="وضعیت تکمیل پروفایل"
+                          aria-label={t("وضعیت تکمیل پروفایل", "Profile completion")}
                         >
                           {completeness.checks.map((c) => (
                             <span
@@ -591,7 +614,11 @@ const ProfileHeader = memo(function ProfileHeader({
                               className={`${styles.chip} ${
                                 c.ok ? styles.chipOk : styles.chipMiss
                               }`}
-                              title={c.ok ? `${c.label} تکمیل` : `${c.label} ناقص`}
+                              title={
+                                c.ok
+                                  ? t(`${c.label} تکمیل`, `${c.label} complete`)
+                                  : t(`${c.label} ناقص`, `${c.label} missing`)
+                              }
                             >
                               {c.ok ? (
                                 <Check size={10} strokeWidth={2.5} />
@@ -609,7 +636,7 @@ const ProfileHeader = memo(function ProfileHeader({
                         onClick={() => setIsEditing(true)}
                       >
                         <Pencil size={14} strokeWidth={2.2} />
-                        <span>ویرایش</span>
+                        <span>{t("ویرایش", "Edit")}</span>
                       </button>
                     </div>
                     {actionsExtra ? (
@@ -625,7 +652,7 @@ const ProfileHeader = memo(function ProfileHeader({
                         type="button"
                         className={styles.metaItem}
                         onClick={() => handleCopy("mobile", user.mobile)}
-                        title="کپی شماره"
+                        title={t("کپی شماره", "Copy number")}
                       >
                         <Phone size={13} strokeWidth={2.2} aria-hidden />
                         <span dir="ltr">{user.mobile}</span>
@@ -638,7 +665,7 @@ const ProfileHeader = memo(function ProfileHeader({
                     ) : (
                       <span className={`${styles.metaItem} ${styles.metaMuted}`}>
                         <Phone size={13} strokeWidth={2.2} aria-hidden />
-                        موبایل ثبت نشده
+                        {t("موبایل ثبت نشده", "No mobile number")}
                       </span>
                     )}
 
@@ -647,7 +674,7 @@ const ProfileHeader = memo(function ProfileHeader({
                         type="button"
                         className={styles.metaItem}
                         onClick={() => handleCopy("email", user.email)}
-                        title="کپی ایمیل"
+                        title={t("کپی ایمیل", "Copy email")}
                       >
                         <Mail size={13} strokeWidth={2.2} aria-hidden />
                         <span dir="ltr">{user.email}</span>
@@ -664,13 +691,13 @@ const ProfileHeader = memo(function ProfileHeader({
                         onClick={() => setIsEditing(true)}
                       >
                         <Mail size={13} strokeWidth={2.2} aria-hidden />
-                        افزودن ایمیل
+                        {t("افزودن ایمیل", "Add email")}
                       </button>
                     )}
 
                     <span className={styles.metaItem}>
                       <Calendar size={13} strokeWidth={2.2} aria-hidden />
-                      از {joinDate}
+                      {t(`از ${joinDate}`, `Since ${joinDate}`)}
                     </span>
                   </div>
                 ) : null}
@@ -678,7 +705,7 @@ const ProfileHeader = memo(function ProfileHeader({
             </div>
 
             {!isBasic && canShowShortcuts && shortcutItems.length ? (
-              <nav className={styles.quickNav} aria-label="میانبرهای پروفایل">
+              <nav className={styles.quickNav} aria-label={t("میانبرهای پروفایل", "Profile shortcuts")}>
                 {shortcutItems.map((item) => {
                   const Icon = item.icon || Package;
                   const className = `${styles.quickLink} ${
@@ -725,7 +752,7 @@ const ProfileHeader = memo(function ProfileHeader({
                   className={styles.avatarBtn}
                   onClick={openFilePicker}
                   disabled={uploadingImage}
-                  aria-label="تغییر تصویر پروفایل"
+                  aria-label={t("تغییر تصویر پروفایل", "Change profile photo")}
                 >
                   <span className={styles.avatar}>
                     {showImage ? (
@@ -751,20 +778,20 @@ const ProfileHeader = memo(function ProfileHeader({
                   className={styles.cameraBtn}
                   onClick={openFilePicker}
                   disabled={uploadingImage}
-                  aria-label="آپلود تصویر"
+                  aria-label={t("آپلود تصویر", "Upload photo")}
                 >
                   <Camera size={13} strokeWidth={2.25} />
                 </button>
               </div>
               <div>
-                <h2>ویرایش اطلاعات</h2>
-                <p>نام، نام‌خانوادگی و ایمیل را بروزرسانی کنید</p>
+                <h2>{t("ویرایش اطلاعات", "Edit details")}</h2>
+                <p>{t("نام، نام‌خانوادگی و ایمیل را بروزرسانی کنید", "Update your first name, last name, and email")}</p>
               </div>
             </div>
 
             <div className={styles.formRow}>
               <div className={styles.formGroup}>
-                <label htmlFor="profile-first-name">نام</label>
+                <label htmlFor="profile-first-name">{t("نام", "First name")}</label>
                 <input
                   id="profile-first-name"
                   type="text"
@@ -775,14 +802,14 @@ const ProfileHeader = memo(function ProfileHeader({
                       first_name: e.target.value,
                     }))
                   }
-                  placeholder="نام"
+                  placeholder={t("نام", "First name")}
                   autoComplete="given-name"
                   autoFocus
                 />
               </div>
 
               <div className={styles.formGroup}>
-                <label htmlFor="profile-last-name">نام خانوادگی</label>
+                <label htmlFor="profile-last-name">{t("نام خانوادگی", "Last name")}</label>
                 <input
                   id="profile-last-name"
                   type="text"
@@ -793,13 +820,13 @@ const ProfileHeader = memo(function ProfileHeader({
                       last_name: e.target.value,
                     }))
                   }
-                  placeholder="نام خانوادگی"
+                  placeholder={t("نام خانوادگی", "Last name")}
                   autoComplete="family-name"
                 />
               </div>
 
               <div className={styles.formGroup}>
-                <label htmlFor="profile-email">ایمیل</label>
+                <label htmlFor="profile-email">{t("ایمیل", "Email")}</label>
                 <input
                   id="profile-email"
                   type="email"
@@ -819,8 +846,8 @@ const ProfileHeader = memo(function ProfileHeader({
 
             {user?.mobile ? (
               <p className={styles.mobileHint}>
-                موبایل: <span dir="ltr">{user.mobile}</span>
-                <em> — از این بخش قابل تغییر نیست</em>
+                {t("موبایل", "Mobile")}: <span dir="ltr">{user.mobile}</span>
+                <em> — {t("از این بخش قابل تغییر نیست", "This cannot be changed here")}</em>
               </p>
             ) : null}
 
@@ -836,7 +863,7 @@ const ProfileHeader = memo(function ProfileHeader({
                 ) : (
                   <Check size={14} strokeWidth={2.3} />
                 )}
-                <span>ذخیره</span>
+                <span>{t("ذخیره", "Save")}</span>
               </button>
 
               <button
@@ -846,7 +873,7 @@ const ProfileHeader = memo(function ProfileHeader({
                 disabled={saving}
               >
                 <X size={14} strokeWidth={2.3} />
-                <span>انصراف</span>
+                <span>{t("انصراف", "Cancel")}</span>
               </button>
             </div>
 

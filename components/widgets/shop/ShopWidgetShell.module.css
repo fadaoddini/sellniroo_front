@@ -25,6 +25,28 @@
   box-sizing: border-box;
 }
 
+/* اعداد و قیمت در حالت انگلیسی با Arial */
+.shell[lang='en'] .priceNew,
+.shell[lang='en'] .priceOld,
+.shell[lang='en'] .priceUnit,
+.shell[lang='en'] .discount,
+.shell[lang='en'] .discountInline,
+.shell[lang='en'] .qtyVal,
+.shell[lang='en'] .lineTotal,
+.shell[lang='en'] .rate,
+.shell[lang='en'] .rateNum,
+.shell[lang='en'] .listMeta {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.shell[lang='en'] .cardTitle,
+.shell[lang='en'] .lid,
+.shell[lang='en'] .shopName,
+.shell[lang='en'] .listTitle,
+.shell[lang='en'] .storyLabel {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
 /* پس‌زمینه سکشن: تمام عرض صفحه */
 .shellSurfaceFull {
   background: var(--shop-surface, transparent);
@@ -1165,10 +1187,10 @@
   transform: translateY(-50%) scale(1.04);
 }
 .recyclerArrowPrev.recyclerArrowOverlay {
-  inset-inline-start: 4px;
+  inset-inline-end: 4px;
 }
 .recyclerArrowNext.recyclerArrowOverlay {
-  inset-inline-end: 4px;
+  inset-inline-start: 4px;
 }
 
 .recyclerArrowOutside {
@@ -2260,7 +2282,7 @@
     border-radius: 15px;
     flex-direction: row;
     align-items: center;
-    text-align: right;
+    text-align: start;
     padding: 6px 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     gap: 8px;
@@ -2273,7 +2295,7 @@
   .grid:not(.gridKeep) .cardTitle {
     font-size: 10px !important;
     line-height: 15px;
-    text-align: right;
+    text-align: start;
     -webkit-line-clamp: 1;
   }
   .grid:not(.gridKeep) .lid {
@@ -2282,7 +2304,7 @@
   .grid:not(.gridKeep) .bodyPrice {
     min-height: auto;
     margin: 0;
-    text-align: right;
+    text-align: start;
   }
   .grid:not(.gridKeep) .priceOld {
     font-size: 10px !important;

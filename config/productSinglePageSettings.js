@@ -1,8 +1,30 @@
 // تنظیمات کامل + ۴ اسکلتون سینگل محصول
-import { SHOP_FONTS, shopFontCss } from '@/config/shopWidgetSettings'
+import { normalizePageContentTheme } from '@/config/pageContentThemes'
 
-export const PRODUCT_SINGLE_FONTS = SHOP_FONTS
-export { shopFontCss as productFontCss }
+/** فارسی فقط ایران / ایران بولد / ایران اکسترا؛ انگلیسی همیشه Arial */
+export const PRODUCT_SINGLE_FONTS = [
+  { id: 'iran', label: 'ایران', css: "var(--font-iran, 'iran', Tahoma, sans-serif)" },
+  {
+    id: 'iran_bold',
+    label: 'ایران بولد',
+    css: "var(--font-iran-bold, 'iran_bold', Tahoma, sans-serif)",
+  },
+  {
+    id: 'iran_extra',
+    label: 'ایران اکسترا',
+    css: "var(--font-iran-extra, 'iran_extra', Tahoma, sans-serif)",
+  },
+]
+
+export function resolveProductSingleFontCss(id, isEn = false) {
+  if (isEn) return 'Arial, Helvetica, sans-serif'
+  const hit = PRODUCT_SINGLE_FONTS.find((f) => f.id === id)
+  return (hit || PRODUCT_SINGLE_FONTS[0]).css
+}
+
+export function productFontCss(id, isEn = false) {
+  return resolveProductSingleFontCss(id, isEn)
+}
 
 /**
  * family:
@@ -178,67 +200,94 @@ export const PRODUCT_SINGLE_BLOCK_TOGGLES = [
 ]
 
 export const PRODUCT_SINGLE_COLOR_GROUPS = [
-  { id: 'general', label: 'عمومی' },
+  { id: 'general', label: 'عمومی و پس‌زمینه' },
   { id: 'price', label: 'ردیف قیمت' },
+  { id: 'stock', label: 'موجودی و نشان‌ها' },
   { id: 'actions', label: 'سبد و اکشن‌ها' },
   { id: 'media', label: 'گالری' },
 ]
 
 export const PRODUCT_SINGLE_COLOR_FIELDS = [
-  { key: 'ink_color', label: 'متن اصلی', fallback: '#3f3f3f', group: 'general' },
-  { key: 'muted_color', label: 'متن فرعی', fallback: '#a1a1a1', group: 'general' },
-  { key: 'accent_color', label: 'اکسنت', fallback: '#B38C00', group: 'general' },
+  { key: 'ink_color', label: 'متن اصلی', fallback: '#2B1810', group: 'general' },
+  { key: 'muted_color', label: 'متن فرعی', fallback: '#785946', group: 'general' },
+  { key: 'accent_color', label: 'اکسنت', fallback: '#C97A22', group: 'general' },
   {
     key: 'surface_bg',
-    label: 'پس‌زمینه کلی',
+    label: 'پس‌زمینه کلی کارت',
     fallback: '#ffffff',
     allowTransparent: true,
     group: 'general',
   },
   {
+    key: 'card_border',
+    label: 'حاشیه کارت',
+    fallback: 'rgba(139, 74, 19, 0.16)',
+    group: 'general',
+  },
+  {
+    key: 'line_color',
+    label: 'خطوط جداکننده',
+    fallback: 'rgba(139, 74, 19, 0.16)',
+    group: 'general',
+  },
+  {
     key: 'price_panel_bg',
     label: 'پس‌زمینه باکس قیمت',
-    fallback: '#faf8f3',
+    fallback: '#F5EAD8',
     allowTransparent: true,
     group: 'price',
   },
   {
     key: 'price_panel_border',
     label: 'حاشیه باکس قیمت',
-    fallback: '#e8dfc4',
+    fallback: 'rgba(139, 74, 19, 0.16)',
     group: 'price',
   },
-  { key: 'price_color', label: 'قیمت نهایی', fallback: '#B38C00', group: 'price' },
-  { key: 'price_old_color', label: 'قیمت قبل تخفیف', fallback: '#a1a1a1', group: 'price' },
-  { key: 'price_label_color', label: 'برچسب قیمت', fallback: '#a1a1a1', group: 'price' },
-  { key: 'price_off_bg', label: 'پس‌زمینه نشان تخفیف', fallback: '#B38C00', group: 'price' },
+  { key: 'price_color', label: 'قیمت نهایی', fallback: '#4A2511', group: 'price' },
+  { key: 'price_old_color', label: 'قیمت قبل تخفیف', fallback: '#A38B78', group: 'price' },
+  { key: 'price_label_color', label: 'برچسب قیمت', fallback: '#785946', group: 'price' },
+  { key: 'price_off_bg', label: 'پس‌زمینه نشان تخفیف', fallback: '#C97A22', group: 'price' },
   { key: 'price_off_text', label: 'متن نشان تخفیف', fallback: '#ffffff', group: 'price' },
   {
     key: 'price_total_bg',
     label: 'پس‌زمینه جمع تعداد',
-    fallback: '#fff6e0',
+    fallback: '#F5EAD8',
     allowTransparent: true,
     group: 'price',
   },
   {
     key: 'price_total_border',
     label: 'حاشیه جمع تعداد',
-    fallback: '#e5d4a0',
+    fallback: 'rgba(139, 74, 19, 0.16)',
     group: 'price',
   },
-  { key: 'btn_bg', label: 'پس‌زمینه دکمه سبد', fallback: '#B38C00', allowTransparent: true, group: 'actions' },
+  {
+    key: 'stock_bg',
+    label: 'پس‌زمینه باکس موجودی',
+    fallback: '#F5EAD8',
+    allowTransparent: true,
+    group: 'stock',
+  },
+  {
+    key: 'stock_border',
+    label: 'حاشیه باکس موجودی',
+    fallback: 'rgba(139, 74, 19, 0.16)',
+    group: 'stock',
+  },
+  { key: 'rating_color', label: 'ستاره امتیاز', fallback: '#E8A838', group: 'stock' },
+  { key: 'btn_bg', label: 'پس‌زمینه دکمه سبد', fallback: '#C97A22', allowTransparent: true, group: 'actions' },
   { key: 'btn_text', label: 'متن دکمه سبد', fallback: '#ffffff', group: 'actions' },
-  { key: 'btn_border', label: 'حاشیه دکمه سبد', fallback: '#B38C00', group: 'actions' },
-  { key: 'wish_bg', label: 'پس‌زمینه علاقه', fallback: '#B38C00', allowTransparent: true, group: 'actions' },
+  { key: 'btn_border', label: 'حاشیه دکمه سبد', fallback: '#C97A22', group: 'actions' },
+  { key: 'wish_bg', label: 'پس‌زمینه علاقه', fallback: '#C97A22', allowTransparent: true, group: 'actions' },
   { key: 'wish_color', label: 'آیکن علاقه', fallback: '#ffffff', group: 'actions' },
   { key: 'share_bg', label: 'پس‌زمینه اشتراک', fallback: '#ffffff', allowTransparent: true, group: 'actions' },
-  { key: 'share_color', label: 'آیکن اشتراک', fallback: '#B38C00', group: 'actions' },
-  { key: 'gallery_bg', label: 'پس‌زمینه گالری', fallback: '#eeeeee', allowTransparent: true, group: 'media' },
-  { key: 'thumb_border', label: 'حاشیه بندانگشتی فعال', fallback: '#B38C00', group: 'media' },
+  { key: 'share_color', label: 'آیکن اشتراک', fallback: '#C97A22', group: 'actions' },
+  { key: 'gallery_bg', label: 'پس‌زمینه گالری', fallback: '#F5EAD8', allowTransparent: true, group: 'media' },
+  { key: 'thumb_border', label: 'حاشیه بندانگشتی فعال', fallback: '#C97A22', group: 'media' },
   {
     key: 'cover_overlay',
     label: 'پوشش کاور',
-    fallback: 'rgba(20,16,8,0.45)',
+    fallback: 'rgba(43,24,16,0.45)',
     allowTransparent: true,
     group: 'media',
   },
@@ -250,13 +299,13 @@ export const DEFAULT_PRODUCT_SINGLE_PAGE_SETTINGS = {
   title_size: 'md',
   title_font_size: 28,
   section_max_width: 1140,
-  content_gap: 20,
-  section_radius: 0,
-  section_radius_tl: 0,
-  section_radius_tr: 0,
-  section_radius_br: 0,
-  section_radius_bl: 0,
-  section_pad: 12,
+  content_gap: 16,
+  section_radius: 20,
+  section_radius_tl: 20,
+  section_radius_tr: 20,
+  section_radius_br: 20,
+  section_radius_bl: 20,
+  section_pad: 22,
 
   /* درصد ستون گالری در چیدمان دوستونه (جزئیات = ۱۰۰ − این مقدار) */
   gallery_col_pct: 45,
@@ -264,8 +313,8 @@ export const DEFAULT_PRODUCT_SINGLE_PAGE_SETTINGS = {
   gallery_fit: 'cover',
 
   gallery_ratio: '1_1',
-  gallery_radius: 16,
-  gallery_bg: '#f3f1eb',
+  gallery_radius: 18,
+  gallery_bg: '#F5EAD8',
   image_hover: 'zoom',
   show_thumbs: true,
   thumbs_placement: 'outside',
@@ -273,7 +322,7 @@ export const DEFAULT_PRODUCT_SINGLE_PAGE_SETTINGS = {
   thumbs_size: 56,
   thumbs_gap: 8,
   thumbs_radius: 10,
-  thumb_border: '#B38C00',
+  thumb_border: '#C97A22',
 
   title_font: 'iran_extra',
   body_font: 'iran',
@@ -320,29 +369,34 @@ export const DEFAULT_PRODUCT_SINGLE_PAGE_SETTINGS = {
 
   detail_blocks_order: [...DEFAULT_PRODUCT_SINGLE_DETAIL_BLOCKS_ORDER],
 
-  ink_color: '#3f3f3f',
-  muted_color: '#a1a1a1',
-  accent_color: '#B38C00',
-  price_panel_bg: '#faf8f3',
-  price_panel_border: '#e8dfc4',
-  price_color: '#B38C00',
-  price_old_color: '#a1a1a1',
-  price_label_color: '#a1a1a1',
-  price_off_bg: '#B38C00',
+  ink_color: '#2B1810',
+  muted_color: '#785946',
+  accent_color: '#C97A22',
+  price_panel_bg: '#F5EAD8',
+  price_panel_border: 'rgba(139, 74, 19, 0.16)',
+  price_color: '#4A2511',
+  price_old_color: '#A38B78',
+  price_label_color: '#785946',
+  price_off_bg: '#C97A22',
   price_off_text: '#ffffff',
-  price_total_bg: '#fff6e0',
-  price_total_border: '#e5d4a0',
+  price_total_bg: '#F5EAD8',
+  price_total_border: 'rgba(139, 74, 19, 0.16)',
   surface_bg: '#ffffff',
-  gallery_bg: '#eeeeee',
-  thumb_border: '#B38C00',
-  btn_bg: '#B38C00',
+  card_border: 'rgba(139, 74, 19, 0.16)',
+  line_color: 'rgba(139, 74, 19, 0.16)',
+  stock_bg: '#F5EAD8',
+  stock_border: 'rgba(139, 74, 19, 0.16)',
+  rating_color: '#E8A838',
+  gallery_bg: '#F5EAD8',
+  thumb_border: '#C97A22',
+  btn_bg: '#C97A22',
   btn_text: '#ffffff',
-  btn_border: '#B38C00',
-  wish_bg: '#B38C00',
+  btn_border: '#C97A22',
+  wish_bg: '#C97A22',
   wish_color: '#ffffff',
   share_bg: '#ffffff',
-  share_color: '#B38C00',
-  cover_overlay: 'rgba(20,16,8,0.45)',
+  share_color: '#C97A22',
+  cover_overlay: 'rgba(43,24,16,0.45)',
 }
 
 export function productSingleCompositionMeta(id) {
@@ -400,13 +454,14 @@ function skeletonPatchFor(id) {
       show_rating: true,
       show_breadcrumb: true,
       cta_style: 'solid',
-      content_gap: 20,
+      content_gap: 16,
       section_max_width: 1140,
-      section_radius: 0,
-      section_radius_tl: 0,
-      section_radius_tr: 0,
-      section_radius_br: 0,
-      section_radius_bl: 0,
+      section_radius: 20,
+      section_radius_tl: 20,
+      section_radius_tr: 20,
+      section_radius_br: 20,
+      section_radius_bl: 20,
+      section_pad: 22,
     },
     classic: {
       ...base,
@@ -489,6 +544,7 @@ function colorStr(v) {
   if (s.toLowerCase() === 'transparent') return 'transparent'
   if (/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(s)) return s
   if (/^(rgb|hsl)a?\(/i.test(s)) return s
+  if (/^color-mix\(/i.test(s)) return s
   return ''
 }
 
@@ -507,9 +563,70 @@ function pickId(list, value, fallback) {
   return ids.has(value) ? value : fallback
 }
 
-export function normalizeProductSinglePageSettings(raw = {}) {
+export function productSingleColorsFromTheme(theme) {
+  const normalized = normalizePageContentTheme(theme)
+  const c = normalized?.colors
+  if (!c) return null
+  const ink = c.ink || '#2B1810'
+  const muted = c.muted || c.soft || '#785946'
+  const accent = c.accent || '#C97A22'
+  const card = c.card_bg || '#FFFFFF'
+  const wash = c.wash || c.chip_bg || '#F5EAD8'
+  const line = c.line || 'rgba(139, 74, 19, 0.16)'
+  const ctaBg = c.cta_bg || accent
+  const ctaText = c.cta_text || '#FFFFFF'
+  const accent2 = c.accent_2 || ink
+  return {
+    ink_color: ink,
+    muted_color: muted,
+    accent_color: accent,
+    surface_bg: card,
+    card_border: line,
+    line_color: line,
+    gallery_bg: wash,
+    price_panel_bg: wash,
+    price_panel_border: line,
+    price_color: accent2,
+    price_old_color: muted,
+    price_label_color: muted,
+    price_off_bg: accent,
+    price_off_text: ctaText,
+    price_total_bg: wash,
+    price_total_border: line,
+    stock_bg: wash,
+    stock_border: line,
+    rating_color: c.mint || accent,
+    btn_bg: ctaBg,
+    btn_text: ctaText,
+    btn_border: ctaBg,
+    wish_bg: ctaBg,
+    wish_color: ctaText,
+    share_bg: card,
+    share_color: accent,
+    thumb_border: accent,
+  }
+}
+
+function applyProductSingleThemeFallbacks(raw, theme) {
+  const src = raw && typeof raw === 'object' ? { ...raw } : {}
+  if (!src.ink_color && src.title_color) src.ink_color = src.title_color
+  const mapped = productSingleColorsFromTheme(theme)
+  if (!mapped) return src
+  Object.keys(mapped).forEach((key) => {
+    const hasRaw =
+      raw &&
+      typeof raw === 'object' &&
+      Object.prototype.hasOwnProperty.call(raw, key) &&
+      String(raw[key] ?? '').trim() !== ''
+    if (!hasRaw) src[key] = mapped[key]
+  })
+  return src
+}
+
+export function normalizeProductSinglePageSettings(raw = {}, theme = null) {
   const d = DEFAULT_PRODUCT_SINGLE_PAGE_SETTINGS
-  const s = { ...d, ...(raw || {}) }
+  const themed = applyProductSingleThemeFallbacks(raw, theme)
+  const s = { ...d, ...themed }
 
   s.layout = pickId(PRODUCT_SINGLE_COMPOSITIONS, s.layout, d.layout)
   s.skeleton_id = pickId(PRODUCT_SINGLE_COMPOSITIONS, s.skeleton_id, s.layout)
@@ -591,8 +708,8 @@ export function normalizeProductSinglePageSettings(raw = {}) {
   return s
 }
 
-export function productSingleCssVars(settings) {
-  const s = normalizeProductSinglePageSettings(settings)
+export function productSingleCssVars(settings, isEn = false, theme = null) {
+  const s = normalizeProductSinglePageSettings(settings, theme)
   const ratioMap = {
     '1_1': '1 / 1',
     '5_4': '5 / 4',
@@ -608,6 +725,12 @@ export function productSingleCssVars(settings) {
     '--pdp-ink': s.ink_color,
     '--pdp-muted': s.muted_color,
     '--pdp-accent': s.accent_color,
+    '--pdp-border': s.card_border,
+    '--pdp-line': s.line_color,
+    '--pdp-stock-bg':
+      !s.stock_bg || s.stock_bg === 'transparent' ? 'transparent' : s.stock_bg,
+    '--pdp-stock-border': s.stock_border,
+    '--pdp-rating': s.rating_color,
     '--pdp-price': s.price_color,
     '--pdp-price-old': s.price_old_color,
     '--pdp-price-label': s.price_label_color,
@@ -662,10 +785,10 @@ export function productSingleCssVars(settings) {
     '--pdp-thumb-size': `${s.thumbs_size}px`,
     '--pdp-thumb-gap': `${s.thumbs_gap}px`,
     '--pdp-thumb-radius': `${s.thumbs_radius}px`,
-    '--pdp-title-font': shopFontCss(s.title_font),
-    '--pdp-body-font': shopFontCss(s.body_font),
-    '--pdp-price-font': shopFontCss(s.price_font),
-    '--pdp-btn-font': shopFontCss(s.btn_font),
+    '--pdp-title-font': resolveProductSingleFontCss(s.title_font, isEn),
+    '--pdp-body-font': resolveProductSingleFontCss(s.body_font, isEn),
+    '--pdp-price-font': resolveProductSingleFontCss(s.price_font, isEn),
+    '--pdp-btn-font': resolveProductSingleFontCss(s.btn_font, isEn),
   }
 }
 
@@ -681,7 +804,7 @@ export function findProductArticleWidgetSettings(layout) {
     for (const col of row.columns || []) {
       for (const w of col.widgets || []) {
         if (w?.type === 'product_article') {
-          return normalizeProductSinglePageSettings(w.settings || {})
+          return w.settings && typeof w.settings === 'object' ? w.settings : {}
         }
       }
     }

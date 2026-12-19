@@ -17,7 +17,9 @@ import styles from './HeroSliderAdmin.module.css'
 
 const emptyForm = {
   title: '',
+  title_en: '',
   description: '',
+  description_en: '',
   link: '',
   image_url: '',
   sort_order: 100,
@@ -54,8 +56,10 @@ export default function HeroSliderAdminPage() {
     subtitle: 'Banner slides shown at the top of the site',
     add: 'New slide',
     edit: 'Edit slide',
-    slideTitle: 'Title',
-    description: 'Description',
+    slideTitle: 'Title (FA)',
+    slideTitleEn: 'Title (EN)',
+    description: 'Description (FA)',
+    descriptionEn: 'Description (EN)',
     link: 'Link',
     image: 'Image',
     imageUrl: 'Image URL (optional)',
@@ -73,20 +77,25 @@ export default function HeroSliderAdminPage() {
     confirmDelete: 'Delete this slide?',
     accessDenied: 'Access denied',
     needManager: 'Only managers and staff can manage hero slides',
-    hint: 'Active slides rotate in the site hero banner.',
-    placeholderTitle: 'Slide title...',
-    placeholderDesc: 'Short description...',
-    placeholderLink: '/jobs',
+    hint: 'Active slides rotate in the site hero banner. Fill both FA and EN texts for bilingual display.',
+    placeholderTitle: 'Persian slide title...',
+    placeholderTitleEn: 'English slide title...',
+    placeholderDesc: 'Short Persian description...',
+    placeholderDescEn: 'Short English description...',
+    placeholderLink: '/shop',
     placeholderImageUrl: '/images/bg01.png or https://...',
     clearFile: 'Clear file',
     needImage: 'Upload an image or enter an image URL',
+    needTitle: 'Persian title is required',
   } : {
     title: 'اسلایدهای هیرو',
     subtitle: 'بنرهای اسلایدر بالای سایت',
     add: 'اسلاید جدید',
     edit: 'ویرایش اسلاید',
-    slideTitle: 'عنوان',
-    description: 'توضیحات',
+    slideTitle: 'عنوان فارسی',
+    slideTitleEn: 'عنوان انگلیسی',
+    description: 'توضیحات فارسی',
+    descriptionEn: 'توضیحات انگلیسی',
     link: 'لینک',
     image: 'تصویر',
     imageUrl: 'آدرس تصویر (اختیاری)',
@@ -104,13 +113,16 @@ export default function HeroSliderAdminPage() {
     confirmDelete: 'آیا از حذف این اسلاید اطمینان دارید؟',
     accessDenied: 'دسترسی محدود',
     needManager: 'مدیریت اسلایدر فقط برای مدیر و staff است',
-    hint: 'اسلایدهای فعال به‌صورت چرخشی در بنر بالای سایت نمایش داده می‌شوند.',
-    placeholderTitle: 'عنوان اسلاید...',
-    placeholderDesc: 'توضیح کوتاه...',
-    placeholderLink: '/jobs',
+    hint: 'اسلایدهای فعال به‌صورت چرخشی در بنر بالای سایت نمایش داده می‌شوند. برای نمایش دوزبانه هر دو عنوان فارسی و انگلیسی را پر کنید.',
+    placeholderTitle: 'عنوان فارسی اسلاید...',
+    placeholderTitleEn: 'English slide title...',
+    placeholderDesc: 'توضیح کوتاه فارسی...',
+    placeholderDescEn: 'Short English description...',
+    placeholderLink: '/shop',
     placeholderImageUrl: '/images/bg01.png یا https://...',
     clearFile: 'حذف فایل',
     needImage: 'یک تصویر آپلود کنید یا آدرس تصویر وارد کنید',
+    needTitle: 'عنوان فارسی الزامی است',
   }
 
   const localPreview = useMemo(() => {
@@ -175,7 +187,9 @@ export default function HeroSliderAdminPage() {
     setImageFile(null)
     setForm({
       title: item.title || '',
+      title_en: item.title_en || '',
       description: item.description || '',
+      description_en: item.description_en || '',
       link: item.link || '',
       image_url: item.image_url || '',
       sort_order: item.sort_order ?? 100,
@@ -202,7 +216,7 @@ export default function HeroSliderAdminPage() {
     e.preventDefault()
     setFormError(null)
     if (!form.title.trim()) {
-      setFormError(language === 'en' ? 'Title is required' : 'عنوان الزامی است')
+      setFormError(t.needTitle)
       return
     }
     const hasExistingImage = !!(editing && (editing.image || editing.image_url || editing.image_display))
@@ -214,7 +228,9 @@ export default function HeroSliderAdminPage() {
       setSaving(true)
       const fd = new FormData()
       fd.append('title', form.title.trim())
+      fd.append('title_en', form.title_en.trim())
       fd.append('description', form.description.trim())
+      fd.append('description_en', form.description_en.trim())
       fd.append('link', form.link.trim())
       fd.append('image_url', form.image_url.trim())
       fd.append('sort_order', String(Number(form.sort_order) || 100))
@@ -359,7 +375,13 @@ export default function HeroSliderAdminPage() {
                     <td>
                       <div className={styles.titleCell}>
                         <strong>{item.title}</strong>
+                        {item.title_en ? (
+                          <span dir="ltr" lang="en">{item.title_en}</span>
+                        ) : null}
                         {item.description ? <span>{item.description}</span> : null}
+                        {item.description_en ? (
+                          <span dir="ltr" lang="en">{item.description_en}</span>
+                        ) : null}
                       </div>
                     </td>
                     <td><span className={styles.codeBadge}>{item.sort_order}</span></td>
@@ -424,6 +446,19 @@ export default function HeroSliderAdminPage() {
                     placeholder={t.placeholderTitle}
                     maxLength={200}
                     required
+                    dir="rtl"
+                    lang="fa"
+                  />
+                </div>
+                <div className={styles.formGroup}>
+                  <label>{t.slideTitleEn}</label>
+                  <input
+                    value={form.title_en}
+                    onChange={(e) => setForm({ ...form, title_en: e.target.value })}
+                    placeholder={t.placeholderTitleEn}
+                    maxLength={200}
+                    dir="ltr"
+                    lang="en"
                   />
                 </div>
                 <div className={styles.formGroup}>
@@ -434,6 +469,20 @@ export default function HeroSliderAdminPage() {
                     placeholder={t.placeholderDesc}
                     rows={2}
                     maxLength={400}
+                    dir="rtl"
+                    lang="fa"
+                  />
+                </div>
+                <div className={styles.formGroup}>
+                  <label>{t.descriptionEn}</label>
+                  <textarea
+                    value={form.description_en}
+                    onChange={(e) => setForm({ ...form, description_en: e.target.value })}
+                    placeholder={t.placeholderDescEn}
+                    rows={2}
+                    maxLength={400}
+                    dir="ltr"
+                    lang="en"
                   />
                 </div>
                 <div className={styles.formGroup}>

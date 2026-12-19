@@ -725,6 +725,9 @@ export const SHOP_SEARCH_SHARED_ROOT_KEYS = new Set([
   'show_on_mobile',
   'show_on_desktop',
   'results_href',
+  'placeholder_en',
+  'hint_en',
+  'submit_label_en',
 ])
 
 export const DEFAULT_SHOP_SEARCH_SETTINGS = {
@@ -737,8 +740,11 @@ export const DEFAULT_SHOP_SEARCH_SETTINGS = {
   shadow: true,
   border_width: 1,
   placeholder: 'جستجوی محصول، برند، دسته…',
+  placeholder_en: 'Search products, brands, categories…',
   hint: '',
+  hint_en: '',
   submit_label: 'جستجو',
+  submit_label_en: 'Search',
   submit_mode: 'label',
   results_href: '/shop',
   show_icon: true,
@@ -803,6 +809,7 @@ export const DEFAULT_SHOP_SEARCH_MOBILE = {
   margin_right: 12,
   margin_bottom: 0,
   margin_left: 12,
+  // متن انگلیسی روی ریشهٔ مشترک نگه‌داری می‌شود (SHARED_ROOT_KEYS)
 }
 
 /** همهٔ ویجت‌های فروشگاه با پنل تنظیمات */
@@ -842,7 +849,9 @@ export const DEFAULT_SHOP_WIDGET_SETTINGS = {
   show_more_link: true,
   more_href: '/shop',
   more_label: 'همه',
+  more_label_en: 'All',
   title_text: '',
+  title_text_en: '',
   limit: 8,
   offset: 0,
   display_mode: 'card',
@@ -1094,9 +1103,16 @@ export function normalizeShopWidgetSettings(raw = {}, type = 'featured_products'
 
   s.more_href = String(s.more_href || d.more_href)
   s.more_label = String(s.more_label || d.more_label)
+  s.more_label_en = String(
+    s.more_label_en != null && s.more_label_en !== ''
+      ? s.more_label_en
+      : d.more_label_en || '',
+  ).trim()
   s.title_text = String(s.title_text || '')
+  s.title_text_en = String(s.title_text_en || '').trim()
   s.category_id = String(s.category_id || '')
   s.category_title = String(s.category_title || '')
+  s.category_title_en = String(s.category_title_en || '').trim()
   SHOP_COLOR_FIELDS.forEach(({ key, fallback }) => {
     const v = s[key]
     // surface_bg جدا نرمال می‌شود
@@ -1223,6 +1239,7 @@ export function normalizeShopWidgetSettings(raw = {}, type = 'featured_products'
     const sideDefaults = {
       ...getShopSideRowGoldPatch(),
       title_text: 'محصولات مشابه',
+      title_text_en: 'Similar products',
       limit: 8,
       show_more_link: false,
       show_title: true,
@@ -1415,6 +1432,17 @@ function coerceShopSearchSettings(merged, rawRoot = {}) {
     s[k] = String(merged[k] !== undefined ? merged[k] : d[k] ?? '').trim()
     if (k === 'submit_label' && !s[k]) s[k] = d.submit_label
     if (k === 'placeholder' && !s[k]) s[k] = d.placeholder
+  })
+
+  ;['placeholder_en', 'hint_en', 'submit_label_en'].forEach((k) => {
+    const fromRoot = rawRoot[k]
+    const fromMerged = merged[k]
+    s[k] = String(
+      (fromRoot !== undefined ? fromRoot : fromMerged !== undefined ? fromMerged : d[k]) ||
+        '',
+    ).trim()
+    if (k === 'submit_label_en' && !s[k]) s[k] = d.submit_label_en
+    if (k === 'placeholder_en' && !s[k]) s[k] = d.placeholder_en
   })
 
   ;[

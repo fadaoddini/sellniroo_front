@@ -710,6 +710,9 @@ export default function WidgetShopSettings({
 
         {pdpTab === 'type' ? (
           <>
+            <p className={styles.wsHint}>
+              فارسی از ایران / ایران بولد / ایران اکسترا؛ انگلیسی همیشه Arial
+            </p>
             <Section title="فونت عنوان">
               <Seg
                 options={PRODUCT_SINGLE_FONTS}
@@ -847,8 +850,9 @@ export default function WidgetShopSettings({
         {pdpTab === 'colors' ? (
           <>
             <p className={styles.wsHint}>
-              برای پس‌زمینه کلی دکمه «شفاف» را بزنید. رنگ باکس قیمت را از بخش
-              «ردیف قیمت» کاستوم کنید.
+              پس‌زمینه کارت، گالری، قیمت و موجودی را جداگانه تنظیم کنید. برای
+              پس‌زمینه شفاف دکمه «شفاف» را بزنید. رنگ‌های ذخیره‌نشده با تم صفحه
+              هماهنگ می‌شوند.
             </p>
             {PRODUCT_SINGLE_COLOR_GROUPS.map((group) => {
               const fields = PRODUCT_SINGLE_COLOR_FIELDS.filter(
@@ -1015,11 +1019,23 @@ export default function WidgetShopSettings({
             label="نمایش عنوان"
           />
           <label className={styles.wsField}>
-            <span>متن عنوان</span>
+            <span>متن عنوان فارسی</span>
             <input
               value={settings.title_text}
               placeholder={variant.title || ''}
               onChange={(e) => patch('title_text', e.target.value)}
+              dir="rtl"
+              lang="fa"
+            />
+          </label>
+          <label className={styles.wsField}>
+            <span>متن عنوان انگلیسی</span>
+            <input
+              value={settings.title_text_en || ''}
+              placeholder="English title..."
+              onChange={(e) => patch('title_text_en', e.target.value)}
+              dir="ltr"
+              lang="en"
             />
           </label>
           {settings.show_title ? (
@@ -1081,10 +1097,22 @@ export default function WidgetShopSettings({
           {settings.show_more_link ? (
             <>
               <label className={styles.wsField}>
-                <span>متن لینک</span>
+                <span>متن لینک فارسی</span>
                 <input
                   value={settings.more_label}
                   onChange={(e) => patch('more_label', e.target.value)}
+                  dir="rtl"
+                  lang="fa"
+                />
+              </label>
+              <label className={styles.wsField}>
+                <span>متن لینک انگلیسی</span>
+                <input
+                  value={settings.more_label_en || ''}
+                  onChange={(e) => patch('more_label_en', e.target.value)}
+                  placeholder="All products"
+                  dir="ltr"
+                  lang="en"
                 />
               </label>
               <label className={styles.wsField}>

@@ -331,7 +331,12 @@ export default function AdminSettingsPage() {
                         className={`${styles.modulePagesItem} ${
                           on ? styles.modulePagesItemOn : ''
                         }`}
-                        onClick={() => setPageKey(p.key)}
+                        onClick={() => {
+                          setPageKey(p.key)
+                          router.replace(
+                            `/adminsettings?tab=pages&page=${p.key}`,
+                          )
+                        }}
                       >
                         <strong>{p.label}</strong>
                         <small dir="ltr">{p.path}</small>
@@ -347,7 +352,10 @@ export default function AdminSettingsPage() {
                     {activePage.desc || ''} — هدر و منو را با سوییچ بالای بوم
                     روشن کنید تا از تب‌های «هدر بالا» و «منوی بالا» بیایند. بعد
                     از ذخیره روی{' '}
-                    <Link href={activePage.path} target="_blank">
+                    <Link
+                      href={activePage.previewPath || activePage.path}
+                      target="_blank"
+                    >
                       {activePage.path}
                     </Link>{' '}
                     اعمال می‌شود.

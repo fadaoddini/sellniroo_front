@@ -142,11 +142,13 @@ export const NAV_VIEWPORT_KEYS = [
   'show_menu_items',
   'show_menu_icons',
   'show_date',
+  'show_lang',
   'underline',
   'profile_mode',
   'avatar_shape',
   'guest_visible',
   'guest_label',
+  'guest_label_en',
   'guest_icon',
   'guest_href',
   'show_cart',
@@ -240,6 +242,8 @@ export const DEFAULT_NAV_WIDGET_SETTINGS = {
   show_menu_items: true,
   show_menu_icons: true,
   show_date: true,
+  /** انتخابگر زبان فارسی/انگلیسی روی نوار خبر فوری */
+  show_lang: false,
   underline: false,
   show_on_mobile: true,
   show_on_desktop: true,
@@ -247,6 +251,7 @@ export const DEFAULT_NAV_WIDGET_SETTINGS = {
   avatar_shape: 'circle',
   guest_visible: true,
   guest_label: 'ورود',
+  guest_label_en: 'Login',
   guest_icon: 'LogIn',
   guest_href: '/login',
   show_cart: true,
@@ -429,6 +434,7 @@ function coerceNavSettings(merged, rawRoot = {}) {
   s.show_menu_icons =
     merged.show_menu_icons === undefined ? true : !!merged.show_menu_icons
   s.show_date = merged.show_date === undefined ? true : !!merged.show_date
+  s.show_lang = !!merged.show_lang
   s.underline = !!merged.underline
   s.sticky = merged.sticky === undefined ? true : !!merged.sticky
   s.shadow = merged.shadow === undefined ? true : !!merged.shadow
@@ -465,6 +471,8 @@ function coerceNavSettings(merged, rawRoot = {}) {
   )
   s.guest_visible = s.guest_visible !== false
   s.guest_label = String(s.guest_label || 'ورود').trim() || 'ورود'
+  s.guest_label_en =
+    String(s.guest_label_en || 'Login').trim() || 'Login'
   s.guest_icon = String(s.guest_icon || 'LogIn').trim() || 'LogIn'
   s.guest_href = String(s.guest_href || '/login').trim() || '/login'
 

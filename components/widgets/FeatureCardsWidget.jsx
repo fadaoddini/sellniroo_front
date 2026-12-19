@@ -27,6 +27,7 @@ import {
   Users,
   Video,
 } from 'lucide-react'
+import { useLanguage } from '@/contexts/LanguageContext'
 import {
   featureCardsCssVars,
   normalizeFeatureCardsSettings,
@@ -59,6 +60,13 @@ const ICONS = {
   Video,
 }
 
+const pickText = (fa, en, language) => {
+  const a = String(fa || '').trim()
+  const b = String(en || '').trim()
+  if (String(language || '').toLowerCase().startsWith('en')) return b || a
+  return a || b
+}
+
 function IconBadge({ name, show }) {
   if (!show) return null
   const Comp = ICONS[name] || Package
@@ -74,10 +82,10 @@ function CardInner({ item, showIcons, showCta }) {
     <>
       <IconBadge name={item.icon} show={showIcons} />
       <div className={styles.cardBody}>
-        <h3>{item.title}</h3>
-        {item.desc ? <p>{item.desc}</p> : null}
-        {showCta && item.href && item.cta ? (
-          <span className={styles.cardCta}>{item.cta}</span>
+        <h3>{item.displayTitle}</h3>
+        {item.displayDesc ? <p>{item.displayDesc}</p> : null}
+        {showCta && item.href && item.displayCta ? (
+          <span className={styles.cardCta}>{item.displayCta}</span>
         ) : null}
       </div>
     </>
@@ -85,6 +93,8 @@ function CardInner({ item, showIcons, showCta }) {
 }
 
 export default function FeatureCardsWidget({ settings: raw = {} }) {
+  const { language, dir } = useLanguage()
+  const isEn = language === 'en'
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
@@ -99,6 +109,20 @@ export default function FeatureCardsWidget({ settings: raw = {} }) {
   const cfg = useMemo(() => normalizeFeatureCardsSettings(raw), [raw])
   const cssVars = useMemo(() => featureCardsCssVars(cfg), [cfg])
 
+  const eyebrow = pickText(cfg.eyebrow, cfg.eyebrow_en, language)
+  const title = pickText(cfg.title, cfg.title_en, language)
+  const subtitle = pickText(cfg.subtitle, cfg.subtitle_en, language)
+  const items = useMemo(
+    () =>
+      cfg.items.map((item) => ({
+        ...item,
+        displayTitle: pickText(item.title, item.title_en, language),
+        displayDesc: pickText(item.desc, item.desc_en, language),
+        displayCta: pickText(item.cta, item.cta_en, language),
+      })),
+    [cfg.items, language],
+  )
+
   if ((isMobile && !cfg.show_on_mobile) || (!isMobile && !cfg.show_on_desktop)) {
     return null
   }
@@ -110,25 +134,26 @@ export default function FeatureCardsWidget({ settings: raw = {} }) {
     <section
       className={`${styles.shell} ${cfg.section_full ? styles.shellFull : ''}`}
       style={cssVars}
-      dir="rtl"
+      dir={dir}
+      lang={isEn ? 'en' : 'fa'}
     >
       <div className={styles.inner}>
         <header className={`${styles.head} ${headAlignClass}`}>
-          {cfg.show_eyebrow && cfg.eyebrow ? (
-            <span className={styles.eyebrow}>{cfg.eyebrow}</span>
+          {cfg.show_eyebrow && eyebrow ? (
+            <span className={styles.eyebrow}>{eyebrow}</span>
           ) : null}
-          {cfg.show_title && cfg.title ? (
-            <h2 className={styles.title}>{cfg.title}</h2>
+          {cfg.show_title && title ? (
+            <h2 className={styles.title}>{title}</h2>
           ) : null}
-          {cfg.show_subtitle && cfg.subtitle ? (
-            <p className={styles.subtitle}>{cfg.subtitle}</p>
+          {cfg.show_subtitle && subtitle ? (
+            <p className={styles.subtitle}>{subtitle}</p>
           ) : null}
         </header>
         <div className={styles.grid}>
-          {cfg.items.map((item, idx) =>
+          {items.map((item, idx) =>
             item.href ? (
               <Link
-                key={`${item.title}-${idx}`}
+                key={`${item.displayTitle}-${idx}`}
                 href={item.href}
                 className={`${styles.card} ${styles.cardLink}`}
               >
@@ -139,7 +164,10 @@ export default function FeatureCardsWidget({ settings: raw = {} }) {
                 />
               </Link>
             ) : (
-              <article key={`${item.title}-${idx}`} className={styles.card}>
+              <article
+                key={`${item.displayTitle}-${idx}`}
+                className={styles.card}
+              >
                 <CardInner
                   item={item}
                   showIcons={cfg.show_icons}

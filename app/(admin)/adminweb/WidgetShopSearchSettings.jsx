@@ -448,21 +448,48 @@ export default function WidgetShopSearchSettings({ settings: raw, onChange }) {
       </Accordion>
 
       <Accordion id="content" title="متن و رفتار" openId={openId} setOpenId={setOpenId}>
+        <p className={styles.wsHint}>
+          متن فارسی می‌تواند برای دسکتاپ/موبایل جدا باشد؛ متن انگلیسی مشترک است.
+        </p>
         <div className={styles.wsFieldStack}>
           <label className={styles.wsField}>
-            <span>متن جایگزین</span>
+            <span>متن جایگزین فارسی</span>
             <input
               value={settings.placeholder}
               onChange={(e) => patch('placeholder', e.target.value)}
               placeholder="جستجوی محصول، برند، دسته…"
+              dir="rtl"
+              lang="fa"
             />
           </label>
           <label className={styles.wsField}>
-            <span>راهنمای زیر نوار</span>
+            <span>متن جایگزین انگلیسی</span>
+            <input
+              value={settings.placeholder_en || ''}
+              onChange={(e) => patch('placeholder_en', e.target.value)}
+              placeholder="Search products, brands, categories…"
+              dir="ltr"
+              lang="en"
+            />
+          </label>
+          <label className={styles.wsField}>
+            <span>راهنمای زیر نوار (فارسی)</span>
             <input
               value={settings.hint}
               onChange={(e) => patch('hint', e.target.value)}
               placeholder="مثلاً برند · دسته · کد کالا"
+              dir="rtl"
+              lang="fa"
+            />
+          </label>
+          <label className={styles.wsField}>
+            <span>راهنمای زیر نوار (انگلیسی)</span>
+            <input
+              value={settings.hint_en || ''}
+              onChange={(e) => patch('hint_en', e.target.value)}
+              placeholder="e.g. brand · category · SKU"
+              dir="ltr"
+              lang="en"
             />
           </label>
           <label className={styles.wsField}>
@@ -484,14 +511,28 @@ export default function WidgetShopSearchSettings({ settings: raw, onChange }) {
           onChange={(v) => patch('submit_mode', v)}
         />
         {settings.submit_mode === 'label' || settings.submit_mode === 'both' ? (
-          <label className={styles.wsField} style={{ marginTop: 8 }}>
-            <span>متن دکمه</span>
-            <input
-              value={settings.submit_label}
-              onChange={(e) => patch('submit_label', e.target.value)}
-              placeholder="جستجو"
-            />
-          </label>
+          <>
+            <label className={styles.wsField} style={{ marginTop: 8 }}>
+              <span>متن دکمه فارسی</span>
+              <input
+                value={settings.submit_label}
+                onChange={(e) => patch('submit_label', e.target.value)}
+                placeholder="جستجو"
+                dir="rtl"
+                lang="fa"
+              />
+            </label>
+            <label className={styles.wsField}>
+              <span>متن دکمه انگلیسی</span>
+              <input
+                value={settings.submit_label_en || ''}
+                onChange={(e) => patch('submit_label_en', e.target.value)}
+                placeholder="Search"
+                dir="ltr"
+                lang="en"
+              />
+            </label>
+          </>
         ) : null}
         <div className={styles.wsStack} style={{ marginTop: 6 }}>
           <Toggle

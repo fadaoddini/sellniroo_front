@@ -447,9 +447,18 @@ export default function WidgetSiteTopNavSettings({
             {settings.show_cta ? (
               <Section title="CTA">
                 <TextField
-                  label="متن"
+                  label="متن فارسی"
                   value={settings.cta_label}
                   onChange={(v) => patch('cta_label', v)}
+                  placeholder="مثلاً ورود به سامانه"
+                  dir="rtl"
+                />
+                <TextField
+                  label="متن انگلیسی"
+                  value={settings.cta_label_en}
+                  onChange={(v) => patch('cta_label_en', v)}
+                  placeholder="e.g. Sign in"
+                  dir="ltr"
                 />
                 <TextField
                   label="لینک"
@@ -931,9 +940,18 @@ export default function WidgetSiteTopNavSettings({
             {rawSettings.guest_visible !== false ? (
               <Section title="مهمان">
                 <TextField
-                  label="متن"
+                  label="متن فارسی"
                   value={rawSettings.guest_label || ''}
                   onChange={(v) => patch('guest_label', v)}
+                  placeholder="ورود"
+                  dir="rtl"
+                />
+                <TextField
+                  label="متن انگلیسی"
+                  value={rawSettings.guest_label_en || ''}
+                  onChange={(v) => patch('guest_label_en', v)}
+                  placeholder="Login"
+                  dir="ltr"
                 />
                 <TextField
                   label="لینک"

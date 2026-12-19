@@ -26,6 +26,8 @@ import {
 } from '@/services/siteModules'
 import {
   DEFAULT_NEWS_SINGLE_PAGE_SETTINGS,
+  NEWS_SINGLE_FONTS,
+  NEWS_SINGLE_FONT_FIELDS,
   NEWS_SINGLE_GALLERY_RATIOS,
   NEWS_SINGLE_META_STYLES,
   NEWS_SINGLE_META_PLACEMENTS,
@@ -118,7 +120,7 @@ export default function NewsSingleAdminPage() {
           returnHome: 'صفحه اصلی',
           saved: 'تنظیمات ذخیره شد',
           saveError: 'ذخیره ناموفق بود',
-          hint: 'قالب بدنه و بج از اینجا؛ هدر/منو/ستون‌ها فقط از /adminnews (ظاهر قدیمی سایت حذف شده).',
+          hint: 'تنظیمات ویجت سینگل مجله از اینجا؛ مطالب مرتبط ویجت جدا در چیدمان سینگل است.',
         }
 
   const load = useCallback(async () => {
@@ -361,6 +363,28 @@ export default function NewsSingleAdminPage() {
                     dir="ltr"
                   />
                 </label>
+              <p className={styles.labelMuted} style={{ marginTop: '1rem' }}>
+                فونت بخش‌ها — فارسی از ایران / ایران بولد / ایران اکسترا؛ انگلیسی همیشه Arial
+              </p>
+              {NEWS_SINGLE_FONT_FIELDS.map((field) => (
+                <div key={field.key} style={{ marginBottom: '0.65rem' }}>
+                  <p className={styles.labelMuted}>{field.label}</p>
+                  <div className={styles.segRow}>
+                    {NEWS_SINGLE_FONTS.map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        className={`${styles.segBtn} ${
+                          form[field.key] === o.id ? styles.segBtnOn : ''
+                        }`}
+                        onClick={() => patch(field.key, o.id)}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
                 <label className={styles.field}>
                   <span>اندازه عنوان (px)</span>
                   <input

@@ -45,6 +45,7 @@ const SKIP_TYPES = new Set([
   'rebo_cloud_order',
   'rebo_closing',
   'news_article',
+  'news_related',
   'news_page',
   'job_article',
   'product_article',

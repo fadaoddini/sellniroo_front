@@ -248,6 +248,17 @@
 .table tbody tr:hover { background: #fff8e8; }
 .rowInactive { opacity: 0.58; }
 
+.enCell {
+  display: inline-block;
+  max-width: 280px;
+  color: var(--muted, #785946);
+  font-size: 12px;
+  line-height: 1.45;
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: plaintext;
+}
+
 .codeBadge {
   display: inline-block;
   background: #fff3c4;

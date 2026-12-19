@@ -19,18 +19,29 @@ import {
   magazineCardCssVars,
   normalizeNewsMagazineSettings,
 } from '@/config/newsWidgetSettings'
+import { useLanguage } from '@/contexts/LanguageContext'
 import styles from '@/components/News/News.module.css'
 
-function flattenCategories(nodes, depth = 0, out = []) {
+const pickText = (fa, en, language, fallbackFa = '', fallbackEn = '') => {
+  const a = String(fa || '').trim()
+  const b = String(en || '').trim()
+  if (String(language || '').toLowerCase().startsWith('en')) {
+    return b || a || fallbackEn || fallbackFa
+  }
+  return a || b || fallbackFa || fallbackEn
+}
+
+function flattenCategories(nodes, depth = 0, out = [], language = 'fa') {
   ;(nodes || []).forEach((n) => {
     if (!n?.slug) return
+    const label = pickText(n.name, n.name_en, language, n.name || n.slug)
     out.push({
       slug: n.slug,
-      name: `${depth ? `${'— '.repeat(depth)}` : ''}${n.name}`,
+      name: `${depth ? `${'— '.repeat(depth)}` : ''}${label}`,
       news_count: n.news_count,
     })
     if (Array.isArray(n.children) && n.children.length) {
-      flattenCategories(n.children, depth + 1, out)
+      flattenCategories(n.children, depth + 1, out, language)
     }
   })
   return out
@@ -45,6 +56,8 @@ const COL_CLASS = {
 
 export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
   const settings = normalizeNewsMagazineSettings(rawSettings)
+  const { language, dir } = useLanguage()
+  const isEn = String(language || '').toLowerCase().startsWith('en')
   const rootRef = useRef(null)
 
   const [news, setNews] = useState([])
@@ -58,7 +71,7 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
   const [selectedCategory, setSelectedCategory] = useState(
     settings.category_slug || 'all'
   )
-  const [categories, setCategories] = useState([])
+  const [categoriesRaw, setCategoriesRaw] = useState([])
   const [loadingCategories, setLoadingCategories] = useState(true)
 
   const perPage = settings.per_page
@@ -66,6 +79,60 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
   const cardStyle = settings.card_style
   const paginationStyle = settings.pagination_style
   const paginationPosition = settings.pagination_position
+
+  const ui = useMemo(
+    () => ({
+      title: pickText(
+        settings.title,
+        settings.title_en,
+        language,
+        'مجله',
+        'Magazine'
+      ),
+      searchPlaceholder: pickText(
+        settings.search_placeholder,
+        settings.search_placeholder_en,
+        language,
+        'جستجو در محتوا...',
+        'Search content…'
+      ),
+      searchAria: isEn ? 'Search' : 'جستجو',
+      categoriesLabel: pickText(
+        settings.categories_label,
+        settings.categories_label_en,
+        language,
+        'دسته‌بندی:',
+        'Category:'
+      ),
+      allCategories: pickText(
+        settings.all_categories_label,
+        settings.all_categories_label_en,
+        language,
+        'همه',
+        'All'
+      ),
+      contentWord: isEn ? 'items' : 'محتوا',
+      pageOf: (cur, total) =>
+        isEn ? `Page ${cur} of ${total}` : `صفحه ${cur} از ${total}`,
+      loadError: isEn ? 'Failed to load content' : 'خطا در دریافت محتوا',
+      networkError: isEn
+        ? 'Could not reach the server'
+        : 'خطا در ارتباط با سرور',
+      retry: isEn ? 'Try again' : 'تلاش مجدد',
+      emptyTitle: isEn ? 'No content found' : 'هیچ محتوایی یافت نشد',
+      emptyHint: isEn
+        ? 'Try another category or search term'
+        : 'با تغییر دسته یا جستجو دوباره امتحان کنید',
+      readMore: pickText(
+        settings.read_more_text,
+        settings.read_more_text_en,
+        language,
+        'ادامه مطلب…',
+        'Read more…'
+      ),
+    }),
+    [settings, language, isEn]
+  )
 
   useEffect(() => {
     setSelectedCategory(settings.category_slug || 'all')
@@ -80,10 +147,10 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
         const result = await newsService.getCategories()
         if (cancelled) return
         if (result.success) {
-          setCategories(flattenCategories(result.data || []))
+          setCategoriesRaw(result.data || [])
         }
       } catch {
-        if (!cancelled) setCategories([])
+        if (!cancelled) setCategoriesRaw([])
       } finally {
         if (!cancelled) setLoadingCategories(false)
       }
@@ -92,6 +159,11 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
       cancelled = true
     }
   }, [])
+
+  const categories = useMemo(
+    () => flattenCategories(categoriesRaw, 0, [], language),
+    [categoriesRaw, language]
+  )
 
   const fetchNews = useCallback(
     async (page, search, category) => {
@@ -109,13 +181,13 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
           setTotalCount(result.total || 0)
           setTotalPages(result.totalPages || 0)
         } else {
-          setError(result.error || 'خطا در دریافت محتوا')
+          setError(result.error || ui.loadError)
           setNews([])
           setTotalPages(0)
           setTotalCount(0)
         }
       } catch {
-        setError('خطا در ارتباط با سرور')
+        setError(ui.networkError)
         setNews([])
         setTotalPages(0)
         setTotalCount(0)
@@ -123,7 +195,7 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
         setLoading(false)
       }
     },
-    [perPage]
+    [perPage, ui.loadError, ui.networkError]
   )
 
   useEffect(() => {
@@ -175,7 +247,7 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
       show_card_date: settings.show_card_date,
       show_card_source: settings.show_card_source,
       show_read_more: settings.show_read_more,
-      read_more_text: settings.read_more_text,
+      read_more_text: ui.readMore,
       read_more_place: settings.read_more_place,
       read_more_align: settings.read_more_align,
       read_more_as_button: settings.read_more_as_button,
@@ -186,12 +258,12 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
       share_rubika: settings.share_rubika,
       share_soroush: settings.share_soroush,
     }),
-    [settings]
+    [settings, ui.readMore]
   )
 
   const categoryButtons = useMemo(
-    () => [{ slug: 'all', name: 'همه' }, ...categories],
-    [categories]
+    () => [{ slug: 'all', name: ui.allCategories }, ...categories],
+    [categories, ui.allCategories]
   )
 
   const showPager =
@@ -209,6 +281,7 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
         totalPages={totalPages}
         onPageChange={handlePageChange}
         variant={paginationStyle}
+        language={language}
       />
     ) : null
 
@@ -232,6 +305,8 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
       }`}
       style={themeStyle}
       data-nlm="1"
+      dir={dir}
+      lang={isEn ? 'en' : 'fa'}
     >
       {(settings.show_title || settings.show_search) && (
         <div className={styles.header}>
@@ -242,11 +317,13 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
                   icon={faBriefcase}
                   className={styles.headerIcon}
                 />
-                {settings.title || 'مجله'}
+                {ui.title}
               </h2>
             ) : null}
             {settings.show_total_count && !settings.show_stats_bar ? (
-              <span className={styles.totalCount}>{totalCount} محتوا</span>
+              <span className={styles.totalCount}>
+                {totalCount} {ui.contentWord}
+              </span>
             ) : null}
           </div>
           {settings.show_search ? (
@@ -254,15 +331,16 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
               <form onSubmit={handleSearch} className={styles.searchForm}>
                 <input
                   type="search"
-                  placeholder="جستجو در محتوا..."
+                  placeholder={ui.searchPlaceholder}
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   className={styles.searchInput}
+                  dir={isEn ? 'ltr' : undefined}
                 />
                 <button
                   type="submit"
                   className={styles.searchBtn}
-                  aria-label="جستجو"
+                  aria-label={ui.searchAria}
                 >
                   <FontAwesomeIcon icon={faSearch} />
                 </button>
@@ -276,7 +354,7 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
         <div className={styles.categoriesWrapper}>
           <div className={styles.categoriesLabel}>
             <FontAwesomeIcon icon={faTags} />
-            <span>دسته‌بندی:</span>
+            <span>{ui.categoriesLabel}</span>
           </div>
           <div className={styles.categoriesList}>
             {loadingCategories
@@ -305,15 +383,13 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
             <div className={styles.statItem}>
               <FontAwesomeIcon icon={faNewspaper} />
               <span>{totalCount}</span>
-              <span>محتوا</span>
+              <span>{ui.contentWord}</span>
             </div>
           ) : null}
           {settings.show_page_info ? (
             <div className={styles.statItem}>
               <FontAwesomeIcon icon={faClock} />
-              <span>
-                صفحه {currentPage} از {Math.max(1, totalPages)}
-              </span>
+              <span>{ui.pageOf(currentPage, Math.max(1, totalPages))}</span>
             </div>
           ) : null}
         </div>
@@ -333,7 +409,7 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
             icon={faExclamationTriangle}
             className={styles.errorIcon}
           />
-          <h3>خطا در دریافت محتوا</h3>
+          <h3>{ui.loadError}</h3>
           <p>{error}</p>
           <button
             type="button"
@@ -342,7 +418,7 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
               fetchNews(currentPage, searchTerm, selectedCategory)
             }
           >
-            تلاش مجدد
+            {ui.retry}
           </button>
         </div>
       ) : null}
@@ -357,8 +433,8 @@ export default function NewsListMagazineWidget({ settings: rawSettings } = {}) {
       {!error && !loading && news.length === 0 ? (
         <div className={styles.emptyState}>
           <FontAwesomeIcon icon={faNewspaper} className={styles.emptyIcon} />
-          <h3>هیچ محتوایی یافت نشد</h3>
-          <p>با تغییر دسته یا جستجو دوباره امتحان کنید</p>
+          <h3>{ui.emptyTitle}</h3>
+          <p>{ui.emptyHint}</p>
         </div>
       ) : null}
 

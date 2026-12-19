@@ -2,15 +2,28 @@
 
 import { useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
+import { useLanguage } from '@/contexts/LanguageContext'
 import styles from './AddressForm.module.css'
 
 const NeshanMapPicker = dynamic(() => import('./NeshanMapPicker'), {
   ssr: false,
-  loading: () => <p className={styles.hint}>در حال بارگذاری نقشه…</p>,
+  loading: () => <MapLoadingHint />,
 })
+
+function MapLoadingHint() {
+  const { language } = useLanguage()
+  const isEn = String(language || '').toLowerCase().startsWith('en')
+  return (
+    <p className={styles.hint}>
+      {isEn ? 'Loading map…' : 'در حال بارگذاری نقشه…'}
+    </p>
+  )
+}
 
 const DISCLAIMER =
   'مسئولیت صحت آدرس و محل تحویل بر عهده مشتری است. در صورت اشتباه بودن آدرس یا عدم دسترسی پیک، فروشگاه و سامانه هیچ مسئولیتی بابت تأخیر، مرجوعی یا هزینه‌های اضافی ارسال ندارند.'
+const DISCLAIMER_EN =
+  'You are responsible for the accuracy of the address and delivery location. If the address is wrong or the courier cannot access it, the shop and platform are not responsible for delays, returns, or extra shipping costs.'
 
 const EMPTY = {
   name: '',
@@ -35,6 +48,9 @@ export default function AddressForm({
   onSubmit,
   onLocationChange,
 }) {
+  const { language } = useLanguage()
+  const isEn = String(language || '').toLowerCase().startsWith('en')
+  const t = (fa, en) => (isEn ? en : fa)
   const [form, setForm] = useState(() => ({
     ...EMPTY,
     name: user?.first_name || '',
@@ -59,17 +75,20 @@ export default function AddressForm({
   const handleSubmit = async () => {
     setError('')
     if (!form.mapPicked || form.latitude == null || form.longitude == null) {
-      setError('ابتدا موقعیت را روی نقشه انتخاب کنید')
+      setError(t('ابتدا موقعیت را روی نقشه انتخاب کنید', 'Pick a location on the map first'))
       return
     }
     if (!form.address?.trim()) {
       setError(
-        'آدرس هنوز از نقشه دریافت نشده — کمی صبر کنید یا نقشه را جابه‌جا کنید',
+        t(
+          'آدرس هنوز از نقشه دریافت نشده — کمی صبر کنید یا نقشه را جابه‌جا کنید',
+          'The address is not ready yet. Wait a moment or move the map.',
+        ),
       )
       return
     }
     if (!accepted) {
-      setError('پذیرش مسئولیت صحت آدرس الزامی است')
+      setError(t('پذیرش مسئولیت صحت آدرس الزامی است', 'You must accept responsibility for the address'))
       return
     }
     try {
@@ -86,17 +105,19 @@ export default function AddressForm({
         codeposti: '0',
       })
     } catch (e) {
-      setError(e?.message || 'ثبت آدرس ناموفق بود')
+      setError(e?.message || t('ثبت آدرس ناموفق بود', 'Could not save the address'))
     }
   }
 
   return (
-    <section className={styles.wrap} aria-label="ثبت آدرس جدید">
+    <section className={styles.wrap} aria-label={t('ثبت آدرس جدید', 'Add a new address')} lang={isEn ? 'en' : 'fa'}>
       <div className={styles.head}>
-        <h3 className={styles.headTitle}>آدرس جدید روی نقشه</h3>
+        <h3 className={styles.headTitle}>{t('آدرس جدید روی نقشه', 'New address on map')}</h3>
         <p className={styles.lead}>
-          نقشه را حرکت دهید تا پین روی محل تحویل قرار گیرد. متن آدرس به‌صورت
-          خودکار از نقشه نوشته می‌شود.
+          {t(
+            'نقشه را حرکت دهید تا پین روی محل تحویل قرار گیرد. متن آدرس به‌صورت خودکار از نقشه نوشته می‌شود.',
+            'Move the map so the pin sits on the delivery location. The address text is filled in automatically.',
+          )}
         </p>
       </div>
 
@@ -127,34 +148,34 @@ export default function AddressForm({
 
       {form.mapPicked && form.latitude != null ? (
         <p className={styles.coords}>
-          موقعیت انتخاب‌شده: {Number(form.latitude).toFixed(5)},{' '}
+          {t('موقعیت انتخاب‌شده', 'Selected location')}: {Number(form.latitude).toFixed(5)},{' '}
           {Number(form.longitude).toFixed(5)}
         </p>
       ) : (
         <p className={styles.warnInline}>
-          هنوز موقعیتی روی نقشه انتخاب نشده است.
+          {t('هنوز موقعیتی روی نقشه انتخاب نشده است.', 'No location has been selected on the map yet.')}
         </p>
       )}
 
       <div className={styles.fields}>
         <label className={styles.label}>
-          آدرس (از نقشه)
+          {t('آدرس (از نقشه)', 'Address (from map)')}
           <textarea
             className={`${styles.area} ${styles.readonly}`}
             readOnly
             rows={3}
             value={form.address}
-            placeholder="پس از انتخاب روی نقشه اینجا پر می‌شود…"
+            placeholder={t('پس از انتخاب روی نقشه اینجا پر می‌شود…', 'This fills in after you pick a point on the map…')}
           />
         </label>
 
         <label className={styles.label}>
-          توضیحات (پلاک، واحد، زنگ، راهنمای رسیدن)
+          {t('توضیحات (پلاک، واحد، زنگ، راهنمای رسیدن)', 'Details (building, unit, bell, directions)')}
           <textarea
             className={styles.area}
             rows={2}
             value={form.description}
-            placeholder="مثلاً پلاک ۱۲، واحد ۳، زنگ آبی"
+            placeholder={t('مثلاً پلاک ۱۲، واحد ۳، زنگ آبی', 'e.g. No. 12, unit 3, blue bell')}
             onChange={(e) =>
               setForm((f) => ({ ...f, description: e.target.value }))
             }
@@ -163,7 +184,7 @@ export default function AddressForm({
 
         <div className={styles.row2}>
           <label className={styles.label}>
-            نام
+            {t('نام', 'First name')}
             <input
               className={styles.field}
               value={form.name}
@@ -173,7 +194,7 @@ export default function AddressForm({
             />
           </label>
           <label className={styles.label}>
-            نام خانوادگی
+            {t('نام خانوادگی', 'Last name')}
             <input
               className={styles.field}
               value={form.family}
@@ -185,7 +206,7 @@ export default function AddressForm({
         </div>
 
         <label className={styles.label}>
-          موبایل گیرنده
+          {t('موبایل گیرنده', 'Recipient mobile')}
           <input
             className={styles.field}
             value={form.mobile}
@@ -199,15 +220,15 @@ export default function AddressForm({
       </div>
 
       <div className={styles.disclaimer}>
-        <strong>هشدار مسئولیت آدرس</strong>
-        <p>{DISCLAIMER}</p>
+        <strong>{t('هشدار مسئولیت آدرس', 'Address responsibility')}</strong>
+        <p>{isEn ? DISCLAIMER_EN : DISCLAIMER}</p>
         <label className={styles.check}>
           <input
             type="checkbox"
             checked={accepted}
             onChange={(e) => setAccepted(e.target.checked)}
           />
-          <span>می‌پذیرم؛ صحت آدرس و تحویل بر عهده منِ مشتری است.</span>
+          <span>{t('می‌پذیرم؛ صحت آدرس و تحویل بر عهده منِ مشتری است.', 'I accept that address accuracy and delivery are my responsibility.')}</span>
         </label>
       </div>
 
@@ -220,11 +241,11 @@ export default function AddressForm({
           disabled={!canSave}
           onClick={handleSubmit}
         >
-          {busy ? 'در حال ثبت…' : 'افزودن به آدرس‌های من'}
+          {busy ? t('در حال ثبت…', 'Saving…') : t('افزودن به آدرس‌های من', 'Add to my addresses')}
         </button>
         {onCancel ? (
           <button type="button" className={styles.ghost} onClick={onCancel}>
-            انصراف
+            {t('انصراف', 'Cancel')}
           </button>
         ) : null}
       </div>

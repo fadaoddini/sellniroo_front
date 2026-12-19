@@ -34,7 +34,17 @@ import {
   shopSearchCssVars,
   shopWidgetCssVars,
 } from '@/config/shopWidgetSettings'
+import { useLanguage } from '@/contexts/LanguageContext'
 import { useCartOptional } from '@/contexts/CartContext'
+
+const pickShopText = (fa, en, language, fallbackFa = '', fallbackEn = '') => {
+  const a = String(fa || '').trim()
+  const b = String(en || '').trim()
+  if (String(language || '').toLowerCase().startsWith('en')) {
+    return b || a || fallbackEn || fallbackFa
+  }
+  return a || b || fallbackFa || fallbackEn
+}
 import shopApi from '@/services/shopApi'
 import {
   SHOP_WISHLIST_EVENT,
@@ -66,9 +76,30 @@ function shellClass(settings) {
     .join(' ')
 }
 
-function formatPrice(n) {
+function formatPrice(n, language = 'fa') {
   const v = Number(n) || 0
-  return v.toLocaleString('fa-IR')
+  return v.toLocaleString(
+    String(language || '').toLowerCase().startsWith('en') ? 'en-US' : 'fa-IR',
+  )
+}
+
+function productTitle(product, language) {
+  return pickShopText(product?.title, product?.title_en, language)
+}
+
+function productLid(product, language) {
+  return pickShopText(product?.lid, product?.lid_en, language)
+}
+
+function productShopTitle(product, language) {
+  return pickShopText(product?.shop_title, product?.shop_title_en, language)
+}
+
+function formatPercent(n, language = 'fa') {
+  const v = Number(n) || 0
+  return v.toLocaleString(
+    String(language || '').toLowerCase().startsWith('en') ? 'en-US' : 'fa-IR',
+  )
 }
 
 function WidgetHead({
@@ -79,6 +110,7 @@ function WidgetHead({
   showMore,
   settings,
   navControls = null,
+  fallbackMore = 'همه',
 }) {
   if (!show || !title) return null
   const align = settings?.head_title_align || 'between'
@@ -97,7 +129,7 @@ function WidgetHead({
         {navControls}
         {showMore && moreHref ? (
           <Link href={moreHref} className={styles.more}>
-            {moreLabel || 'همه'}
+            {moreLabel || fallbackMore}
           </Link>
         ) : null}
       </div>
@@ -151,19 +183,19 @@ function RecyclerNavButtons({ settings, onPrev, onNext, place = 'outside' }) {
     <>
       <button
         type="button"
-        className={`${base} ${styles.recyclerArrowPrev}`}
-        aria-label="قبلی"
-        onClick={onPrev}
-      >
-        <RecyclerArrowIcon dir="prev" icon={icon} />
-      </button>
-      <button
-        type="button"
         className={`${base} ${styles.recyclerArrowNext}`}
         aria-label="بعدی"
         onClick={onNext}
       >
         <RecyclerArrowIcon dir="next" icon={icon} />
+      </button>
+      <button
+        type="button"
+        className={`${base} ${styles.recyclerArrowPrev}`}
+        aria-label="قبلی"
+        onClick={onPrev}
+      >
+        <RecyclerArrowIcon dir="prev" icon={icon} />
       </button>
     </>
   )
@@ -236,11 +268,11 @@ function RecyclerStrip({ products, settings, scrollApiRef }) {
       >
         <button
           type="button"
-          className={`${outsideBase} ${styles.recyclerArrowPrev}`}
-          aria-label="قبلی"
-          onClick={() => scrollByDir(-1)}
+          className={`${outsideBase} ${styles.recyclerArrowNext}`}
+          aria-label="بعدی"
+          onClick={() => scrollByDir(1)}
         >
-          <RecyclerArrowIcon dir="prev" icon={icon} />
+          <RecyclerArrowIcon dir="next" icon={icon} />
         </button>
         <div
           className={`${styles.recyclerTrack} ${
@@ -251,11 +283,11 @@ function RecyclerStrip({ products, settings, scrollApiRef }) {
         </div>
         <button
           type="button"
-          className={`${outsideBase} ${styles.recyclerArrowNext}`}
-          aria-label="بعدی"
-          onClick={() => scrollByDir(1)}
+          className={`${outsideBase} ${styles.recyclerArrowPrev}`}
+          aria-label="قبلی"
+          onClick={() => scrollByDir(-1)}
         >
-          <RecyclerArrowIcon dir="next" icon={icon} />
+          <RecyclerArrowIcon dir="prev" icon={icon} />
         </button>
       </div>
     )
@@ -312,6 +344,8 @@ function useCartActions(product) {
 }
 
 function CartControls({ product, compact = false, ctaStyle = 'outline' }) {
+  const { language } = useLanguage()
+  const isEn = language === 'en'
   const { qty, busy, lineTotal, bump, ready } = useCartActions(product)
   const btnClass = [
     styles.btnBuy,
@@ -321,15 +355,16 @@ function CartControls({ product, compact = false, ctaStyle = 'outline' }) {
   ]
     .filter(Boolean)
     .join(' ')
+  const buyLabel = isEn ? 'Buy' : 'خرید'
   const showTotalRow = !compact && ctaStyle !== 'icon'
   const totalRow = showTotalRow ? (
     <div className={styles.lineTotalRow} aria-live="polite">
       {qty > 0 && lineTotal > 0 ? (
         <>
-          <span className={styles.lineTotalLabel}>جمع</span>
+          <span className={styles.lineTotalLabel}>{isEn ? 'Total' : 'جمع'}</span>
           <strong className={styles.lineTotal}>
-            {formatPrice(lineTotal)}
-            <em>تومان</em>
+            {formatPrice(lineTotal, language)}
+            <em>{isEn ? 'Toman' : 'تومان'}</em>
           </strong>
         </>
       ) : (
@@ -342,7 +377,7 @@ function CartControls({ product, compact = false, ctaStyle = 'outline' }) {
     return (
       <div className={styles.cartBlock}>
         <span className={btnClass}>
-          {ctaStyle === 'icon' ? <ShoppingBag size={16} /> : 'خرید'}
+          {ctaStyle === 'icon' ? <ShoppingBag size={16} /> : buyLabel}
         </span>
         {totalRow}
       </div>
@@ -356,10 +391,10 @@ function CartControls({ product, compact = false, ctaStyle = 'outline' }) {
           type="button"
           className={btnClass}
           disabled={busy}
-          aria-label="افزودن به سبد"
+          aria-label={isEn ? 'Add to cart' : 'افزودن به سبد'}
           onClick={(e) => bump(1, e)}
         >
-          {ctaStyle === 'icon' ? <ShoppingBag size={16} /> : 'خرید'}
+          {ctaStyle === 'icon' ? <ShoppingBag size={16} /> : buyLabel}
         </button>
         {totalRow}
       </div>
@@ -379,17 +414,19 @@ function CartControls({ product, compact = false, ctaStyle = 'outline' }) {
           type="button"
           className={styles.qtyBtn}
           disabled={busy}
-          aria-label="کاهش"
+          aria-label={isEn ? 'Decrease' : 'کاهش'}
           onClick={(e) => bump(-1, e)}
         >
           −
         </button>
-        <span className={styles.qtyVal}>{qty.toLocaleString('fa-IR')}</span>
+        <span className={styles.qtyVal}>
+          {qty.toLocaleString(isEn ? 'en-US' : 'fa-IR')}
+        </span>
         <button
           type="button"
           className={styles.qtyBtn}
           disabled={busy}
-          aria-label="افزایش"
+          aria-label={isEn ? 'Increase' : 'افزایش'}
           onClick={(e) => bump(1, e)}
         >
           +
@@ -401,6 +438,8 @@ function CartControls({ product, compact = false, ctaStyle = 'outline' }) {
 }
 
 function LikeButton({ productId }) {
+  const { language } = useLanguage()
+  const isEn = language === 'en'
   const [liked, setLiked] = useState(false)
   useEffect(() => {
     setLiked(isProductWishlisted(productId))
@@ -423,7 +462,15 @@ function LikeButton({ productId }) {
     <button
       type="button"
       className={`${styles.likeBtn} ${liked ? styles.likeBtnOn : ''}`}
-      aria-label={liked ? 'حذف از علاقه‌مندی' : 'افزودن به علاقه‌مندی'}
+      aria-label={
+        liked
+          ? isEn
+            ? 'Remove from wishlist'
+            : 'حذف از علاقه‌مندی'
+          : isEn
+            ? 'Add to wishlist'
+            : 'افزودن به علاقه‌مندی'
+      }
       aria-pressed={liked}
       onClick={toggle}
     >
@@ -432,11 +479,17 @@ function LikeButton({ productId }) {
   )
 }
 
-function RatingDisplay({ value, styleId = 'icon_number', className = '' }) {
+function RatingDisplay({
+  value,
+  styleId = 'icon_number',
+  className = '',
+  language = 'fa',
+}) {
+  const isEn = String(language || '').toLowerCase().startsWith('en')
   const n = Number(value)
   if (!Number.isFinite(n) || n <= 0) return null
   const clamped = Math.max(0, Math.min(5, n))
-  const label = clamped.toLocaleString('fa-IR', {
+  const label = clamped.toLocaleString(isEn ? 'en-US' : 'fa-IR', {
     maximumFractionDigits: 1,
   })
   const full = Math.floor(clamped)
@@ -459,7 +512,7 @@ function RatingDisplay({ value, styleId = 'icon_number', className = '' }) {
   if (styleId === 'text') {
     return (
       <span className={`${styles.rate} ${className}`.trim()}>
-        {label} از ۵
+        {isEn ? `${label} of 5` : `${label} از ۵`}
       </span>
     )
   }
@@ -496,6 +549,11 @@ function RatingDisplay({ value, styleId = 'icon_number', className = '' }) {
 
 /** کارت محصول — استایل/هاور/تصویر/زون‌ها از تنظیمات ویجت */
 function ProductCard({ product, settings, className = '' }) {
+  const { language } = useLanguage()
+  const isEn = language === 'en'
+  const title = productTitle(product, language)
+  const lid = productLid(product, language)
+  const shopTitle = productShopTitle(product, language)
   const href = shopApi.productHref(product)
   const img = shopApi.resolveImage(product)
   const cardStyle =
@@ -572,7 +630,11 @@ function ProductCard({ product, settings, className = '' }) {
   }[ratingCorner] || styles.ratingCornerTopEnd
   const ratingRaw =
     settings.show_rating !== false && product.rate ? (
-      <RatingDisplay value={product.rate} styleId={ratingStyle} />
+      <RatingDisplay
+        value={product.rate}
+        styleId={ratingStyle}
+        language={language}
+      />
     ) : null
   const ratingInFlow = ratingRaw ? (
     <div className={`${styles.ratingSlot} ${ratingAlignClass}`}>{ratingRaw}</div>
@@ -597,7 +659,11 @@ function ProductCard({ product, settings, className = '' }) {
     settings.show_add_button !== false || settings.show_like === true
   const discountBadge =
     settings.show_discount !== false && hasDiscount ? (
-      <span className={styles.discount}>%{product.discount}</span>
+      <span className={styles.discount}>
+        {isEn ? '%' : ''}
+        {formatPercent(product.discount, language)}
+        {isEn ? '' : '٪'}
+      </span>
     ) : null
   const showDiscountInBar =
     discountZone === 'actions' && !!discountBadge && actionsAlign !== 'stretch'
@@ -638,7 +704,7 @@ function ProductCard({ product, settings, className = '' }) {
       >
         {img ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={img} alt={product.title || ''} />
+          <img src={img} alt={title || ''} />
         ) : (
           <span className={styles.imgPlaceholder}>
             <ShoppingBag size={shape === 'circle' ? 28 : 24} />
@@ -667,37 +733,50 @@ function ProductCard({ product, settings, className = '' }) {
       <div className={styles.cardBody}>
         <Link href={href} style={{ textDecoration: 'none', color: 'inherit' }}>
           {settings.show_product_title !== false ? (
-            <h4 className={styles.cardTitle}>{product.title}</h4>
+            <h4 className={styles.cardTitle} lang={isEn ? 'en' : undefined}>
+              {title}
+            </h4>
           ) : null}
           {ratingZone === 'under_title' ? ratingInFlow : null}
           {settings.show_lid !== false ? (
-            product.lid ? (
-              <p className={styles.lid}>{product.lid}</p>
+            lid ? (
+              <p className={styles.lid} lang={isEn ? 'en' : undefined}>
+                {lid}
+              </p>
             ) : (
-              <p className={styles.lid}>مواد تشکیل دهنده</p>
+              <p className={styles.lid}>
+                {isEn ? 'Ingredients' : 'مواد تشکیل دهنده'}
+              </p>
             )
           ) : null}
           {ratingZone === 'under_lid' ? ratingInFlow : null}
         </Link>
-        {settings.show_shop !== false && product.shop_title ? (
-          <span className={styles.shopName}>{product.shop_title}</span>
+        {settings.show_shop !== false && shopTitle ? (
+          <span className={styles.shopName} lang={isEn ? 'en' : undefined}>
+            {shopTitle}
+          </span>
         ) : null}
         {ratingZone === 'under_meta' ? ratingInFlow : null}
 
         {settings.show_price !== false ? (
           <div className={styles.bodyPrice}>
             {noPrice ? (
-              <span className={styles.priceNew}>استعلام قیمت</span>
+              <span className={styles.priceNew}>
+                {isEn ? 'Ask for price' : 'استعلام قیمت'}
+              </span>
             ) : (
               <div className={styles.priceStack}>
                 <span className={styles.priceRow}>
                   <span className={styles.priceNew}>
-                    {formatPrice(finalPrice)}
-                    <em className={styles.priceUnit}>تومان</em>
+                    {formatPrice(finalPrice, language)}
+                    <em className={styles.priceUnit}>
+                      {isEn ? 'Toman' : 'تومان'}
+                    </em>
                   </span>
                   {discountZone === 'near_price' && discountBadge ? (
                     <span className={styles.discountInline}>
-                      {Number(product.discount).toLocaleString('fa-IR')}٪
+                      {formatPercent(product.discount, language)}
+                      {isEn ? '%' : '٪'}
                     </span>
                   ) : null}
                   {ratingZone === 'near_price' ? ratingRaw : null}
@@ -706,7 +785,8 @@ function ProductCard({ product, settings, className = '' }) {
                 hasDiscount &&
                 product.price_one ? (
                   <span className={styles.priceOld}>
-                    {formatPrice(product.price_one)} تومان
+                    {formatPrice(product.price_one, language)}{' '}
+                    {isEn ? 'Toman' : 'تومان'}
                   </span>
                 ) : null}
               </div>
@@ -724,6 +804,9 @@ function ProductCard({ product, settings, className = '' }) {
 }
 
 function ProductListItem({ product, settings }) {
+  const { language } = useLanguage()
+  const isEn = language === 'en'
+  const title = productTitle(product, language)
   const href = shopApi.productHref(product)
   const img = shopApi.resolveImage(product)
   const finalPrice = product.final_price ?? product.price_one
@@ -741,15 +824,15 @@ function ProductListItem({ product, settings }) {
           )
         ) : null}
         <div className={styles.listBody}>
-          <h4 className={styles.listTitle}>{product.title}</h4>
+          <h4 className={styles.listTitle}>{title}</h4>
           {settings.show_price !== false ? (
             <div className={styles.listMeta}>
               {hasDiscount && product.price_one ? (
                 <span className={styles.priceOld} style={{ display: 'inline' }}>
-                  {formatPrice(product.price_one)}{' '}
+                  {formatPrice(product.price_one, language)}{' '}
                 </span>
               ) : null}
-              {formatPrice(finalPrice)} تومان
+              {formatPrice(finalPrice, language)} {isEn ? 'Toman' : 'تومان'}
             </div>
           ) : null}
         </div>
@@ -759,7 +842,11 @@ function ProductListItem({ product, settings }) {
           <CartControls product={product} compact />
         ) : null}
         {settings.show_discount !== false && hasDiscount ? (
-          <span className={styles.discount}>%{product.discount}</span>
+          <span className={styles.discount}>
+            {isEn ? '%' : ''}
+            {formatPercent(product.discount, language)}
+            {isEn ? '' : '٪'}
+          </span>
         ) : null}
       </div>
     </div>
@@ -767,9 +854,10 @@ function ProductListItem({ product, settings }) {
 }
 
 function ProductStory({ product }) {
+  const { language } = useLanguage()
   const href = shopApi.productHref(product)
   const img = shopApi.resolveImage(product)
-  const label = String(product.title || '').slice(0, 11)
+  const label = String(productTitle(product, language) || '').slice(0, 11)
   return (
     <Link href={href} className={styles.story}>
       <div className={styles.storyRing}>
@@ -786,8 +874,14 @@ function ProductStory({ product }) {
 }
 
 function ProductsDisplay({ products, settings, mode, scrollApiRef }) {
+  const { language } = useLanguage()
+  const isEn = language === 'en'
   if (!products?.length) {
-    return <div className={styles.empty}>محصولی برای نمایش نیست</div>
+    return (
+      <div className={styles.empty}>
+        {isEn ? 'No products to show' : 'محصولی برای نمایش نیست'}
+      </div>
+    )
   }
 
   if (mode === 'list') {
@@ -863,6 +957,8 @@ export function ShopProductsStripWidget({
   settings: raw,
   product = null,
 }) {
+  const { language, dir } = useLanguage()
+  const isEn = language === 'en'
   const settings = normalizeShopWidgetSettings(raw, type)
   const variant = getShopWidgetVariant(type)
   const vars = {
@@ -872,8 +968,22 @@ export function ShopProductsStripWidget({
   }
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
+  const isSimilar = type === 'product_similar'
 
-  const title = settings.title_text || settings._default_title || variant.title
+  const title = pickShopText(
+    settings.title_text || settings._default_title || variant.title,
+    settings.title_text_en || (isSimilar ? 'Similar products' : ''),
+    language,
+    variant.title || 'محصولات',
+    isSimilar ? 'Similar products' : 'Products',
+  )
+  const moreLabel = pickShopText(
+    settings.more_label,
+    settings.more_label_en,
+    language,
+    'همه',
+    'All',
+  )
   const mode = settings.display_mode || variant.defaultMode || 'card'
   const scrollApiRef = useRef(null)
   const isRecycler = mode === 'recycler'
@@ -881,7 +991,6 @@ export function ShopProductsStripWidget({
     isRecycler &&
     settings.recycler_show_arrows !== false &&
     settings.recycler_arrow_place === 'head'
-  const isSimilar = type === 'product_similar'
 
   useEffect(() => {
     let cancelled = false
@@ -996,15 +1105,18 @@ export function ShopProductsStripWidget({
         data-section-full={settings.section_full ? '1' : '0'}
         data-surface-mode={surfaceMode}
         data-surface-span={surfaceSpan}
+        dir={dir}
+        lang={isEn ? 'en' : 'fa'}
       >
         <div className={styles.inner}>
           <WidgetHead
             title={title}
             show={settings.show_title !== false}
             moreHref={settings.more_href}
-            moreLabel={settings.more_label}
+            moreLabel={moreLabel}
             showMore={settings.show_more_link !== false}
             settings={settings}
+            fallbackMore={isEn ? 'All' : 'همه'}
             navControls={
               arrowsInHead ? (
                 <RecyclerNavButtons
@@ -1017,10 +1129,14 @@ export function ShopProductsStripWidget({
             }
           />
           {loading ? (
-            <div className={styles.empty}>در حال بارگذاری…</div>
+            <div className={styles.empty}>
+              {isEn ? 'Loading…' : 'در حال بارگذاری…'}
+            </div>
           ) : isSimilar && !product?.id ? (
             <div className={styles.empty}>
-              در صفحه محصول، ریسایکلر محصولات مشابه اینجا نمایش داده می‌شود.
+              {isEn
+                ? 'Similar products appear here on the product page.'
+                : 'در صفحه محصول، ریسایکلر محصولات مشابه اینجا نمایش داده می‌شود.'}
             </div>
           ) : (
             <ProductsDisplay
@@ -1041,6 +1157,8 @@ export function ProductStoriesWidget({ settings: raw }) {
 }
 
 export function ShopSearchBarWidget({ settings: raw }) {
+  const { language, dir } = useLanguage()
+  const isEn = language === 'en'
   const isMobile = useIsMobile(768)
   const viewport = isMobile ? 'mobile' : 'desktop'
   const settings = normalizeShopSearchSettings(raw, { viewport })
@@ -1053,6 +1171,22 @@ export function ShopSearchBarWidget({ settings: raw }) {
   const showSubmitLabel = submitMode === 'label' || submitMode === 'both'
   const showSubmitIcon = submitMode === 'icon' || submitMode === 'both'
   const fullBleed = !!settings.section_full
+
+  const placeholder = pickShopText(
+    settings.placeholder,
+    settings.placeholder_en,
+    language,
+    'جستجوی محصول…',
+    'Search products…',
+  )
+  const submitLabel = pickShopText(
+    settings.submit_label,
+    settings.submit_label_en,
+    language,
+    'جستجو',
+    'Search',
+  )
+  const hint = pickShopText(settings.hint, settings.hint_en, language)
 
   return (
     <ModuleGate moduleKey={SITE_MODULE_KEYS.SHOP}>
@@ -1075,6 +1209,8 @@ export function ShopSearchBarWidget({ settings: raw }) {
         }}
         data-shop-widget="search"
         data-search-style={settings.search_style || 'pill'}
+        dir={dir}
+        lang={isEn ? 'en' : 'fa'}
       >
         <div className={`${styles.inner} ${styles.searchInner}`}>
           <form
@@ -1095,9 +1231,11 @@ export function ShopSearchBarWidget({ settings: raw }) {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={settings.placeholder || 'جستجوی محصول…'}
-              aria-label={settings.placeholder || 'جستجوی محصول'}
+              placeholder={placeholder}
+              aria-label={placeholder}
               autoComplete="off"
+              dir={dir}
+              lang={isEn ? 'en' : 'fa'}
             />
             {showSubmit ? (
               <button
@@ -1107,20 +1245,14 @@ export function ShopSearchBarWidget({ settings: raw }) {
                     ? styles.searchSubmitBtn
                     : `${styles.searchSubmitBtn} ${styles.searchSubmitIconOnly}`
                 }
-                aria-label={
-                  showSubmitLabel
-                    ? settings.submit_label || 'جستجو'
-                    : 'جستجو'
-                }
+                aria-label={showSubmitLabel ? submitLabel : submitLabel}
               >
                 {showSubmitIcon ? <Search size={14} strokeWidth={2.4} /> : null}
-                {showSubmitLabel ? settings.submit_label || 'جستجو' : null}
+                {showSubmitLabel ? submitLabel : null}
               </button>
             ) : null}
           </form>
-          {settings.hint ? (
-            <p className={styles.searchHint}>{settings.hint}</p>
-          ) : null}
+          {hint ? <p className={styles.searchHint}>{hint}</p> : null}
         </div>
       </div>
     </ModuleGate>
@@ -1128,6 +1260,8 @@ export function ShopSearchBarWidget({ settings: raw }) {
 }
 
 export function ShopCategoriesWidget({ settings: raw }) {
+  const { language, dir } = useLanguage()
+  const isEn = language === 'en'
   const settings = normalizeShopWidgetSettings(raw, 'shop_categories')
   const vars = shopWidgetCssVars(settings)
   const [cats, setCats] = useState([])
@@ -1147,8 +1281,20 @@ export function ShopCategoriesWidget({ settings: raw }) {
     }
   }, [settings.use_demo_data])
 
-  const title =
-    settings.title_text || settings._default_title || 'دسته‌های فروشگاه'
+  const title = pickShopText(
+    settings.title_text || settings._default_title,
+    settings.title_text_en,
+    language,
+    'دسته‌های فروشگاه',
+    'Shop categories',
+  )
+  const moreLabel = pickShopText(
+    settings.more_label,
+    settings.more_label_en,
+    language,
+    'همه',
+    'All',
+  )
 
   return (
     <ModuleGate moduleKey={SITE_MODULE_KEYS.SHOP_LISTINGS}>
@@ -1156,14 +1302,18 @@ export function ShopCategoriesWidget({ settings: raw }) {
         className={shellClass(settings)}
         style={vars}
         data-shop-widget="categories"
+        dir={dir}
+        lang={isEn ? 'en' : 'fa'}
       >
         <div className={styles.inner}>
           <WidgetHead
             title={title}
             show={settings.show_title !== false}
             moreHref={settings.more_href}
-            moreLabel={settings.more_label}
+            moreLabel={moreLabel}
             showMore={settings.show_more_link !== false}
+            settings={settings}
+            fallbackMore={isEn ? 'All' : 'همه'}
           />
           <div className={styles.catGrid}>
             {cats.map((c) => (
@@ -1172,7 +1322,7 @@ export function ShopCategoriesWidget({ settings: raw }) {
                 href={`/shop?category=${c.id}`}
                 className={styles.catCard}
               >
-                {c.title}
+                {pickShopText(c.title, c.title_en, language)}
               </Link>
             ))}
           </div>
@@ -1186,40 +1336,50 @@ const SHOP_SORT_OPTIONS = [
   {
     id: 'newest',
     label: 'جدیدترین',
+    labelEn: 'Newest',
     desc: 'تازه‌ترین محصولات اضافه‌شده',
+    descEn: 'Most recently added products',
     Icon: Sparkles,
   },
   {
     id: 'price_asc',
     label: 'ارزان‌ترین',
+    labelEn: 'Price: low to high',
     desc: 'از کم‌قیمت به گران',
+    descEn: 'From lowest to highest price',
     Icon: ArrowDownWideNarrow,
   },
   {
     id: 'price_desc',
     label: 'گران‌ترین',
+    labelEn: 'Price: high to low',
     desc: 'از گران به ارزان',
+    descEn: 'From highest to lowest price',
     Icon: ArrowUpDown,
   },
   {
     id: 'bestsellers',
     label: 'پرفروش‌ترین',
+    labelEn: 'Best sellers',
     desc: 'بر اساس تعداد فروش',
+    descEn: 'Based on units sold',
     Icon: TrendingUp,
   },
   {
     id: 'featured',
     label: 'ویژه‌ها',
+    labelEn: 'Featured',
     desc: 'محصولات منتخب و ویژه',
+    descEn: 'Selected featured products',
     Icon: BadgePercent,
   },
 ]
 
 const SHOP_QUICK_FILTERS = [
-  { id: 'all', label: 'همه محصولات' },
-  { id: 'featured', label: 'ویژه' },
-  { id: 'bestsellers', label: 'پرفروش' },
-  { id: 'discounted', label: 'تخفیف‌دار' },
+  { id: 'all', label: 'همه محصولات', labelEn: 'All products' },
+  { id: 'featured', label: 'ویژه', labelEn: 'Featured' },
+  { id: 'bestsellers', label: 'پرفروش', labelEn: 'Best sellers' },
+  { id: 'discounted', label: 'تخفیف‌دار', labelEn: 'On sale' },
 ]
 
 /** اندازه صفحه کاتالوگ — برای کاهش فشار سرور */
@@ -1278,6 +1438,11 @@ export function ShopListingContent({
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [usingDemo, setUsingDemo] = useState(false)
+  const { language, dir } = useLanguage()
+  const isEn = language === 'en'
+  const locale = isEn ? 'en-US' : 'fa-IR'
+  const tx = (fa, en) => (isEn ? en : fa)
+  const formatCount = (n) => Number(n || 0).toLocaleString(locale)
 
   const settings = useMemo(() => {
     // ۳ستونه = کارت افقی | ۴ستونه = کارت ستونی/عمودی
@@ -1423,7 +1588,7 @@ export function ShopListingContent({
         })
         setUsingDemo(!!data.demo)
         if (data.demo && isFirstPage) {
-          setLoadError('ارتباط با سرور برقرار نشد؛ نمونه نمایش داده شد.')
+          setLoadError('demo')
         } else if (isFirstPage) {
           setLoadError('')
         }
@@ -1434,7 +1599,7 @@ export function ShopListingContent({
           setTotal(0)
         }
         setUsingDemo(false)
-        setLoadError(e?.message || 'بارگذاری محصولات ناموفق بود')
+        setLoadError(e?.message || 'fail')
       } finally {
         if (!cancelled) {
           setLoading(false)
@@ -1522,14 +1687,17 @@ export function ShopListingContent({
   }
 
   const filterPanel = (
-    <aside className={styles.catalogAside} aria-label="فیلتر محصولات">
+    <aside
+      className={styles.catalogAside}
+      aria-label={tx('فیلتر محصولات', 'Product filters')}
+    >
       <div className={styles.catalogAsideHead}>
-        <strong>فیلترها</strong>
+        <strong>{tx('فیلترها', 'Filters')}</strong>
         <button
           type="button"
           className={styles.catalogAsideClose}
           onClick={() => setFiltersOpen(false)}
-          aria-label="بستن فیلتر"
+          aria-label={tx('بستن فیلتر', 'Close filters')}
         >
           <X size={16} />
         </button>
@@ -1546,12 +1714,18 @@ export function ShopListingContent({
         }}
       >
         <Search size={15} aria-hidden />
-        <input name="q" defaultValue={q} placeholder="جستجو در فروشگاه…" />
-        <button type="submit">برو</button>
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder={tx('جستجو در فروشگاه…', 'Search the shop…')}
+          dir={dir}
+          lang={isEn ? 'en' : 'fa'}
+        />
+        <button type="submit">{tx('برو', 'Go')}</button>
       </form>
 
       <div className={styles.catalogFilterBlock}>
-        <p className={styles.catalogFilterLabel}>دسترسی سریع</p>
+        <p className={styles.catalogFilterLabel}>{tx('دسترسی سریع', 'Quick filters')}</p>
         <div className={styles.catalogChipCol}>
           {SHOP_QUICK_FILTERS.map((f) => (
             <button
@@ -1573,14 +1747,14 @@ export function ShopListingContent({
                 setFiltersOpen(false)
               }}
             >
-              {f.label}
+              {tx(f.label, f.labelEn)}
             </button>
           ))}
         </div>
       </div>
 
       <div className={styles.catalogFilterBlock}>
-        <p className={styles.catalogFilterLabel}>دسته‌بندی</p>
+        <p className={styles.catalogFilterLabel}>{tx('دسته‌بندی', 'Categories')}</p>
         <div className={styles.catalogChipCol}>
           <button
             type="button"
@@ -1592,7 +1766,7 @@ export function ShopListingContent({
               setFiltersOpen(false)
             }}
           >
-            همه دسته‌ها
+            {tx('همه دسته‌ها', 'All categories')}
           </button>
           {categories.map((c) => (
             <button
@@ -1606,9 +1780,9 @@ export function ShopListingContent({
                 setFiltersOpen(false)
               }}
             >
-              <span>{c.title}</span>
+              <span>{pickShopText(c.title, c.title_en, language)}</span>
               {c.active_products_count != null ? (
-                <em>{Number(c.active_products_count).toLocaleString('fa-IR')}</em>
+                <em>{formatCount(c.active_products_count)}</em>
               ) : null}
             </button>
           ))}
@@ -1620,6 +1794,8 @@ export function ShopListingContent({
   return (
     <div
       className={`${styles.shell} ${styles.catalogShell}`}
+      dir={dir}
+      lang={isEn ? 'en' : 'fa'}
       style={{
         ...shopWidgetCssVars({
           ...settings,
@@ -1652,18 +1828,18 @@ export function ShopListingContent({
                 onClick={() => setFiltersOpen(true)}
               >
                 <SlidersHorizontal size={15} />
-                فیلترها
+                {tx('فیلترها', 'Filters')}
               </button>
 
               <div className={styles.catalogMeta}>
                 {loading
-                  ? 'در حال بارگذاری…'
+                  ? tx('در حال بارگذاری…', 'Loading…')
                   : total > 0
-                    ? `${items.length.toLocaleString('fa-IR')} از ${Number(
-                        total
-                      ).toLocaleString('fa-IR')} محصول`
-                    : '۰ محصول'}
-                {usingDemo ? ' · نمونه' : ''}
+                    ? isEn
+                      ? `${formatCount(items.length)} of ${formatCount(total)} products`
+                      : `${formatCount(items.length)} از ${formatCount(total)} محصول`
+                    : tx('۰ محصول', '0 products')}
+                {usingDemo ? tx(' · نمونه', ' · Sample') : ''}
               </div>
 
               <button
@@ -1675,43 +1851,61 @@ export function ShopListingContent({
               >
                 <ArrowUpDown size={15} aria-hidden />
                 <span className={styles.catalogSortBtnText}>
-                  <em>مرتب‌سازی</em>
-                  <strong>{activeSort.label}</strong>
+                  <em>{tx('مرتب‌سازی', 'Sort')}</em>
+                  <strong>{tx(activeSort.label, activeSort.labelEn)}</strong>
                 </span>
               </button>
 
-              <div className={styles.catalogCols} role="group" aria-label="تعداد ستون">
+              <div
+                className={styles.catalogCols}
+                role="group"
+                aria-label={tx('تعداد ستون', 'Column count')}
+              >
                 <button
                   type="button"
                   className={cols === 3 ? styles.catalogColOn : ''}
                   onClick={() => applyState({ cols: 3 })}
-                  title="۳ ستونه"
+                  title={tx('۳ ستونه', '3 columns')}
                   aria-pressed={cols === 3}
                 >
                   <Square size={13} />
-                  ۳
+                  {formatCount(3)}
                 </button>
                 <button
                   type="button"
                   className={cols === 4 ? styles.catalogColOn : ''}
                   onClick={() => applyState({ cols: 4 })}
-                  title="۴ ستونه"
+                  title={tx('۴ ستونه', '4 columns')}
                   aria-pressed={cols === 4}
                 >
                   <LayoutGrid size={14} />
-                  ۴
+                  {formatCount(4)}
                 </button>
               </div>
             </div>
 
             {loadError ? (
               <p className={styles.catalogBanner} role="status">
-                {loadError}
+                {loadError === 'demo'
+                  ? tx(
+                      'ارتباط با سرور برقرار نشد؛ نمونه نمایش داده شد.',
+                      'Could not reach the server; showing sample products.',
+                    )
+                  : loadError === 'fail'
+                    ? tx(
+                        'بارگذاری محصولات ناموفق بود',
+                        'Could not load products',
+                      )
+                    : isEn
+                      ? 'Could not load products'
+                      : loadError}
               </p>
             ) : null}
 
             {loading && items.length === 0 ? (
-              <div className={styles.empty}>در حال بارگذاری محصولات…</div>
+              <div className={styles.empty}>
+                {tx('در حال بارگذاری محصولات…', 'Loading products…')}
+              </div>
             ) : (
               <>
                 <ProductsDisplay
@@ -1728,13 +1922,16 @@ export function ShopListingContent({
                       disabled={loadingMore}
                     >
                       {loadingMore
-                        ? 'در حال بارگذاری…'
-                        : 'نمایش محصولات بیشتر'}
+                        ? tx('در حال بارگذاری…', 'Loading…')
+                        : tx('نمایش محصولات بیشتر', 'Show more products')}
                     </button>
                   </div>
                 ) : items.length > 0 ? (
                   <p className={styles.catalogPagerDone}>
-                    همهٔ محصولات این فهرست نمایش داده شد
+                    {tx(
+                      'همهٔ محصولات این فهرست نمایش داده شد',
+                      'All products in this list are shown',
+                    )}
                   </p>
                 ) : null}
               </>
@@ -1746,7 +1943,7 @@ export function ShopListingContent({
           <button
             type="button"
             className={styles.catalogScrim}
-            aria-label="بستن فیلتر"
+            aria-label={tx('بستن فیلتر', 'Close filters')}
             onClick={() => setFiltersOpen(false)}
           />
         ) : null}
@@ -1756,7 +1953,7 @@ export function ShopListingContent({
             <button
               type="button"
               className={styles.sortDialogScrim}
-              aria-label="بستن مرتب‌سازی"
+              aria-label={tx('بستن مرتب‌سازی', 'Close sort')}
               onClick={() => setSortOpen(false)}
             />
             <div
@@ -1768,14 +1965,18 @@ export function ShopListingContent({
               <div className={styles.sortDialogHandle} aria-hidden />
               <div className={styles.sortDialogHead}>
                 <div>
-                  <p className={styles.sortDialogEyebrow}>نمایش بر اساس</p>
-                  <h3 id="shop-sort-dialog-title">مرتب‌سازی محصولات</h3>
+                  <p className={styles.sortDialogEyebrow}>
+                    {tx('نمایش بر اساس', 'Show by')}
+                  </p>
+                  <h3 id="shop-sort-dialog-title">
+                    {tx('مرتب‌سازی محصولات', 'Sort products')}
+                  </h3>
                 </div>
                 <button
                   type="button"
                   className={styles.sortDialogClose}
                   onClick={() => setSortOpen(false)}
-                  aria-label="بستن"
+                  aria-label={tx('بستن', 'Close')}
                 >
                   <X size={16} />
                 </button>
@@ -1798,8 +1999,8 @@ export function ShopListingContent({
                         <Icon size={18} />
                       </span>
                       <span className={styles.sortDialogCopy}>
-                        <strong>{o.label}</strong>
-                        <em>{o.desc}</em>
+                        <strong>{tx(o.label, o.labelEn)}</strong>
+                        <em>{tx(o.desc, o.descEn)}</em>
                       </span>
                       <span
                         className={`${styles.sortDialogCheck} ${

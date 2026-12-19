@@ -25,10 +25,15 @@ const CKEditorWrapper = dynamic(
 // ✅ تابع ساخت state اولیه
 const buildFormData = (news) => ({
   title: news?.title || '',
+  title_en: news?.title_en || '',
   subtitle: news?.subtitle || '',
+  subtitle_en: news?.subtitle_en || '',
   lid: news?.lid || '',
+  lid_en: news?.lid_en || '',
   description: news?.description || '',  // ✅ حالا با detail endpoint درست میاد
+  description_en: news?.description_en || '',
   excerpt: news?.excerpt || '',
+  excerpt_en: news?.excerpt_en || '',
   category: news?.category || '',
   status: news?.status || 'draft',
   language: news?.language || 'fa',
@@ -86,10 +91,15 @@ const NewsForm = ({ news, categories = [], onClose, onSubmit }) => {
       seo: 'سئو',
       source: 'منبع',
       title: 'عنوان',
+      titleEn: 'عنوان انگلیسی',
       subtitle: 'روتیر (زیر عنوان)',
+      subtitleEn: 'روتیر انگلیسی',
       lid: 'لید (تیزر کوتاه)',
+      lidEn: 'لید انگلیسی',
       description: 'متن کامل خبر',
+      descriptionEn: 'متن انگلیسی',
       excerpt: 'خلاصه خبر',
+      excerptEn: 'خلاصه انگلیسی',
       category: 'دسته‌بندی',
       status: 'وضعیت',
       language: 'زبان',
@@ -133,11 +143,16 @@ const NewsForm = ({ news, categories = [], onClose, onSubmit }) => {
       settings: 'Settings',
       seo: 'SEO',
       source: 'Source',
-      title: 'Title',
-      subtitle: 'Subtitle',
-      lid: 'Lead',
-      description: 'Full Description',
-      excerpt: 'Excerpt',
+      title: 'Title (FA)',
+      titleEn: 'Title (EN)',
+      subtitle: 'Subtitle (FA)',
+      subtitleEn: 'Subtitle (EN)',
+      lid: 'Lead (FA)',
+      lidEn: 'Lead (EN)',
+      description: 'Full Description (FA)',
+      descriptionEn: 'Full Description (EN)',
+      excerpt: 'Excerpt (FA)',
+      excerptEn: 'Excerpt (EN)',
       category: 'Category',
       status: 'Status',
       language: 'Language',
@@ -255,6 +270,17 @@ const NewsForm = ({ news, categories = [], onClose, onSubmit }) => {
               {errors.title && <span className={styles.errorText}>{errors.title}</span>}
             </div>
 
+            <div className={styles.formGroup}>
+              <label>{t.titleEn}</label>
+              <input
+                type="text"
+                dir="ltr"
+                lang="en"
+                value={formData.title_en}
+                onChange={(e) => handleChange('title_en', e.target.value)}
+              />
+            </div>
+
             <div className={styles.formRow}>
               <div className={styles.formGroup}>
                 <label>{t.subtitle}</label>
@@ -265,11 +291,34 @@ const NewsForm = ({ news, categories = [], onClose, onSubmit }) => {
                 />
               </div>
               <div className={styles.formGroup}>
+                <label>{t.subtitleEn}</label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  lang="en"
+                  value={formData.subtitle_en}
+                  onChange={(e) => handleChange('subtitle_en', e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className={styles.formRow}>
+              <div className={styles.formGroup}>
                 <label>{t.lid}</label>
                 <input
                   type="text"
                   value={formData.lid}
                   onChange={(e) => handleChange('lid', e.target.value)}
+                />
+              </div>
+              <div className={styles.formGroup}>
+                <label>{t.lidEn}</label>
+                <input
+                  type="text"
+                  dir="ltr"
+                  lang="en"
+                  value={formData.lid_en}
+                  onChange={(e) => handleChange('lid_en', e.target.value)}
                 />
               </div>
             </div>
@@ -294,11 +343,34 @@ const NewsForm = ({ news, categories = [], onClose, onSubmit }) => {
             </div>
 
             <div className={styles.formGroup}>
+              <label>
+                <FileText size={14} /> {t.descriptionEn}
+              </label>
+              <CKEditorWrapper
+                key={`${editorKey}-en`}
+                value={formData.description_en}
+                onChange={(data) => handleChange('description_en', data)}
+                placeholder="Write the English article body here…"
+              />
+            </div>
+
+            <div className={styles.formGroup}>
               <label>{t.excerpt}</label>
               <textarea
                 rows={2}
                 value={formData.excerpt}
                 onChange={(e) => handleChange('excerpt', e.target.value)}
+              />
+            </div>
+
+            <div className={styles.formGroup}>
+              <label>{t.excerptEn}</label>
+              <textarea
+                rows={2}
+                dir="ltr"
+                lang="en"
+                value={formData.excerpt_en}
+                onChange={(e) => handleChange('excerpt_en', e.target.value)}
               />
             </div>
 

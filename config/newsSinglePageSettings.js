@@ -53,6 +53,36 @@ export const NEWS_SINGLE_TITLE_SIZES = [
   { id: 'xl', label: 'خیلی بزرگ', px: 40 },
 ]
 
+export const NEWS_SINGLE_FONTS = [
+  { id: 'iran', label: 'ایران', css: "var(--font-iran, 'iran', Tahoma, sans-serif)" },
+  {
+    id: 'iran_bold',
+    label: 'ایران بولد',
+    css: "var(--font-iran-bold, 'iran_bold', Tahoma, sans-serif)",
+  },
+  {
+    id: 'iran_extra',
+    label: 'ایران اکسترا',
+    css: "var(--font-iran-extra, 'iran_extra', Tahoma, sans-serif)",
+  },
+]
+
+export const NEWS_SINGLE_FONT_FIELDS = [
+  { key: 'font_title', label: 'عناوین' },
+  { key: 'font_subtitle', label: 'زیرعنوان' },
+  { key: 'font_lead', label: 'لید / خلاصه' },
+  { key: 'font_body', label: 'متن بدنه' },
+  { key: 'font_meta', label: 'متا و دکمه‌ها' },
+]
+
+const NEWS_SINGLE_FONT_IDS = new Set(NEWS_SINGLE_FONTS.map((f) => f.id))
+
+export function resolveNewsSingleFontCss(id, isEn = false) {
+  if (isEn) return 'Arial, Helvetica, sans-serif'
+  const hit = NEWS_SINGLE_FONTS.find((f) => f.id === id)
+  return (hit || NEWS_SINGLE_FONTS[0]).css
+}
+
 /** @deprecated — از NEWS_SINGLE_COMPOSITIONS استفاده کنید */
 export const NEWS_SINGLE_LAYOUTS = NEWS_SINGLE_COMPOSITIONS.map((c) => ({
   id: c.id,
@@ -151,6 +181,11 @@ export const DEFAULT_NEWS_SINGLE_PAGE_SETTINGS = {
   accent_color: '#c27800',
   surface_bg: '#ffffff',
   content_font_size: 16,
+  font_title: 'iran_extra',
+  font_subtitle: 'iran',
+  font_lead: 'iran',
+  font_body: 'iran',
+  font_meta: 'iran',
 }
 
 function colorStr(v) {
@@ -273,6 +308,9 @@ export function normalizeNewsSinglePageSettings(raw = {}) {
     13,
     Math.min(22, pxNum(s.content_font_size, d.content_font_size, 22))
   )
+  NEWS_SINGLE_FONT_FIELDS.forEach(({ key }) => {
+    s[key] = NEWS_SINGLE_FONT_IDS.has(s[key]) ? s[key] : d[key]
+  })
   BOOL_KEYS.forEach((k) => {
     if (raw && Object.prototype.hasOwnProperty.call(raw, k)) {
       s[k] = !!raw[k]
@@ -304,7 +342,7 @@ export function resolveNewsSingleComposition(settings) {
   }
 }
 
-export function newsSinglePageCssVars(s) {
+export function newsSinglePageCssVars(s, isEn = false) {
   const n = normalizeNewsSinglePageSettings(s)
   const aspect =
     NEWS_SINGLE_GALLERY_RATIOS.find((a) => a.id === n.gallery_aspect) ||
@@ -322,5 +360,10 @@ export function newsSinglePageCssVars(s) {
     '--nsd-meta-bg': n.meta_bg_color,
     '--nsd-meta-icon': n.meta_icon_color,
     '--nsd-meta-border': n.meta_border_color,
+    '--nsd-font-title': resolveNewsSingleFontCss(n.font_title, isEn),
+    '--nsd-font-subtitle': resolveNewsSingleFontCss(n.font_subtitle, isEn),
+    '--nsd-font-lead': resolveNewsSingleFontCss(n.font_lead, isEn),
+    '--nsd-font-body': resolveNewsSingleFontCss(n.font_body, isEn),
+    '--nsd-font-meta': resolveNewsSingleFontCss(n.font_meta, isEn),
   }
 }

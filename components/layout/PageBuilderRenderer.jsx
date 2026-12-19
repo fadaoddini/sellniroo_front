@@ -43,6 +43,7 @@ import ModuleGate from '@/components/modules/ModuleGate'
 import NavBarWidget from '@/components/layout/NavBarWidget'
 import LatestNewsWidget from '@/components/widgets/LatestNewsWidget'
 import NewsListMagazineWidget from '@/components/widgets/NewsListMagazineWidget'
+import NewsRelatedMagazineWidget from '@/components/widgets/NewsRelatedMagazineWidget'
 import FeaturedNewsSliderWidget from '@/components/widgets/FeaturedNewsSliderWidget'
 import SiteTopNavWidget from '@/components/widgets/SiteTopNavWidget'
 import PostJobButtonWidget from '@/components/widgets/PostJobButtonWidget'
@@ -428,7 +429,7 @@ function widgetBleedClass(instance, sectionWidth, constrainBleed) {
   return false
 }
 
-function renderWidget(instance, { articleSlot, settings, productContext } = {}) {
+function renderWidget(instance, { articleSlot, settings, productContext, articleContext } = {}) {
   if (isModulePageContentWidget(instance?.type)) {
     return (
       <div className={styles.modulePageContent} data-module-page-content="1">
@@ -445,9 +446,16 @@ function renderWidget(instance, { articleSlot, settings, productContext } = {}) 
     case 'news_article':
       return articleSlot || (
         <div className={styles.placeholder}>
-          <strong>محتوای کامل سینگل</strong>
+          <strong>ویجت سینگل مجله</strong>
           <span>گالری، عنوان، متن، لایک و کامنت اینجا می‌آید</span>
         </div>
+      )
+    case 'news_related':
+      return (
+        <NewsRelatedMagazineWidget
+          settings={s}
+          articleContext={articleContext}
+        />
       )
     case 'news_page':
       return articleSlot || (
@@ -994,13 +1002,17 @@ function groupWidgetsForDeepReveal(widgets) {
 }
 
 /**
- * @param {{ layout: any, fallback?: React.ReactNode, articleSlot?: React.ReactNode, productContext?: any }} props
+ * @param {{ layout: any, fallback?: React.ReactNode, articleSlot?: React.ReactNode, productContext?: any, articleContext?: any, dir?: string, lang?: string, columnDir?: string }} props
  */
 export default function PageBuilderRenderer({
   layout,
   fallback = null,
   articleSlot = null,
   productContext = null,
+  articleContext = null,
+  dir,
+  lang,
+  columnDir,
 }) {
   const L = normalizeHomeLayout(layout)
   const isMobile = useIsMobileLayout()
@@ -1077,6 +1089,7 @@ export default function PageBuilderRenderer({
       >
         <div
           className={styles.columns}
+          dir={multiCol && columnDir ? columnDir : undefined}
           style={{
             gridTemplateColumns: multiCol
               ? columns
@@ -1129,6 +1142,7 @@ export default function PageBuilderRenderer({
                                 scene_full_page: true,
                               },
                               productContext,
+                              articleContext,
                             })
                           }
                         />
@@ -1149,6 +1163,7 @@ export default function PageBuilderRenderer({
                         articleSlot,
                         settings,
                         productContext,
+                        articleContext,
                       })}
                     </div>
                   )
@@ -1164,6 +1179,8 @@ export default function PageBuilderRenderer({
   return (
     <div
       className={`${styles.page} ${L.page_width === 'full' ? styles.pageFluid : styles.pageBoxed}`}
+      dir={dir || undefined}
+      lang={lang || undefined}
       style={{
         '--home-max-width': `${L.max_width}px`,
         '--home-gutter': `${L.gutter}px`,
@@ -1220,6 +1237,7 @@ export default function PageBuilderRenderer({
                             scene_full_page: true,
                           },
                           productContext,
+                          articleContext,
                         })
                       }
                     />

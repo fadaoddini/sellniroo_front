@@ -39,6 +39,7 @@ import {
   isNewsMagazineWidgetType,
   normalizeNewsWidgetSettings,
   normalizeNewsMagazineSettings,
+  normalizeNewsPageContentSettings,
 } from '@/config/newsWidgetSettings'
 import { fetchMenuListBySlug } from '@/services/menuLists'
 import { widgetMeta } from '@/config/pageBuilderWidgets'
@@ -573,7 +574,7 @@ export default function WidgetLivePreview({ type, settings, selected = false }) 
       >
         <span className={styles.lpNewsListHead}>
           <Newspaper size={11} />
-          <strong>محتوای کامل سینگل</strong>
+          <strong>ویجت سینگل مجله</strong>
         </span>
         <span className={styles.lpNewsRecyclerTrack} aria-hidden>
           <span className={styles.lpNewsRecyclerCard}>
@@ -582,13 +583,64 @@ export default function WidgetLivePreview({ type, settings, selected = false }) 
           </span>
         </span>
         <small className={styles.lpNewsMeta}>
-          کل مقاله — کنار تقویم یا ویجت‌های دیگر بچینید
+          بدنه مطلب — مطالب مرتبط ویجت جداست
+        </small>
+      </div>
+    )
+  }
+
+  if (type === 'news_related') {
+    return (
+      <div
+        className={`${styles.lpNews} ${styles.lpNewsList} ${
+          selected ? styles.lpNewsOn : ''
+        }`}
+        title={meta?.label || type}
+      >
+        <span className={styles.lpNewsListHead}>
+          <Newspaper size={11} />
+          <strong>مطالب مرتبط مجله</strong>
+        </span>
+        <span className={styles.lpNewsRecyclerTrack} aria-hidden>
+          <span className={styles.lpNewsRecyclerCard}>
+            <i className={styles.lpNewsRecyclerImg} />
+            <em>کارت مرتبط · تاریخ · لینک مجله</em>
+          </span>
+        </span>
+        <small className={styles.lpNewsMeta}>
+          منبع، تعداد، ظاهر کارت و فونت جدا
         </small>
       </div>
     )
   }
 
   /* محتوای صفحه داخلی — رنگ‌ها از تم صفحه (--page-accent) می‌آید */
+  if (type === 'news_list_content' || type === 'news_page') {
+    const page = normalizeNewsPageContentSettings(settings)
+    return (
+      <div
+        className={`${styles.lpModulePage} ${selected ? styles.lpModulePageOn : ''}`}
+        title={meta?.label || type}
+      >
+        <div className={styles.lpModulePageHero}>
+          <strong>{page.title || 'مجله'}</strong>
+          <span className={styles.lpModulePageCta}>
+            {page.show_contribute ? page.contribute_btn : 'فیلتر'}
+          </span>
+        </div>
+        <div className={styles.lpModulePageGrid}>
+          {Array.from({ length: Math.min(4, page.columns || 2) }).map((_, i) => (
+            <i key={i} />
+          ))}
+        </div>
+        <small>
+          {page.show_sidebar ? 'سایدبار فیلتر · ' : ''}
+          {page.columns} ستون · {page.per_page} خبر
+        </small>
+      </div>
+    )
+  }
+
   if (isModulePageContentWidget(type)) {
     const accent = 'var(--page-accent, #2c481e)'
     const mint = 'color-mix(in srgb, var(--page-accent, #2c481e) 16%, white)'

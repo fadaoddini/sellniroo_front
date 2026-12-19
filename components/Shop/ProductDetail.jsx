@@ -21,7 +21,6 @@ import {
   fetchSiteSettings,
   clearSiteSettingsCache,
   resolveActiveShopLayoutMode,
-  resolveProductSingleLayoutForMode,
 } from '@/services/siteSettings'
 import {
   fetchSiteModules,
@@ -31,6 +30,7 @@ import {
   DEFAULT_PRODUCT_SINGLE_LAYOUT,
   normalizeProductSingleLayout,
 } from '@/config/homeLayout'
+import { resolveProductSingleLayoutWithChrome } from '@/config/siteChrome'
 import {
   DEFAULT_PRODUCT_SINGLE_PAGE_SETTINGS,
   findProductArticleWidgetSettings,
@@ -40,7 +40,9 @@ import {
   productSingleIsStack,
   productSingleLayoutFamily,
 } from '@/config/productSinglePageSettings'
+import { getLayoutContentTheme } from '@/config/pageContentThemes'
 import { useCartOptional } from '@/contexts/CartContext'
+import { useLanguage } from '@/contexts/LanguageContext'
 import shopApi from '@/services/shopApi'
 import { iranShareTargets } from '@/utils/iranShare'
 import {
@@ -50,8 +52,19 @@ import {
 } from '@/utils/shopWishlist'
 import styles from './ProductDetail.module.css'
 
-function formatPrice(n) {
-  return (Number(n) || 0).toLocaleString('fa-IR')
+function formatPrice(n, language = 'fa') {
+  return (Number(n) || 0).toLocaleString(
+    String(language || '').toLowerCase().startsWith('en') ? 'en-US' : 'fa-IR',
+  )
+}
+
+function pickDetailText(fa, en, language) {
+  const a = String(fa || '').trim()
+  const b = String(en || '').trim()
+  if (String(language || '').toLowerCase().startsWith('en')) {
+    return b || a
+  }
+  return a || b
 }
 
 function productQtyLimits(product) {
@@ -143,6 +156,7 @@ function GalleryBlock({
   position = 'bottom',
   hover = 'zoom',
   className,
+  isEn = false,
 }) {
   const src = images[active] || images[0] || ''
   const inside = placement === 'inside'
@@ -172,7 +186,7 @@ function GalleryBlock({
             type="button"
             className={`${styles.thumb} ${i === active ? styles.thumbOn : ''}`}
             onClick={() => onPick(i)}
-            aria-label={`تصویر ${i + 1}`}
+            aria-label={isEn ? `Image ${i + 1}` : `تصویر ${i + 1}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={url} alt="" />
@@ -189,7 +203,8 @@ function GalleryBlock({
           <img src={src} alt={title || ''} />
         ) : (
           <span className={styles.galleryEmpty}>
-            <ShoppingCart size={40} />
+            <ShoppingCart size={36} />
+            <span>{isEn ? 'No image' : 'بدون تصویر'}</span>
           </span>
         )}
         {inside ? thumbsEl : null}
@@ -243,12 +258,35 @@ function patchStockAfterHold(product, heldDelta) {
 function ProductArticleInner({
   product,
   pageSettings,
+  contentTheme,
   onCartChanged,
   onOptimisticStock,
 }) {
   const cart = useCartOptional()
-  const s = normalizeProductSinglePageSettings(pageSettings)
-  const vars = productSingleCssVars(s)
+  const s = normalizeProductSinglePageSettings(pageSettings, contentTheme)
+  const { language } = useLanguage()
+  const isEn = String(language || '').toLowerCase().startsWith('en')
+  const t = (fa, en) => (isEn ? en : fa)
+  const displayTitle = pickDetailText(
+    product?.title,
+    product?.title_en,
+    language,
+  )
+  const displayLid = pickDetailText(product?.lid, product?.lid_en, language)
+  const displayCategory = pickDetailText(
+    product?.category_title,
+    product?.category_title_en || product?.category?.title_en,
+    language,
+  )
+  const displayShop = pickDetailText(
+    product?.shop_title || product?.shop_detail?.title,
+    product?.shop_title_en || product?.shop_detail?.title_en,
+    language,
+  )
+  const toman = isEn ? 'Toman' : 'تومان'
+  const priceLocale = isEn ? 'en-US' : 'fa-IR'
+  const fmt = (n) => Number(n || 0).toLocaleString(priceLocale)
+  const vars = productSingleCssVars(s, isEn, contentTheme)
   const images = useMemo(() => productImages(product), [product])
   const [activeImg, setActiveImg] = useState(0)
   const basePrice =
@@ -323,7 +361,9 @@ function ProductArticleInner({
   const handleAdd = async () => {
     if (!cart || !limits.canOrder) {
       showToast(
-        limits.stock === 0 ? 'این محصول ناموجود است' : 'امکان سفارش وجود ندارد'
+        limits.stock === 0
+          ? t('این محصول ناموجود است', 'This product is out of stock')
+          : t('امکان سفارش وجود ندارد', 'This product cannot be ordered')
       )
       return
     }
@@ -334,25 +374,37 @@ function ProductArticleInner({
       await cart.setQty(product, nextQty)
       onOptimisticStock?.(nextQty)
       showToast(
-        `به سبد اضافه و تا ${limits.holdMinutes.toLocaleString('fa-IR')} دقیقه رزرو شد`
+        isEn
+          ? `Added to cart and reserved for ${fmt(limits.holdMinutes)} minutes`
+          : `به سبد اضافه و تا ${fmt(limits.holdMinutes)} دقیقه رزرو شد`
       )
       onCartChanged?.()
     } catch (err) {
       const code = err?.code || err?.data?.code
       if (code === 'other_shop') {
-        const title = err.data?.current_shop_title || 'فروشگاه دیگر'
+        const title = err.data?.current_shop_title || t('فروشگاه دیگر', 'another shop')
         if (
-          window.confirm(`سبد فعلی متعلق به «${title}» است. جایگزین شود؟`)
+          window.confirm(
+            isEn
+              ? `Your cart belongs to “${title}”. Replace it?`
+              : `سبد فعلی متعلق به «${title}» است. جایگزین شود؟`
+          )
         ) {
           await cart.setQty(product, nextQty, { replaceShop: true })
           onOptimisticStock?.(nextQty)
           showToast(
-            `به سبد اضافه و تا ${limits.holdMinutes.toLocaleString('fa-IR')} دقیقه رزرو شد`
+            isEn
+          ? `Added to cart and reserved for ${fmt(limits.holdMinutes)} minutes`
+          : `به سبد اضافه و تا ${fmt(limits.holdMinutes)} دقیقه رزرو شد`
           )
           onCartChanged?.()
         }
       } else {
-        showToast(err?.data?.error || err?.message || 'خطا در افزودن به سبد')
+        showToast(
+          err?.data?.error ||
+            err?.message ||
+            t('خطا در افزودن به سبد', 'Could not add to cart')
+        )
         onCartChanged?.()
       }
     } finally {
@@ -370,10 +422,14 @@ function ProductArticleInner({
         await cart.setQty(product, 0)
         onOptimisticStock?.(-prevHeld)
         setQty(limits.min || 1)
-        showToast('از سبد حذف شد')
+        showToast(t('از سبد حذف شد', 'Removed from cart'))
         onCartChanged?.()
       } catch (err) {
-        showToast(err?.data?.error || err?.message || 'خطا در حذف از سبد')
+        showToast(
+          err?.data?.error ||
+            err?.message ||
+            t('خطا در حذف از سبد', 'Could not remove from cart')
+        )
         onCartChanged?.()
       } finally {
         setAdding(false)
@@ -382,13 +438,17 @@ function ProductArticleInner({
     }
     if (n > limits.max) {
       showToast(
-        `حداکثر سفارش ${limits.max.toLocaleString('fa-IR')} عدد است`
+        isEn
+          ? `Maximum order is ${fmt(limits.max)}`
+          : `حداکثر سفارش ${fmt(limits.max)} عدد است`
       )
       n = limits.max
     }
     if (n < limits.min) {
       showToast(
-        `حداقل سفارش ${limits.min.toLocaleString('fa-IR')} عدد است`
+        isEn
+          ? `Minimum order is ${fmt(limits.min)}`
+          : `حداقل سفارش ${fmt(limits.min)} عدد است`
       )
       n = limits.min
     }
@@ -401,7 +461,11 @@ function ProductArticleInner({
       onOptimisticStock?.(n - prevHeld)
       onCartChanged?.()
     } catch (err) {
-      showToast(err?.data?.error || err?.message || 'خطا در تغییر تعداد')
+      showToast(
+        err?.data?.error ||
+          err?.message ||
+          t('خطا در تغییر تعداد', 'Could not update quantity')
+      )
       onCartChanged?.()
     } finally {
       setAdding(false)
@@ -440,7 +504,7 @@ function ProductArticleInner({
 
   const shareUrl =
     typeof window !== 'undefined' ? window.location.href : ''
-  const shareTargets = iranShareTargets(shareUrl, product.title || 'محصول', {
+  const shareTargets = iranShareTargets(shareUrl, displayTitle || t('محصول', 'Product'), {
     share_bale: s.share_bale,
     share_eitaa: s.share_eitaa,
     share_rubika: s.share_rubika,
@@ -482,14 +546,15 @@ function ProductArticleInner({
   const badges = (
     (s.show_badges || s.show_discount_badge || s.show_featured_badge) &&
     (hasDiscount || product.is_featured || s.show_stock) ? (
-      <div className={styles.badgeRow} aria-label="نشان‌های محصول">
+      <div className={styles.badgeRow} aria-label={t('نشان‌های محصول', 'Product badges')}>
         {s.show_discount_badge && hasDiscount ? (
           <span className={`${styles.badgePill} ${styles.badgeSale}`}>
             <Percent size={13} strokeWidth={2.4} aria-hidden />
             <span className={styles.badgePillText}>
-              <small>تخفیف</small>
+              <small>{t('تخفیف', 'Sale')}</small>
               <strong>
-                {Number(product.discount).toLocaleString('fa-IR')}٪
+                {fmt(product.discount)}
+                {isEn ? '%' : '٪'}
               </strong>
             </span>
           </span>
@@ -498,8 +563,8 @@ function ProductArticleInner({
           <span className={`${styles.badgePill} ${styles.badgeFeatured}`}>
             <Sparkles size={13} strokeWidth={2.4} aria-hidden />
             <span className={styles.badgePillText}>
-              <small>وضعیت</small>
-              <strong>ویژه</strong>
+              <small>{t('وضعیت', 'Status')}</small>
+              <strong>{t('ویژه', 'Featured')}</strong>
             </span>
           </span>
         ) : null}
@@ -511,13 +576,13 @@ function ProductArticleInner({
           >
             <ShoppingBag size={13} strokeWidth={2.4} aria-hidden />
             <span className={styles.badgePillText}>
-              <small>موجودی انبار</small>
+              <small>{t('موجودی انبار', 'Stock')}</small>
               <strong>
                 {!inStock
-                  ? 'ناموجود'
+                  ? t('ناموجود', 'Out of stock')
                   : limits.stock != null
-                    ? `${limits.stock.toLocaleString('fa-IR')} عدد`
-                    : 'موجود'}
+                    ? `${fmt(limits.stock)} ${t('عدد', 'pcs')}`
+                    : t('موجود', 'In stock')}
               </strong>
             </span>
           </span>
@@ -529,13 +594,15 @@ function ProductArticleInner({
   const titleBlock =
     s.show_title && !isCover && !isStack ? (
       <div className={styles.headerRight}>
-        <h1 className={styles.title}>{product.title}</h1>
+        <h1 className={styles.title} lang={isEn ? 'en' : undefined}>
+          {displayTitle}
+        </h1>
       </div>
     ) : null
 
   const ratingBlock = s.show_rating ? (
     <div className={styles.rateBar}>
-      <ul className={styles.stars} aria-label="امتیاز">
+      <ul className={styles.stars} aria-label={isEn ? 'Rating' : 'امتیاز'}>
         {[...Array(5)].map((_, i) => (
           <li key={i}>
             <Star
@@ -547,57 +614,69 @@ function ProductArticleInner({
         ))}
       </ul>
       {product.rate != null ? (
-        <span className={styles.rateBox}>
-          {Number(product.rate).toLocaleString('fa-IR')}
+        <span className={`${styles.rateBox} ${isEn ? styles.numEn : ''}`.trim()}>
+          {Number(product.rate).toLocaleString(priceLocale)}
         </span>
       ) : null}
     </div>
   ) : null
 
   const lidBlock =
-    s.show_lid && product.lid ? (
-      <p className={styles.lid}>{product.lid}</p>
+    s.show_lid && displayLid ? (
+      <p className={styles.lid} lang={isEn ? 'en' : undefined}>
+        {displayLid}
+      </p>
     ) : null
 
   const priceBlock =
     s.show_price || priceTiers.length > 0 ? (
-      <section className={styles.pricePanel} aria-label="قیمت محصول">
+      <section
+        className={styles.pricePanel}
+        aria-label={isEn ? 'Product price' : 'قیمت محصول'}
+      >
         {s.show_price &&
         s.show_old_price &&
         hasDiscount &&
         product.discount > 0 &&
         unit > 0 ? (
-          <span className={styles.priceOff}>
-            {Number(product.discount).toLocaleString('fa-IR')}٪
+          <span className={`${styles.priceOff} ${isEn ? styles.numEn : ''}`.trim()}>
+            {Number(product.discount).toLocaleString(priceLocale)}
+            {isEn ? '%' : '٪'}
           </span>
         ) : null}
         {s.show_price ? (
           <div className={styles.priceRow}>
             <div className={styles.priceMain}>
               <span className={styles.priceLabel}>
-                {!unit || Number(unit) === 0 ? 'قیمت' : 'قیمت واحد'}
+                {!unit || Number(unit) === 0
+                  ? isEn
+                    ? 'Price'
+                    : 'قیمت'
+                  : isEn
+                    ? 'Unit price'
+                    : 'قیمت واحد'}
               </span>
               <div className={styles.priceValues}>
                 {s.show_old_price &&
                 hasDiscount &&
                 product.price_one &&
                 Number(unit) !== Number(product.price_one) ? (
-                  <span className={styles.old}>
-                    {formatPrice(product.price_one)}
-                    <em>تومان</em>
+                  <span className={`${styles.old} ${isEn ? styles.numEn : ''}`.trim()}>
+                    {formatPrice(product.price_one, language)}
+                    <em>{toman}</em>
                   </span>
                 ) : null}
                 <span
                   className={`${styles.price} ${
                     !unit || Number(unit) === 0 ? styles.priceInquire : ''
-                  }`}
+                  } ${isEn ? styles.numEn : ''}`.trim()}
                 >
                   {!unit || Number(unit) === 0 ? (
-                    'استعلام قیمت'
+                    isEn ? 'Ask for price' : 'استعلام قیمت'
                   ) : (
                     <>
-                      {formatPrice(unit)}
-                      <em>تومان</em>
+                      {formatPrice(unit, language)}
+                      <em>{toman}</em>
                     </>
                   )}
                 </span>
@@ -606,11 +685,13 @@ function ProductArticleInner({
             {unit > 0 && effectiveQty > 1 ? (
               <div className={styles.priceTotal}>
                 <span className={styles.priceTotalLabel}>
-                  جمع {effectiveQty.toLocaleString('fa-IR')} عدد
+                  {isEn
+                    ? `Total for ${effectiveQty.toLocaleString(priceLocale)}`
+                    : `جمع ${fmt(effectiveQty)} عدد`}
                 </span>
-                <strong>
-                  {formatPrice(liveTotal)}
-                  <em>تومان</em>
+                <strong className={isEn ? styles.numEn : undefined}>
+                  {formatPrice(liveTotal, language)}
+                  <em>{toman}</em>
                 </strong>
               </div>
             ) : null}
@@ -620,9 +701,12 @@ function ProductArticleInner({
         {priceTiers.length > 0 ? (
           <div className={styles.wholesale}>
             <div className={styles.wholesaleHead}>
-              <h3 className={styles.wholesaleTitle}>قیمت تعدادی</h3>
+              <h3 className={styles.wholesaleTitle}>{t('قیمت تعدادی', 'Bulk pricing')}</h3>
               <p className={styles.wholesaleHint}>
-                با افزایش تعداد، قیمت هر عدد کمتر می‌شود
+                {t(
+                  'با افزایش تعداد، قیمت هر عدد کمتر می‌شود',
+                  'Unit price drops as quantity increases'
+                )}
               </p>
             </div>
             <ul className={styles.wholesaleList}>
@@ -634,12 +718,13 @@ function ProductArticleInner({
                 }
               >
                 <span>
-                  ۱ تا{' '}
-                  {(priceTiers[0].min_quantity - 1).toLocaleString('fa-IR')}
+                  {isEn
+                    ? `1 to ${fmt(priceTiers[0].min_quantity - 1)}`
+                    : `۱ تا ${fmt(priceTiers[0].min_quantity - 1)}`}
                 </span>
-                <strong>
-                  {formatPrice(basePrice)}
-                  <em>تومان</em>
+                <strong className={isEn ? styles.numEn : undefined}>
+                  {formatPrice(basePrice, language)}
+                  <em>{toman}</em>
                 </strong>
               </li>
               {priceTiers.map((tier, i) => {
@@ -648,17 +733,23 @@ function ProductArticleInner({
                   effectiveQty >= tier.min_quantity &&
                   (nextMin == null || effectiveQty < nextMin)
                 const rangeLabel = nextMin
-                  ? `${tier.min_quantity.toLocaleString('fa-IR')} تا ${(nextMin - 1).toLocaleString('fa-IR')}`
-                  : `از ${tier.min_quantity.toLocaleString('fa-IR')} به بالا`
+                  ? isEn
+                    ? `${fmt(tier.min_quantity)} to ${fmt(nextMin - 1)}`
+                    : `${fmt(tier.min_quantity)} تا ${fmt(nextMin - 1)}`
+                  : isEn
+                    ? `${fmt(tier.min_quantity)}+`
+                    : `از ${fmt(tier.min_quantity)} به بالا`
                 return (
                   <li
                     key={`${tier.min_quantity}-${tier.unit_price}`}
                     className={active ? styles.wholesaleOn : undefined}
                   >
-                    <span>{rangeLabel}</span>
-                    <strong>
-                      {formatPrice(tier.unit_price)}
-                      <em>تومان</em>
+                    <span className={isEn ? styles.numEn : undefined}>
+                      {rangeLabel}
+                    </span>
+                    <strong className={isEn ? styles.numEn : undefined}>
+                      {formatPrice(tier.unit_price, language)}
+                      <em>{toman}</em>
                     </strong>
                   </li>
                 )
@@ -669,20 +760,27 @@ function ProductArticleInner({
       </section>
     ) : null
 
+  const displayDescription = pickDetailText(
+    product.description,
+    product.description_en,
+    language,
+  )
   const descriptionBlock =
-    s.show_description && product.description ? (
-      <div className={styles.desc}>{product.description}</div>
+    s.show_description && displayDescription ? (
+      <div className={styles.desc} lang={isEn ? 'en' : undefined}>
+        {displayDescription}
+      </div>
     ) : null
 
   const specsBlock =
     s.show_specs &&
     (product.specs || product.attributes || product.weight) ? (
       <div className={styles.specs}>
-        <h3>مشخصات</h3>
+        <h3>{t('مشخصات', 'Specifications')}</h3>
         <ul>
           {product.weight ? (
             <li>
-              <span>وزن</span>
+              <span>{t('وزن', 'Weight')}</span>
               <strong>{product.weight}</strong>
             </li>
           ) : null}
@@ -705,7 +803,7 @@ function ProductArticleInner({
     limits.heldTotal > 0
 
   const stockBlock = hasStockMeta ? (
-    <div className={styles.stockPanel} aria-label="وضعیت موجودی و سفارش">
+    <div className={styles.stockPanel} aria-label={t('وضعیت موجودی و سفارش', 'Stock and order status')}>
       <div className={styles.stockGrid}>
         {limits.min > 1 ? (
           <div className={styles.stockChip}>
@@ -713,10 +811,10 @@ function ProductArticleInner({
               <Package size={15} strokeWidth={2.2} />
             </span>
             <span className={styles.stockChipBody}>
-              <small>حداقل سفارش</small>
+              <small>{t('حداقل سفارش', 'Min order')}</small>
               <strong>
-                {limits.min.toLocaleString('fa-IR')}
-                <em>عدد</em>
+                {fmt(limits.min)}
+                <em>{t('عدد', 'pcs')}</em>
               </strong>
             </span>
           </div>
@@ -727,10 +825,10 @@ function ProductArticleInner({
               <Layers size={15} strokeWidth={2.2} />
             </span>
             <span className={styles.stockChipBody}>
-              <small>حداکثر سفارش</small>
+              <small>{t('حداکثر سفارش', 'Max order')}</small>
               <strong>
-                {Number(product.number_max).toLocaleString('fa-IR')}
-                <em>عدد</em>
+                {fmt(product.number_max)}
+                <em>{t('عدد', 'pcs')}</em>
               </strong>
             </span>
           </div>
@@ -745,10 +843,10 @@ function ProductArticleInner({
               <ShoppingBag size={15} strokeWidth={2.2} />
             </span>
             <span className={styles.stockChipBody}>
-              <small>قابل سفارش الان</small>
+              <small>{t('قابل سفارش الان', 'Available now')}</small>
               <strong>
-                {limits.stock.toLocaleString('fa-IR')}
-                <em>عدد</em>
+                {fmt(limits.stock)}
+                <em>{t('عدد', 'pcs')}</em>
               </strong>
             </span>
           </div>
@@ -759,14 +857,14 @@ function ProductArticleInner({
               <Clock3 size={15} strokeWidth={2.2} />
             </span>
             <span className={styles.stockChipBody}>
-              <small>در حال رزرو سبدها</small>
+              <small>{t('در حال رزرو سبدها', 'Held in carts')}</small>
               <strong>
-                {limits.heldTotal.toLocaleString('fa-IR')}
-                <em>عدد</em>
+                {fmt(limits.heldTotal)}
+                <em>{t('عدد', 'pcs')}</em>
               </strong>
               {limits.heldOthers > 0 ? (
                 <span className={styles.stockChipNote}>
-                  دیگران: {limits.heldOthers.toLocaleString('fa-IR')}
+                  {t('دیگران', 'Others')}: {fmt(limits.heldOthers)}
                 </span>
               ) : null}
             </span>
@@ -775,16 +873,17 @@ function ProductArticleInner({
       </div>
       {s.show_add_to_cart ? (
         <p className={styles.holdHint}>
-          با افزودن به سبد، موجودی تا{' '}
-          {limits.holdMinutes.toLocaleString('fa-IR')} دقیقه برای شما رزرو
-          می‌شود تا خرید را نهایی کنید.
+          {isEn
+            ? `Adding to cart reserves stock for ${fmt(limits.holdMinutes)} minutes so you can finish checkout.`
+            : `با افزودن به سبد، موجودی تا ${fmt(limits.holdMinutes)} دقیقه برای شما رزرو می‌شود تا خرید را نهایی کنید.`}
         </p>
       ) : null}
     </div>
   ) : s.show_add_to_cart ? (
     <p className={styles.holdHint}>
-      با افزودن به سبد، موجودی تا {limits.holdMinutes.toLocaleString('fa-IR')}{' '}
-      دقیقه برای شما رزرو می‌شود تا خرید را نهایی کنید.
+      {isEn
+        ? `Adding to cart reserves stock for ${fmt(limits.holdMinutes)} minutes so you can finish checkout.`
+        : `با افزودن به سبد، موجودی تا ${fmt(limits.holdMinutes)} دقیقه برای شما رزرو می‌شود تا خرید را نهایی کنید.`}
     </p>
   ) : null
 
@@ -793,25 +892,25 @@ function ProductArticleInner({
       <div className={styles.actions}>
         {s.show_add_to_cart ? (
           inCartQty > 0 ? (
-            <div className={styles.cartQtyBar} aria-label="تعداد در سبد خرید">
+            <div className={styles.cartQtyBar} aria-label={t('تعداد در سبد خرید', 'Quantity in cart')}>
               <button
                 type="button"
                 className={`${styles.cartQtyBtn} ${styles.cartQtyBtnMinus}`}
                 onClick={() => onCartQtyChange(inCartQty - 1)}
-                aria-label="کاهش تعداد در سبد"
+                aria-label={t('کاهش تعداد در سبد', 'Decrease cart quantity')}
                 disabled={adding}
               >
                 −
               </button>
               <div className={styles.cartQtyValue}>
-                <strong>{inCartQty.toLocaleString('fa-IR')}</strong>
-                <small>در سبد</small>
+                <strong>{fmt(inCartQty)}</strong>
+                <small>{t('در سبد', 'In cart')}</small>
               </div>
               <button
                 type="button"
                 className={`${styles.cartQtyBtn} ${styles.cartQtyBtnPlus}`}
                 onClick={() => onCartQtyChange(inCartQty + 1)}
-                aria-label="افزایش تعداد در سبد"
+                aria-label={t('افزایش تعداد در سبد', 'Increase cart quantity')}
                 disabled={
                   adding || !limits.canOrder || inCartQty >= limits.max
                 }
@@ -827,7 +926,7 @@ function ProductArticleInner({
               onClick={handleAdd}
             >
               <ShoppingCart size={16} />
-              {!limits.canOrder ? 'ناموجود' : 'افزودن به سبد خرید'}
+              {!limits.canOrder ? t('ناموجود', 'Out of stock') : t('افزودن به سبد خرید', 'Add to cart')}
             </button>
           )
         ) : null}
@@ -841,7 +940,9 @@ function ProductArticleInner({
               styles.wishSoft
             )} ${wished ? styles.wishOn : ''}`}
             aria-label={
-              wished ? 'حذف از علاقه‌مندی' : 'افزودن به علاقه‌مندی'
+              wished
+                ? t('حذف از علاقه‌مندی', 'Remove from wishlist')
+                : t('افزودن به علاقه‌مندی', 'Add to wishlist')
             }
             aria-pressed={wished}
             onClick={onToggleWish}
@@ -859,7 +960,7 @@ function ProductArticleInner({
                 styles.shareBtn,
                 styles.shareSoft
               )} ${shareOpen ? styles.shareOpen : ''}`}
-              aria-label="اشتراک‌گذاری"
+              aria-label={t('اشتراک‌گذاری', 'Share')}
               aria-expanded={shareOpen}
               aria-haspopup="menu"
               onClick={() => setShareOpen((v) => !v)}
@@ -868,21 +969,21 @@ function ProductArticleInner({
             </button>
             {shareOpen ? (
               <div className={styles.shareMenu} role="menu">
-                <p className={styles.shareMenuLabel}>اشتراک در پیام‌رسان</p>
+                <p className={styles.shareMenuLabel}>{t('اشتراک در پیام‌رسان', 'Share via messenger')}</p>
                 <div className={styles.shareGrid}>
-                  {shareTargets.map((t) => (
+                  {shareTargets.map((target) => (
                     <a
-                      key={t.id}
-                      href={t.href}
+                      key={target.id}
+                      href={target.href}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`${styles.shareItem} ${
-                        styles[`share_${t.id}`] || ''
+                        styles[`share_${target.id}`] || ''
                       }`}
                       role="menuitem"
                       onClick={() => setShareOpen(false)}
                     >
-                      {t.label}
+                      {target.label}
                     </a>
                   ))}
                 </div>
@@ -891,7 +992,7 @@ function ProductArticleInner({
                   className={styles.shareCopy}
                   onClick={onCopyShare}
                 >
-                  {shareCopied ? 'کپی شد' : 'کپی لینک'}
+                  {shareCopied ? t('کپی شد', 'Copied') : t('کپی لینک', 'Copy link')}
                 </button>
               </div>
             ) : null}
@@ -901,18 +1002,18 @@ function ProductArticleInner({
     ) : null
 
   const categoryBlock =
-    s.show_category && product.category_title ? (
+    s.show_category && displayCategory ? (
       <div className={styles.metaRow}>
-        <strong>دسته‌بندی:</strong>
-        <span>{product.category_title}</span>
+        <strong>{t('دسته‌بندی:', 'Category:')}</strong>
+        <span>{displayCategory}</span>
       </div>
     ) : null
 
   const shopBlock =
-    s.show_shop && (product.shop_title || product.shop_detail?.title) ? (
+    s.show_shop && displayShop ? (
       <div className={styles.brandRow}>
         <div className={styles.brandRight}>
-          <strong>{product.shop_title || product.shop_detail?.title}</strong>
+          <strong>{displayShop}</strong>
           {product.shop_logo || product.shop_detail?.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -962,20 +1063,22 @@ function ProductArticleInner({
       className={styles.wrap}
       style={vars}
       data-pdp-layout={layout}
+      lang={isEn ? 'en' : 'fa'}
+      dir={isEn ? 'ltr' : 'rtl'}
     >
       {s.show_back_link ? (
         <Link href="/shop" className={styles.back}>
           <ArrowRight size={14} />
-          بازگشت به فروشگاه
+          {t('بازگشت به فروشگاه', 'Back to shop')}
         </Link>
       ) : null}
       {s.show_breadcrumb ? (
-        <nav className={styles.breadcrumb} aria-label="مسیر">
-          <Link href="/">خانه</Link>
+        <nav className={styles.breadcrumb} aria-label={t('مسیر', 'Breadcrumb')}>
+          <Link href="/">{t('خانه', 'Home')}</Link>
           <span>/</span>
-          <Link href="/shop">فروشگاه</Link>
+          <Link href="/shop">{t('فروشگاه', 'Shop')}</Link>
           <span>/</span>
-          <span>{product.title}</span>
+          <span lang={isEn ? 'en' : undefined}>{displayTitle}</span>
         </nav>
       ) : null}
 
@@ -988,7 +1091,9 @@ function ProductArticleInner({
             <img src={images[activeImg] || images[0]} alt="" />
           ) : null}
           {s.show_title ? (
-            <h1 className={styles.coverTitle}>{product.title}</h1>
+            <h1 className={styles.coverTitle} lang={isEn ? 'en' : undefined}>
+              {displayTitle}
+            </h1>
           ) : null}
           {s.show_thumbs && images.length > 1 ? (
             <div
@@ -1007,7 +1112,7 @@ function ProductArticleInner({
                     i === activeImg ? styles.thumbOn : ''
                   }`}
                   onClick={() => setActiveImg(i)}
-                  aria-label={`تصویر ${i + 1}`}
+                  aria-label={isEn ? `Image ${i + 1}` : `تصویر ${i + 1}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={url} alt="" />
@@ -1021,19 +1126,22 @@ function ProductArticleInner({
       {isStack ? (
         <div className={`${styles.layout} ${layoutClass}`}>
           {s.show_title ? (
-            <h1 className={styles.magazineTitle}>{product.title}</h1>
+            <h1 className={styles.magazineTitle} lang={isEn ? 'en' : undefined}>
+              {displayTitle}
+            </h1>
           ) : null}
           {badges}
           {s.show_gallery ? (
             <GalleryBlock
               images={images}
-              title={product.title}
+              title={displayTitle}
               active={activeImg}
               onPick={setActiveImg}
               showThumbs={s.show_thumbs}
               placement={s.thumbs_placement}
               position={s.thumbs_position}
               hover={s.image_hover}
+              isEn={isEn}
             />
           ) : null}
           {details}
@@ -1046,13 +1154,14 @@ function ProductArticleInner({
               {!isCover && s.show_gallery ? (
                 <GalleryBlock
                   images={images}
-                  title={product.title}
+                  title={displayTitle}
                   active={activeImg}
                   onPick={setActiveImg}
                   showThumbs={s.show_thumbs}
                   placement={s.thumbs_placement}
                   position={s.thumbs_position}
                   hover={s.image_hover}
+                  isEn={isEn}
                 />
               ) : null}
             </>
@@ -1061,13 +1170,14 @@ function ProductArticleInner({
               {!isCover && s.show_gallery ? (
                 <GalleryBlock
                   images={images}
-                  title={product.title}
+                  title={displayTitle}
                   active={activeImg}
                   onPick={setActiveImg}
                   showThumbs={s.show_thumbs}
                   placement={s.thumbs_placement}
                   position={s.thumbs_position}
                   hover={s.image_hover}
+                  isEn={isEn}
                 />
               ) : null}
               {details}
@@ -1087,12 +1197,16 @@ function ProductArticleInner({
 }
 
 export default function ProductDetail({ productId }) {
+  const { language, dir } = useLanguage()
+  const isEn = String(language || '').toLowerCase().startsWith('en')
   const [product, setProduct] = useState(null)
   const [loading, setLoading] = useState(true)
   const [err, setErr] = useState(null)
   const [pageSettings, setPageSettings] = useState(
     DEFAULT_PRODUCT_SINGLE_PAGE_SETTINGS
   )
+  const [contentTheme, setContentTheme] = useState(null)
+  const contentThemeRef = useRef(null)
   const [singleLayout, setSingleLayout] = useState(
     normalizeProductSingleLayout(DEFAULT_PRODUCT_SINGLE_LAYOUT)
   )
@@ -1107,16 +1221,20 @@ export default function ProductDetail({ productId }) {
         fetchSiteModules({ force: true }).catch(() => ({ map: {} })),
       ])
       const mode = resolveActiveShopLayoutMode(mods?.map || {})
-      const layout = resolveProductSingleLayoutForMode(settingsMod, mode)
+      const layout = resolveProductSingleLayoutWithChrome(settingsMod, mode)
       if (cancelled) return
       setSingleLayout(layout)
+      const theme = getLayoutContentTheme(layout)
+      contentThemeRef.current = theme
+      setContentTheme(theme)
       const fromWidget = findProductArticleWidgetSettings(layout)
       setPageSettings(
-        fromWidget ||
-          normalizeProductSinglePageSettings(
+        normalizeProductSinglePageSettings(
+          fromWidget ||
             settingsMod?.product_single_page ||
-              DEFAULT_PRODUCT_SINGLE_PAGE_SETTINGS,
-          ),
+            DEFAULT_PRODUCT_SINGLE_PAGE_SETTINGS,
+          theme,
+        ),
       )
     }
     applySettings().catch(() => {})
@@ -1125,19 +1243,36 @@ export default function ProductDetail({ productId }) {
     }
     const onPage = (e) => {
       if (e?.detail) {
-        setPageSettings(normalizeProductSinglePageSettings(e.detail))
+        setPageSettings(
+          normalizeProductSinglePageSettings(e.detail, contentThemeRef.current),
+        )
       }
     }
     window.addEventListener('product-single-layout-changed', onLayout)
     window.addEventListener('product-single-layouts-changed', onLayout)
     window.addEventListener('product-single-page-changed', onPage)
     window.addEventListener('site-modules-changed', onLayout)
+    window.addEventListener('module-page-layout-changed:chrome_header', onLayout)
+    window.addEventListener('module-page-layout-changed:chrome_menu', onLayout)
+    window.addEventListener('module-page-layout-changed:chrome_footer', onLayout)
     return () => {
       cancelled = true
       window.removeEventListener('product-single-layout-changed', onLayout)
       window.removeEventListener('product-single-layouts-changed', onLayout)
       window.removeEventListener('product-single-page-changed', onPage)
       window.removeEventListener('site-modules-changed', onLayout)
+      window.removeEventListener(
+        'module-page-layout-changed:chrome_header',
+        onLayout,
+      )
+      window.removeEventListener(
+        'module-page-layout-changed:chrome_menu',
+        onLayout,
+      )
+      window.removeEventListener(
+        'module-page-layout-changed:chrome_footer',
+        onLayout,
+      )
     }
   }, [])
 
@@ -1215,6 +1350,7 @@ export default function ProductDetail({ productId }) {
       <ProductArticleInner
         product={product}
         pageSettings={pageSettings}
+        contentTheme={contentTheme}
         onOptimisticStock={(deltaHold) => {
           setProduct((prev) =>
             prev ? patchStockAfterHold(prev, deltaHold) : prev
@@ -1225,16 +1361,20 @@ export default function ProductDetail({ productId }) {
         }}
       />
     )
-  }, [product, pageSettings, refreshStock])
+  }, [product, pageSettings, contentTheme, refreshStock])
 
   if (loading) {
-    return <div className={styles.state}>در حال بارگذاری محصول…</div>
+    return (
+      <div className={styles.state}>
+        {isEn ? 'Loading product…' : 'در حال بارگذاری محصول…'}
+      </div>
+    )
   }
   if (err || !product) {
     return (
       <div className={styles.state}>
-        <p>{err || 'محصول یافت نشد'}</p>
-        <Link href="/shop">بازگشت به فروشگاه</Link>
+        <p>{err || (isEn ? 'Product not found' : 'محصول یافت نشد')}</p>
+        <Link href="/shop">{isEn ? 'Back to shop' : 'بازگشت به فروشگاه'}</Link>
       </div>
     )
   }
@@ -1244,6 +1384,8 @@ export default function ProductDetail({ productId }) {
       layout={singleLayout}
       articleSlot={articleNode}
       productContext={product}
+      dir={dir}
+      lang={isEn ? 'en' : 'fa'}
     />
   )
 }

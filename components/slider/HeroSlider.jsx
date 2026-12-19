@@ -12,6 +12,7 @@ import React, {
 } from 'react'
 import axios from 'axios'
 import Config from '@/config/config'
+import { useLanguage } from '@/contexts/LanguageContext'
 import { getFullImageUrl } from '@/utils/imageUrl'
 import {
   DEFAULT_SLIDER_WIDGET_SETTINGS,
@@ -20,6 +21,13 @@ import {
   sliderWidgetCssVars,
 } from '@/config/sliderWidgetSettings'
 import styles from './HeroSlider.module.css'
+
+const pickLang = (fa, en, language) => {
+  const a = String(fa || '').trim()
+  const b = String(en || '').trim()
+  if (String(language || '').toLowerCase().startsWith('en')) return b || a
+  return a || b
+}
 
 function useIsMobile(breakpoint = 768) {
   const [isMobile, setIsMobile] = useState(false)
@@ -37,21 +45,27 @@ const FALLBACK_SLIDES = [
   {
     id: 'f1',
     title: 'بهترین فرصت‌های شغلی فروش و بازاریابی',
+    title_en: 'Top sales and marketing job opportunities',
     description: 'با بیش از ۵۰۰ فرصت شغلی فعال در سراسر کشور',
+    description_en: 'More than 500 active openings nationwide',
     image: '/images/bg01.png',
     link: '/jobs',
   },
   {
     id: 'f2',
     title: 'رزومه خود را حرفه‌ای بسازید',
+    title_en: 'Build a professional resume',
     description: 'با ابزارهای رایگان ما در کمترین زمان استخدام شوید',
+    description_en: 'Get hired faster with our free tools',
     image: '/images/bg01.png',
     link: '/resume',
   },
   {
     id: 'f3',
     title: 'مشاوره شغلی تخصصی رایگان',
+    title_en: 'Free specialist career advice',
     description: 'کارشناسان ما در کنار شما هستند تا بهترین انتخاب را داشته باشید',
+    description_en: 'Our experts help you make the best career choice',
     image: '/images/bg01.png',
     link: '/consult',
   },
@@ -74,7 +88,9 @@ const resolveImage = (src) => {
 const normalizeSlide = (item) => ({
   id: item.id,
   title: item.title || '',
+  title_en: item.title_en || '',
   description: item.description || '',
+  description_en: item.description_en || '',
   link: item.link || '',
   image: resolveImage(item.image_display || item.image_url || item.image),
 })
@@ -84,6 +100,8 @@ const HeroSlider = memo(function HeroSlider({
   autoPlayInterval,
   settings: rawSettings,
 }) {
+  const { language, dir } = useLanguage()
+  const isEn = language === 'en'
   const raw = rawSettings || DEFAULT_SLIDER_WIDGET_SETTINGS
   const isMobile = useIsMobile(768)
   const viewport = isMobile ? 'mobile' : 'desktop'
@@ -116,14 +134,27 @@ const HeroSlider = memo(function HeroSlider({
   const loadedImages = useRef(new Set())
 
   const slides = useMemo(() => {
-    if (Array.isArray(customSlides) && customSlides.length) {
-      return customSlides.map(normalizeSlide)
-    }
-    if (Array.isArray(remoteSlides) && remoteSlides.length) {
-      return remoteSlides
-    }
-    return FALLBACK_SLIDES
-  }, [customSlides, remoteSlides])
+    const source = Array.isArray(customSlides) && customSlides.length
+      ? customSlides.map(normalizeSlide)
+      : Array.isArray(remoteSlides) && remoteSlides.length
+        ? remoteSlides
+        : FALLBACK_SLIDES
+    return source
+      .map((slide) => {
+        const title = pickLang(slide.title, slide.title_en, language)
+        const description = pickLang(
+          slide.description,
+          slide.description_en,
+          language,
+        )
+        return {
+          ...slide,
+          displayTitle: title,
+          displayDescription: description,
+        }
+      })
+      .filter((s) => s.displayTitle)
+  }, [customSlides, remoteSlides, language])
 
   const count = slides.length
   const safeIndex = count ? currentIndex % count : 0
@@ -146,7 +177,11 @@ const HeroSlider = memo(function HeroSlider({
             ? res.data
             : []
         if (!cancelled) {
-          setRemoteSlides(list.map(normalizeSlide).filter((s) => s.title))
+          setRemoteSlides(
+            list
+              .map(normalizeSlide)
+              .filter((s) => s.title || s.title_en),
+          )
         }
       } catch (err) {
         if (!cancelled && err.name !== 'CanceledError' && err.code !== 'ERR_CANCELED') {
@@ -358,7 +393,9 @@ const HeroSlider = memo(function HeroSlider({
       aria-selected={index === safeIndex}
       className={`${styles.dot} ${index === safeIndex ? styles.dotActive : ''}`}
       onClick={() => goToSlide(index)}
-      aria-label={`رفتن به اسلاید ${index + 1}`}
+      aria-label={
+        isEn ? `Go to slide ${index + 1}` : `رفتن به اسلاید ${index + 1}`
+      }
     >
       {index === safeIndex &&
       settings.autoplay &&
@@ -402,10 +439,11 @@ const HeroSlider = memo(function HeroSlider({
       }}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
-      dir="rtl"
+      dir={dir}
+      lang={isEn ? 'en' : 'fa'}
       role="region"
       aria-roledescription="carousel"
-      aria-label="اسلایدر اصلی"
+      aria-label={isEn ? 'Hero slider' : 'اسلایدر اصلی'}
     >
       <div
         className={styles.slidesWrapper}
@@ -442,15 +480,15 @@ const HeroSlider = memo(function HeroSlider({
                       <h2
                         className={`${styles.title} ${isActive ? styles.titleActive : ''}`}
                       >
-                        {slide.title}
+                        {slide.displayTitle}
                       </h2>
-                      {slide.description ? (
+                      {slide.displayDescription ? (
                         <p
                           className={`${styles.description} ${
                             isActive ? styles.descActive : ''
                           }`}
                         >
-                          {slide.description}
+                          {slide.displayDescription}
                         </p>
                       ) : null}
                     </a>
@@ -459,15 +497,15 @@ const HeroSlider = memo(function HeroSlider({
                       <h2
                         className={`${styles.title} ${isActive ? styles.titleActive : ''}`}
                       >
-                        {slide.title}
+                        {slide.displayTitle}
                       </h2>
-                      {slide.description ? (
+                      {slide.displayDescription ? (
                         <p
                           className={`${styles.description} ${
                             isActive ? styles.descActive : ''
                           }`}
                         >
-                          {slide.description}
+                          {slide.displayDescription}
                         </p>
                       ) : null}
                     </>
@@ -487,7 +525,7 @@ const HeroSlider = memo(function HeroSlider({
                 type="button"
                 className={`${styles.navBtn} ${styles.navPrev}`}
                 onClick={goToPrev}
-                aria-label="اسلاید قبلی"
+                aria-label={isEn ? 'Previous slide' : 'اسلاید قبلی'}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path
@@ -504,7 +542,7 @@ const HeroSlider = memo(function HeroSlider({
                 type="button"
                 className={`${styles.navBtn} ${styles.navNext}`}
                 onClick={nextSlide}
-                aria-label="اسلاید بعدی"
+                aria-label={isEn ? 'Next slide' : 'اسلاید بعدی'}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path
@@ -520,7 +558,11 @@ const HeroSlider = memo(function HeroSlider({
           ) : null}
 
           {settings.show_dots && settings.dots_place !== 'below' ? (
-            <div className={styles.dots} role="tablist" aria-label="انتخاب اسلاید">
+            <div
+              className={styles.dots}
+              role="tablist"
+              aria-label={isEn ? 'Choose slide' : 'انتخاب اسلاید'}
+            >
               {dotsButtons}
             </div>
           ) : null}
@@ -531,7 +573,7 @@ const HeroSlider = memo(function HeroSlider({
         <div
           className={styles.dotsBelow}
           role="tablist"
-          aria-label="انتخاب اسلاید"
+          aria-label={isEn ? 'Choose slide' : 'انتخاب اسلاید'}
         >
           {dotsButtons}
         </div>

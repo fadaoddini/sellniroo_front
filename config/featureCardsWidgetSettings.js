@@ -211,31 +211,43 @@ const LIGHT = FEATURE_CARDS_PRESETS[0].colors
 export const DEFAULT_FEATURE_CARDS_ITEMS = [
   {
     title: 'کودهای پودری و محلول',
+    title_en: 'Powder & soluble fertilizers',
     desc: 'NPK، ریزمغذی و کودهای محلول در آب با حلالیت بالا',
+    desc_en: 'NPK, micronutrients and high-solubility water-soluble fertilizers',
     icon: 'Droplets',
     href: '',
     cta: '',
+    cta_en: '',
   },
   {
     title: 'کودهای گرانول',
+    title_en: 'Granular fertilizers',
     desc: 'ماکرو، میکرو و کودهای پایه خاک برای تغذیه فصلی',
+    desc_en: 'Macro, micro and soil-base fertilizers for seasonal feeding',
     icon: 'Package',
     href: '',
     cta: '',
+    cta_en: '',
   },
   {
     title: 'سموم گیاهی',
+    title_en: 'Crop protection',
     desc: 'علف‌کش، قارچ‌کش و حشره‌کش مناسب مزرعه و باغ',
+    desc_en: 'Herbicides, fungicides and insecticides for farms and orchards',
     icon: 'Shield',
     href: '',
     cta: '',
+    cta_en: '',
   },
   {
     title: 'مشاوره و سفارش',
+    title_en: 'Advice & ordering',
     desc: 'راهنمایی فنی و دریافت لیست قیمت از دفتر فروش',
+    desc_en: 'Technical guidance and price lists from the sales office',
     icon: 'Phone',
     href: '',
     cta: '',
+    cta_en: '',
   },
 ]
 
@@ -258,8 +270,11 @@ export const DEFAULT_FEATURE_CARDS_SETTINGS = {
   icon_size: 46,
   icon_radius: 14,
   eyebrow: '',
+  eyebrow_en: '',
   title: 'خطوط محصول',
+  title_en: 'Product lines',
   subtitle: '',
+  subtitle_en: '',
   items: DEFAULT_FEATURE_CARDS_ITEMS,
   title_font: 'iran_extra',
   body_font: 'iran',
@@ -304,10 +319,13 @@ function normalizeItems(rawItems) {
       : DEFAULT_FEATURE_CARDS_ITEMS
   return src.slice(0, 12).map((it, i) => ({
     title: String(it?.title || `مورد ${i + 1}`).trim(),
+    title_en: String(it?.title_en || '').trim(),
     desc: String(it?.desc || '').trim(),
+    desc_en: String(it?.desc_en || '').trim(),
     icon: String(it?.icon || 'Package').trim() || 'Package',
     href: String(it?.href || '').trim(),
     cta: String(it?.cta || '').trim(),
+    cta_en: String(it?.cta_en || '').trim(),
   }))
 }
 
@@ -357,8 +375,11 @@ export function normalizeFeatureCardsSettings(raw = {}) {
     icon_size: pxNum(r.icon_size, d.icon_size, 96),
     icon_radius: pxNum(r.icon_radius, d.icon_radius, 48),
     eyebrow: String(r.eyebrow ?? d.eyebrow).trim(),
+    eyebrow_en: String(r.eyebrow_en ?? d.eyebrow_en).trim(),
     title: String(r.title ?? d.title).trim(),
+    title_en: String(r.title_en ?? d.title_en).trim(),
     subtitle: String(r.subtitle ?? d.subtitle).trim(),
+    subtitle_en: String(r.subtitle_en ?? d.subtitle_en).trim(),
     items: normalizeItems(r.items),
     title_font: pickFont('title_font', d.title_font),
     body_font: pickFont('body_font', d.body_font),

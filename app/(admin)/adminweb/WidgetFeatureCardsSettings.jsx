@@ -113,7 +113,7 @@ function ColorRow({ label, value, onChange }) {
   )
 }
 
-function TextField({ label, value, onChange, placeholder }) {
+function TextField({ label, value, onChange, placeholder, dir, lang }) {
   return (
     <label className={styles.wsPxField}>
       <span>{label}</span>
@@ -123,6 +123,8 @@ function TextField({ label, value, onChange, placeholder }) {
         style={{ width: '100%', maxWidth: 'none' }}
         value={value || ''}
         placeholder={placeholder}
+        dir={dir}
+        lang={lang}
         onChange={(e) => onChange(e.target.value)}
       />
     </label>
@@ -149,10 +151,13 @@ function Accordion({ id, title, openId, setOpenId, children }) {
 
 const emptyItem = () => ({
   title: 'ویژگی جدید',
+  title_en: 'New feature',
   desc: '',
+  desc_en: '',
   icon: 'Package',
   href: '',
   cta: '',
+  cta_en: '',
 })
 
 export default function WidgetFeatureCardsSettings({ settings: raw, onChange }) {
@@ -262,23 +267,56 @@ export default function WidgetFeatureCardsSettings({ settings: raw, onChange }) 
       </Accordion>
 
       <Accordion id="content" title="محتوا" openId={openId} setOpenId={setOpenId}>
+        <p className={styles.wsHint}>
+          برای نمایش دوزبانه، متن فارسی و انگلیسی را جدا پر کنید.
+        </p>
         <TextField
-          label="eyebrow"
+          label="eyebrow فارسی"
           value={settings.eyebrow}
           onChange={(v) => patch('eyebrow', v)}
           placeholder="مارکت‌پلیس چندفروشگاهی"
+          dir="rtl"
+          lang="fa"
         />
         <TextField
-          label="عنوان"
+          label="eyebrow انگلیسی"
+          value={settings.eyebrow_en}
+          onChange={(v) => patch('eyebrow_en', v)}
+          placeholder="English eyebrow..."
+          dir="ltr"
+          lang="en"
+        />
+        <TextField
+          label="عنوان فارسی"
           value={settings.title}
           onChange={(v) => patch('title', v)}
           placeholder="یک پلتفرم، صدها فروشگاه"
+          dir="rtl"
+          lang="fa"
         />
         <TextField
-          label="زیرعنوان"
+          label="عنوان انگلیسی"
+          value={settings.title_en}
+          onChange={(v) => patch('title_en', v)}
+          placeholder="English title..."
+          dir="ltr"
+          lang="en"
+        />
+        <TextField
+          label="زیرعنوان فارسی"
           value={settings.subtitle}
           onChange={(v) => patch('subtitle', v)}
           placeholder="توضیح کوتاه زیر عنوان"
+          dir="rtl"
+          lang="fa"
+        />
+        <TextField
+          label="زیرعنوان انگلیسی"
+          value={settings.subtitle_en}
+          onChange={(v) => patch('subtitle_en', v)}
+          placeholder="English subtitle..."
+          dir="ltr"
+          lang="en"
         />
 
         <p className={`${styles.wsMiniLabel} ${styles.wsMiniLabelSpaced}`}>
@@ -316,14 +354,34 @@ export default function WidgetFeatureCardsSettings({ settings: raw, onChange }) 
                 </button>
               </div>
               <TextField
-                label="عنوان کارت"
+                label="عنوان کارت (فارسی)"
                 value={item.title}
                 onChange={(v) => updateItem(index, 'title', v)}
+                dir="rtl"
+                lang="fa"
               />
               <TextField
-                label="توضیح"
+                label="عنوان کارت (انگلیسی)"
+                value={item.title_en}
+                onChange={(v) => updateItem(index, 'title_en', v)}
+                placeholder="English card title..."
+                dir="ltr"
+                lang="en"
+              />
+              <TextField
+                label="توضیح فارسی"
                 value={item.desc}
                 onChange={(v) => updateItem(index, 'desc', v)}
+                dir="rtl"
+                lang="fa"
+              />
+              <TextField
+                label="توضیح انگلیسی"
+                value={item.desc_en}
+                onChange={(v) => updateItem(index, 'desc_en', v)}
+                placeholder="English description..."
+                dir="ltr"
+                lang="en"
               />
               <label className={styles.wsPxField}>
                 <span>آیکون</span>
@@ -344,12 +402,23 @@ export default function WidgetFeatureCardsSettings({ settings: raw, onChange }) 
                 value={item.href}
                 onChange={(v) => updateItem(index, 'href', v)}
                 placeholder="/shop"
+                dir="ltr"
               />
               <TextField
-                label="متن CTA"
+                label="متن CTA فارسی"
                 value={item.cta}
                 onChange={(v) => updateItem(index, 'cta', v)}
                 placeholder="مشاهده"
+                dir="rtl"
+                lang="fa"
+              />
+              <TextField
+                label="متن CTA انگلیسی"
+                value={item.cta_en}
+                onChange={(v) => updateItem(index, 'cta_en', v)}
+                placeholder="View"
+                dir="ltr"
+                lang="en"
               />
             </div>
           ))}

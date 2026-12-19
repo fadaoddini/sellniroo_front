@@ -536,8 +536,15 @@ export const NEWS_MAGAZINE_PAGINATION_POSITIONS = [
 export const DEFAULT_NEWS_MAGAZINE_SETTINGS = {
   show_on_mobile: true,
   title: 'مجله',
+  title_en: 'Magazine',
   show_title: true,
   show_search: true,
+  search_placeholder: 'جستجو در محتوا...',
+  search_placeholder_en: 'Search content…',
+  categories_label: 'دسته‌بندی:',
+  categories_label_en: 'Category:',
+  all_categories_label: 'همه',
+  all_categories_label_en: 'All',
   show_categories: true,
   show_stats_bar: false,
   show_total_count: false,
@@ -573,6 +580,7 @@ export const DEFAULT_NEWS_MAGAZINE_SETTINGS = {
   show_card_source: true,
   show_read_more: true,
   read_more_text: 'ادامه مطلب…',
+  read_more_text_en: 'Read more…',
   read_more_place: 'flow',
   read_more_align: 'right',
   read_more_as_button: false,
@@ -685,8 +693,26 @@ export function normalizeNewsMagazineSettings(raw = {}) {
   const s = { ...d, ...rawObj }
   s.show_on_mobile = rawObj.show_on_mobile === undefined ? true : !!rawObj.show_on_mobile
   s.title = String(s.title ?? d.title).trim() || d.title
+  s.title_en = String(s.title_en ?? d.title_en).trim() || d.title_en
   s.show_title = rawObj.show_title === undefined ? true : !!rawObj.show_title
   s.show_search = rawObj.show_search === undefined ? true : !!rawObj.show_search
+  s.search_placeholder =
+    String(s.search_placeholder ?? d.search_placeholder).trim() ||
+    d.search_placeholder
+  s.search_placeholder_en =
+    String(s.search_placeholder_en ?? d.search_placeholder_en).trim() ||
+    d.search_placeholder_en
+  s.categories_label =
+    String(s.categories_label ?? d.categories_label).trim() || d.categories_label
+  s.categories_label_en =
+    String(s.categories_label_en ?? d.categories_label_en).trim() ||
+    d.categories_label_en
+  s.all_categories_label =
+    String(s.all_categories_label ?? d.all_categories_label).trim() ||
+    d.all_categories_label
+  s.all_categories_label_en =
+    String(s.all_categories_label_en ?? d.all_categories_label_en).trim() ||
+    d.all_categories_label_en
   s.show_categories =
     rawObj.show_categories === undefined ? true : !!rawObj.show_categories
   s.show_stats_bar = !!s.show_stats_bar
@@ -752,6 +778,8 @@ export function normalizeNewsMagazineSettings(raw = {}) {
     rawObj.show_read_more === undefined ? true : !!rawObj.show_read_more
   s.read_more_text =
     String(s.read_more_text ?? '').trim() || d.read_more_text
+  s.read_more_text_en =
+    String(s.read_more_text_en ?? '').trim() || d.read_more_text_en
   if (!NEWS_READ_MORE_PLACES.some((p) => p.id === s.read_more_place)) {
     s.read_more_place = d.read_more_place
   }
@@ -1397,4 +1425,222 @@ export function newsWidgetCssVars(settings) {
 
 export function isNewsWidgetType(type) {
   return NEWS_WIDGET_TYPES.has(type)
+}
+
+/** محتوای کامل صفحه /news در صفحات داخلی و چیدمان لیست */
+export const NEWS_PAGE_CONTENT_TYPES = new Set([
+  'news_list_content',
+  'news_page',
+])
+
+export function isNewsPageContentWidgetType(type) {
+  return NEWS_PAGE_CONTENT_TYPES.has(String(type || ''))
+}
+
+export const NEWS_PAGE_VIEW_MODES = [
+  { id: 'grid-2', label: 'دو ستونه' },
+  { id: 'grid-3', label: 'سه ستونه' },
+  { id: 'image-left', label: 'تصویر کنار متن' },
+  { id: 'list', label: 'لیستی' },
+]
+
+export const NEWS_PAGE_CARD_STYLES = [
+  { id: 'auto', label: 'هماهنگ با نما', hint: 'سبک کارت از حالت نمایش پیروی می‌کند' },
+  ...NEWS_MAGAZINE_CARD_STYLES,
+]
+
+export const NEWS_PAGE_VIEWPORT_KEYS = new Set([
+  'columns',
+  'view_mode',
+  'card_style',
+  'show_sidebar',
+  'show_view_toggle',
+  'show_contribute',
+  'show_quick_tabs',
+  'font_size',
+  'title_font_size',
+])
+
+export const DEFAULT_NEWS_PAGE_CONTENT_SETTINGS = {
+  ...DEFAULT_NEWS_MAGAZINE_SETTINGS,
+  show_on_desktop: true,
+  show_on_mobile: true,
+  columns: 2,
+  view_mode: 'grid-2',
+  card_style: 'auto',
+  show_sidebar: true,
+  show_special: true,
+  show_sort: true,
+  show_quick_tabs: true,
+  show_view_toggle: true,
+  show_contribute: true,
+  show_count: true,
+  show_likes: false,
+  show_share: false,
+  filters_label: 'فیلتر اخبار',
+  filters_label_en: 'Filters',
+  special_label: 'ویژه و تازه‌ها',
+  special_label_en: 'Featured & latest',
+  sort_label: 'مرتب‌سازی',
+  sort_label_en: 'Sort',
+  contribute_title: 'شما هم بنویسید',
+  contribute_title_en: 'Write with us',
+  contribute_body:
+    'مطلب مفید یا خبر جالبی به ذهنتان رسیده؟ با نام خودتان ارسال کنید؛ بعد از تایید مدیر روی مجله منتشر می‌شود.',
+  contribute_body_en:
+    'Have a useful article or news tip? Send it under your name; it appears in the magazine after review.',
+  contribute_btn: 'ارسال مطلب',
+  contribute_btn_en: 'Submit article',
+  categories_label: 'دسته‌بندی',
+  categories_label_en: 'Categories',
+  search_placeholder: 'جستجو در اخبار…',
+  search_placeholder_en: 'Search news…',
+  read_more_text: 'ادامه مطلب',
+  read_more_text_en: 'Read more',
+  font_family: 'iran',
+  font_size: 16,
+  title_font_size: 19,
+}
+
+const NEWS_PAGE_VIEW_IDS = new Set(NEWS_PAGE_VIEW_MODES.map((x) => x.id))
+const NEWS_PAGE_CARD_IDS = new Set(NEWS_PAGE_CARD_STYLES.map((x) => x.id))
+const NEWS_PAGE_FONT_IDS = new Set(NEWS_FONTS.map((x) => x.id))
+
+function boolOr(rawObj, key, fallback) {
+  return rawObj[key] === undefined ? fallback : !!rawObj[key]
+}
+
+function textOr(value, fallback) {
+  const t = String(value ?? '').trim()
+  return t || fallback
+}
+
+export function normalizeNewsPageContentSettings(raw = {}) {
+  const d = DEFAULT_NEWS_PAGE_CONTENT_SETTINGS
+  const rawObj = raw && typeof raw === 'object' ? raw : {}
+  const mag = normalizeNewsMagazineSettings({ ...d, ...rawObj })
+  const s = { ...d, ...mag, ...rawObj }
+  s.show_on_desktop = boolOr(rawObj, 'show_on_desktop', true)
+  s.show_on_mobile = boolOr(rawObj, 'show_on_mobile', true)
+  s.show_sidebar = boolOr(rawObj, 'show_sidebar', true)
+  s.show_special = boolOr(rawObj, 'show_special', true)
+  s.show_sort = boolOr(rawObj, 'show_sort', true)
+  s.show_quick_tabs = boolOr(rawObj, 'show_quick_tabs', true)
+  s.show_view_toggle = boolOr(rawObj, 'show_view_toggle', true)
+  s.show_contribute = boolOr(rawObj, 'show_contribute', true)
+  s.show_count = boolOr(rawObj, 'show_count', true)
+  s.show_title = boolOr(rawObj, 'show_title', true)
+  s.show_search = boolOr(rawObj, 'show_search', true)
+  s.show_categories = boolOr(rawObj, 'show_categories', true)
+  s.show_pagination = boolOr(rawObj, 'show_pagination', true)
+  s.show_card_image = boolOr(rawObj, 'show_card_image', true)
+  s.show_card_title = boolOr(rawObj, 'show_card_title', true)
+  s.show_card_excerpt = boolOr(rawObj, 'show_card_excerpt', true)
+  s.show_card_date = boolOr(rawObj, 'show_card_date', true)
+  s.show_card_source = boolOr(rawObj, 'show_card_source', true)
+  s.show_read_more = boolOr(rawObj, 'show_read_more', true)
+  s.show_likes = boolOr(rawObj, 'show_likes', false)
+  s.show_share = boolOr(rawObj, 'show_share', false)
+  s.columns = Math.max(1, Math.min(4, Math.round(Number(s.columns) || d.columns)))
+  s.view_mode = NEWS_PAGE_VIEW_IDS.has(s.view_mode) ? s.view_mode : d.view_mode
+  s.card_style =
+    rawObj.card_style === undefined
+      ? d.card_style
+      : NEWS_PAGE_CARD_IDS.has(rawObj.card_style)
+        ? rawObj.card_style
+        : d.card_style
+  s.per_page = Math.max(4, Math.min(24, Math.round(Number(s.per_page) || d.per_page)))
+  s.font_family = NEWS_PAGE_FONT_IDS.has(s.font_family) ? s.font_family : d.font_family
+  s.font_size = Math.max(12, Math.min(22, Math.round(Number(s.font_size) || d.font_size)))
+  s.title_font_size = Math.max(
+    14,
+    Math.min(32, Math.round(Number(s.title_font_size) || d.title_font_size)),
+  )
+  ;[
+    'title',
+    'title_en',
+    'search_placeholder',
+    'search_placeholder_en',
+    'read_more_text',
+    'read_more_text_en',
+    'filters_label',
+    'filters_label_en',
+    'special_label',
+    'special_label_en',
+    'sort_label',
+    'sort_label_en',
+    'contribute_title',
+    'contribute_title_en',
+    'contribute_body',
+    'contribute_body_en',
+    'contribute_btn',
+    'contribute_btn_en',
+    'categories_label',
+    'categories_label_en',
+  ].forEach((k) => {
+    s[k] = textOr(s[k], d[k])
+  })
+  if (rawObj.desktop && typeof rawObj.desktop === 'object') s.desktop = { ...rawObj.desktop }
+  if (rawObj.mobile && typeof rawObj.mobile === 'object') s.mobile = { ...rawObj.mobile }
+  return s
+}
+
+export function newsPageFontCssVars(settings, isEn = false) {
+  const s = settings && typeof settings === 'object' ? settings : {}
+  const font =
+    NEWS_FONTS.find((f) => f.id === s.font_family) || NEWS_FONTS[0]
+  const size = Math.max(12, Math.min(22, Number(s.font_size) || 16))
+  const title = Math.max(14, Math.min(32, Number(s.title_font_size) || 19))
+  return {
+    '--nl-font': isEn ? 'Arial, Helvetica, sans-serif' : font.css,
+    '--nl-font-size': `${size}px`,
+    '--nl-title-size': `${title}px`,
+    '--nl-font-scale': String(size / 16),
+  }
+}
+
+export function resolveNewsPageContentSettings(raw = {}, device = 'desktop') {
+  const base = normalizeNewsPageContentSettings(raw)
+  const vpKey = device === 'mobile' ? 'mobile' : 'desktop'
+  const vp = raw?.[vpKey] && typeof raw[vpKey] === 'object' ? raw[vpKey] : {}
+  const merged = { ...base }
+  NEWS_PAGE_VIEWPORT_KEYS.forEach((k) => {
+    if (vp[k] !== undefined) merged[k] = vp[k]
+  })
+  return normalizeNewsPageContentSettings({ ...merged, desktop: base.desktop, mobile: base.mobile })
+}
+
+export function buildNewsPageViewportPatch(raw, device, key, value) {
+  if (!NEWS_PAGE_VIEWPORT_KEYS.has(key)) return { [key]: value }
+  const vp = device === 'mobile' ? 'mobile' : 'desktop'
+  const prev = raw?.[vp] && typeof raw[vp] === 'object' ? raw[vp] : {}
+  const patch = { [vp]: { ...prev, [key]: value } }
+  if (vp === 'desktop') patch[key] = value
+  return patch
+}
+
+function walkLayoutWidgetSettings(layout, types) {
+  const rows = Array.isArray(layout?.rows) ? layout.rows : []
+  for (const row of rows) {
+    for (const col of row?.columns || []) {
+      for (const w of col?.widgets || []) {
+        if (types.has(String(w?.type || ''))) return w.settings || {}
+      }
+    }
+  }
+  return null
+}
+
+/** تنظیمات ویجت محتوای /news — اول چیدمان صفحات داخلی، بعد news_list_layout */
+export function findNewsPageContentSettings(siteSettings) {
+  const fromModule = walkLayoutWidgetSettings(
+    siteSettings?.module_page_layouts?.news,
+    NEWS_PAGE_CONTENT_TYPES,
+  )
+  if (fromModule) return fromModule
+  const fromList = walkLayoutWidgetSettings(
+    siteSettings?.news_list_layout,
+    new Set([...NEWS_PAGE_CONTENT_TYPES, 'news_list']),
+  )
+  return fromList || {}
 }

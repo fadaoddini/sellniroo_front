@@ -13,6 +13,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import Config from '@/config/config'
+import { useLanguage } from '@/contexts/LanguageContext'
 import {
   bookingCtaCssVars,
   bookingFormCssVars,
@@ -25,6 +26,15 @@ import {
   normalizeBookingServicesSettings,
   normalizeBookingStaffSettings,
 } from '@/config/bookingWidgetSettings'
+
+const pickCtaText = (fa, en, language, fallbackFa = '', fallbackEn = '') => {
+  const a = String(fa || '').trim()
+  const b = String(en || '').trim()
+  if (String(language || '').toLowerCase().startsWith('en')) {
+    return b || a || fallbackEn || fallbackFa
+  }
+  return a || b || fallbackFa || fallbackEn
+}
 import { resolveLucideIcon } from '@/utils/lucideIcons'
 import FilterDialog, {
   FilterSelectTrigger,
@@ -63,6 +73,8 @@ function useNobatBundle() {
 }
 
 export function BookingCtaWidget({ settings: rawSettings = {} }) {
+  const { language, dir } = useLanguage()
+  const isEn = language === 'en'
   const [isMobile, setIsMobile] = useState(false)
 
   useEffect(() => {
@@ -84,6 +96,29 @@ export function BookingCtaWidget({ settings: rawSettings = {} }) {
     [rawSettings, viewport],
   )
 
+  const title = pickCtaText(
+    cfg.title,
+    cfg.title_en,
+    language,
+    'نوبت خود را آنلاین رزرو کنید',
+    'Book your appointment online',
+  )
+  const subtitle = pickCtaText(cfg.subtitle, cfg.subtitle_en, language)
+  const primaryLabel = pickCtaText(
+    cfg.primary_label,
+    cfg.primary_label_en,
+    language,
+    'شروع رزرو',
+    'Start booking',
+  )
+  const secondaryLabel = pickCtaText(
+    cfg.secondary_label,
+    cfg.secondary_label_en,
+    language,
+    'پیگیری نوبت',
+    'Track booking',
+  )
+
   const hiddenByDevice =
     (isMobile && !cfg.show_on_mobile) || (!isMobile && !cfg.show_on_desktop)
   if (hiddenByDevice) return null
@@ -103,7 +138,8 @@ export function BookingCtaWidget({ settings: rawSettings = {} }) {
         .filter(Boolean)
         .join(' ')}
       style={cssVars}
-      dir="rtl"
+      dir={dir}
+      lang={isEn ? 'en' : 'fa'}
       data-bg-mode={bgMode}
     >
       <div className={styles.ctaBand}>
@@ -115,8 +151,8 @@ export function BookingCtaWidget({ settings: rawSettings = {} }) {
             </span>
           ) : null}
           <div className={styles.ctaText}>
-            <h2>{cfg.title || 'نوبت خود را آنلاین رزرو کنید'}</h2>
-            {cfg.subtitle ? <p>{cfg.subtitle}</p> : null}
+            <h2>{title}</h2>
+            {subtitle ? <p>{subtitle}</p> : null}
           </div>
           {cfg.show_primary || cfg.show_secondary ? (
             <div className={styles.ctaActions}>
@@ -126,7 +162,7 @@ export function BookingCtaWidget({ settings: rawSettings = {} }) {
                   className={styles.ctaBtnPrimary}
                 >
                   <CalendarCheck size={16} />
-                  {cfg.primary_label || 'شروع رزرو'}
+                  {primaryLabel}
                 </Link>
               ) : null}
               {cfg.show_secondary ? (
@@ -135,7 +171,7 @@ export function BookingCtaWidget({ settings: rawSettings = {} }) {
                   className={styles.ctaBtnSecondary}
                 >
                   <Search size={16} />
-                  {cfg.secondary_label || 'پیگیری نوبت'}
+                  {secondaryLabel}
                 </Link>
               ) : null}
             </div>

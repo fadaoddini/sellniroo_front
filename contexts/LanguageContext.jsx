@@ -267,13 +267,22 @@ export const LanguageProvider = ({ children }) => {
   const [t, setT] = useState(translations.fa)
   const [dir, setDir] = useState('rtl')
 
+  const applyDocumentLang = (lang) => {
+    if (typeof document === 'undefined') return
+    const next = lang === 'en' ? 'en' : 'fa'
+    document.documentElement.dir = next === 'fa' ? 'rtl' : 'ltr'
+    document.documentElement.lang = next
+  }
+
   useEffect(() => {
-    const savedLang = typeof window !== 'undefined' ? localStorage.getItem('language') : null
-    if (savedLang && (savedLang === 'fa' || savedLang === 'en')) {
-      setLanguage(savedLang)
-      setT(translations[savedLang])
-      setDir(savedLang === 'fa' ? 'rtl' : 'ltr')
-    }
+    const savedLang =
+      typeof window !== 'undefined' ? localStorage.getItem('language') : null
+    const next =
+      savedLang === 'en' || savedLang === 'fa' ? savedLang : 'fa'
+    setLanguage(next)
+    setT(translations[next])
+    setDir(next === 'fa' ? 'rtl' : 'ltr')
+    applyDocumentLang(next)
   }, [])
 
   const changeLanguage = (lang) => {
@@ -283,9 +292,8 @@ export const LanguageProvider = ({ children }) => {
       setDir(lang === 'fa' ? 'rtl' : 'ltr')
       if (typeof window !== 'undefined') {
         localStorage.setItem('language', lang)
-        document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr'
-        document.documentElement.lang = lang === 'fa' ? 'fa' : 'en'
       }
+      applyDocumentLang(lang)
     }
   }
 

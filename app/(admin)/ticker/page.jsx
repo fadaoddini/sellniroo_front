@@ -32,7 +32,7 @@ import { DEFAULT_NAV_WIDGET_SETTINGS } from '@/config/navWidgetSettings'
 import WidgetNavSettings from '@/app/(admin)/adminweb/WidgetNavSettings'
 import styles from './Ticker.module.css'
 
-const emptyForm = { text: '', sort_order: 100, is_active: true }
+const emptyForm = { text: '', text_en: '', sort_order: 100, is_active: true }
 
 export default function TickerPage() {
   const router = useRouter()
@@ -70,7 +70,8 @@ export default function TickerPage() {
           tabSettings: 'Bar settings',
           add: 'New message',
           edit: 'Edit message',
-          text: 'Message text',
+          text: 'Persian text',
+          textEn: 'English text',
           order: 'Order',
           status: 'Status',
           active: 'Active',
@@ -85,8 +86,10 @@ export default function TickerPage() {
           confirmDelete: 'Delete this message?',
           accessDenied: 'Access denied',
           needManager: 'Only managers and staff can manage ticker messages',
-          hint: 'Active messages rotate in the site top bar.',
-          placeholder: 'Enter ticker text...',
+          hint: 'Active messages rotate in the site top bar. Fill both FA and EN for the language switcher.',
+          placeholder: 'Enter Persian ticker text...',
+          placeholderEn: 'Enter English ticker text...',
+          textRequired: 'Persian text is required',
           settingsHint:
             'Same controls as the breaking-news widget: colors, layout, menu, profile.',
           settingsSaved: 'Bar settings saved',
@@ -99,7 +102,8 @@ export default function TickerPage() {
           tabSettings: 'تنظیمات نوار خبری',
           add: 'پیام جدید',
           edit: 'ویرایش پیام',
-          text: 'متن پیام',
+          text: 'متن فارسی',
+          textEn: 'متن انگلیسی',
           order: 'ترتیب',
           status: 'وضعیت',
           active: 'فعال',
@@ -114,8 +118,10 @@ export default function TickerPage() {
           confirmDelete: 'آیا از حذف این پیام اطمینان دارید؟',
           accessDenied: 'دسترسی محدود',
           needManager: 'مدیریت نوار خبری فقط برای مدیر و staff است',
-          hint: 'پیام‌های فعال به‌صورت چرخشی در نوار بالای سایت نمایش داده می‌شوند.',
-          placeholder: 'متن پیام را وارد کنید...',
+          hint: 'پیام‌های فعال به‌صورت چرخشی در نوار بالای سایت نمایش داده می‌شوند. برای سوییچ زبان، هر دو متن فارسی و انگلیسی را پر کنید.',
+          placeholder: 'متن فارسی پیام را وارد کنید...',
+          placeholderEn: 'متن انگلیسی پیام را وارد کنید...',
+          textRequired: 'متن فارسی الزامی است',
           settingsHint:
             'همان تنظیمات ویجت خبر فوری در چیدمان: رنگ نوشته‌ها، فاصله، منو، لوگو و پروفایل.',
           settingsSaved: 'تنظیمات نوار ذخیره شد',
@@ -187,6 +193,7 @@ export default function TickerPage() {
     setEditing(item)
     setForm({
       text: item.text || '',
+      text_en: item.text_en || '',
       sort_order: item.sort_order ?? 100,
       is_active: item.is_active ?? true,
     })
@@ -212,15 +219,14 @@ export default function TickerPage() {
     e.preventDefault()
     setFormError(null)
     if (!form.text.trim()) {
-      setFormError(
-        language === 'en' ? 'Text is required' : 'متن پیام الزامی است',
-      )
+      setFormError(t.textRequired)
       return
     }
     try {
       setSaving(true)
       const payload = {
         text: form.text.trim(),
+        text_en: (form.text_en || '').trim(),
         sort_order: Number(form.sort_order) || 100,
         is_active: !!form.is_active,
       }
@@ -263,7 +269,12 @@ export default function TickerPage() {
   }
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`${t.confirmDelete}\n${item.text}`)) return
+    if (
+      !window.confirm(
+        `${t.confirmDelete}\n${item.text || item.text_en || ''}`,
+      )
+    )
+      return
     try {
       await axios.delete(Config.endpoints.news.tickers.delete(item.id), {
         headers: getAuthHeaders(),
@@ -418,6 +429,7 @@ export default function TickerPage() {
                 <thead>
                   <tr>
                     <th>{t.text}</th>
+                    <th>{t.textEn}</th>
                     <th>{t.order}</th>
                     <th>{t.status}</th>
                     <th>{t.actions}</th>
@@ -431,6 +443,11 @@ export default function TickerPage() {
                     >
                       <td>
                         <strong>{item.text}</strong>
+                      </td>
+                      <td>
+                        <span className={styles.enCell}>
+                          {item.text_en || '—'}
+                        </span>
                       </td>
                       <td>
                         <span className={styles.codeBadge}>
@@ -557,9 +574,26 @@ export default function TickerPage() {
                     rows={3}
                     maxLength={300}
                     required
+                    dir="rtl"
                   />
                   <small className={styles.charCount}>
                     {form.text.length}/300
+                  </small>
+                </div>
+                <div className={styles.formGroup}>
+                  <label>{t.textEn}</label>
+                  <textarea
+                    value={form.text_en}
+                    onChange={(e) =>
+                      setForm({ ...form, text_en: e.target.value })
+                    }
+                    placeholder={t.placeholderEn}
+                    rows={3}
+                    maxLength={300}
+                    dir="ltr"
+                  />
+                  <small className={styles.charCount}>
+                    {(form.text_en || '').length}/300
                   </small>
                 </div>
                 <div className={styles.formRow}>

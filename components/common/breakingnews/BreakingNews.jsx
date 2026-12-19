@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import Config from "@/config/config";
 import { fetchMenuListBySlug } from "@/services/menuLists";
 import {
@@ -217,18 +218,46 @@ const AuthRequiredDialog = memo(function AuthRequiredDialog({
 });
 
 const PROFILE_LINKS = [
-  { href: "/dashboard", icon: LayoutDashboard, label: LABELS.dashboard },
-  { href: "/profile", icon: User, label: LABELS.profile },
-  { href: "/sale", icon: HandCoins, label: LABELS.marketing },
-  { href: "/todo", icon: ClipboardList, label: LABELS.todo },
-  { href: "/rasad", icon: Radar, label: "رصد" },
-  { href: "/quiz", icon: Brain, label: LABELS.challenge },
-  { href: "/game", icon: Gamepad2, label: LABELS.game },
+  {
+    href: "/dashboard",
+    icon: LayoutDashboard,
+    label: LABELS.dashboard,
+    label_en: "Dashboard",
+  },
+  { href: "/profile", icon: User, label: LABELS.profile, label_en: "My profile" },
+  {
+    href: "/sale",
+    icon: HandCoins,
+    label: LABELS.marketing,
+    label_en: "Marketing",
+  },
+  { href: "/todo", icon: ClipboardList, label: LABELS.todo, label_en: "Tasks" },
+  { href: "/rasad", icon: Radar, label: "رصد", label_en: "Monitor" },
+  {
+    href: "/quiz",
+    icon: Brain,
+    label: LABELS.challenge,
+    label_en: "Challenge",
+  },
+  { href: "/game", icon: Gamepad2, label: LABELS.game, label_en: "Game" },
 ];
 
 const CONSULT_PHONE = typeof atob === "function" ? atob("MDkxNTEyNDQ4OTg=") : "";
 
-function formatPersianDate(short = false) {
+function formatBarDate(language = "fa", short = false) {
+  // loadPersian کل moment را فارسی می‌کند؛ برای EN از Date بومی استفاده کن
+  if (language === "en") {
+    const d = new Date();
+    if (short) {
+      return d.toLocaleDateString("en-US", { day: "numeric", month: "short" });
+    }
+    return d.toLocaleDateString("en-US", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  }
   const m = moment();
   const day = WEEK_DAYS[m.format("dddd")] || m.format("dddd");
   const date = m.jDate();
@@ -260,14 +289,14 @@ function useIsMobile(breakpoint = 768) {
   return isMobile;
 }
 
-function usePersianDate(isMobile) {
+function useBarDate(isMobile, language = "fa") {
   const [full, setFull] = useState("");
   const [short, setShort] = useState("");
 
   useEffect(() => {
     const tick = () => {
-      setFull(formatPersianDate(false));
-      setShort(formatPersianDate(true));
+      setFull(formatBarDate(language, false));
+      setShort(formatBarDate(language, true));
     };
     tick();
 
@@ -287,7 +316,7 @@ function usePersianDate(isMobile) {
       clearTimeout(start);
       if (dayTimer) clearInterval(dayTimer);
     };
-  }, []);
+  }, [language]);
 
   return isMobile ? short : full;
 }
@@ -406,6 +435,11 @@ const ProfileMenu = memo(function ProfileMenu({
   festivalLinks = null,
   festivalRoleLabelText = "",
 }) {
+  const { language } = useLanguage();
+  const itemLabel = (item) =>
+    language === "en"
+      ? item?.label_en || item?.label_fa || item?.href || ""
+      : item?.label_fa || item?.label_en || item?.href || "";
   const displayName =
     user?.display_name ||
     `${user?.first_name || ""} ${user?.last_name || ""}`.trim() ||
@@ -450,6 +484,10 @@ const ProfileMenu = memo(function ProfileMenu({
   const renderLink = (item) => {
     const Icon = item.icon;
     const active = isActive(item.href);
+    const label =
+      language === "en"
+        ? item.label_en || item.label || item.label_fa || ""
+        : item.label || item.label_fa || item.label_en || "";
     return (
       <Link
         key={item.key || item.href}
@@ -458,7 +496,7 @@ const ProfileMenu = memo(function ProfileMenu({
         onClick={onClose}
       >
         <Icon size={iconSize} />
-        <span>{item.label}</span>
+        <span>{label}</span>
         {active && <Check size={14} className={styles.activeCheck} />}
       </Link>
     );
@@ -514,7 +552,7 @@ const ProfileMenu = memo(function ProfileMenu({
                 onClick={onClose}
               >
                 <Icon size={iconSize} />
-                <span>{item.label_fa || item.label_en}</span>
+                <span>{itemLabel(item)}</span>
                 {active && <Check size={14} className={styles.activeCheck} />}
               </Link>
             );
@@ -560,6 +598,17 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
     getAuthHeaders,
     isEmployee,
   } = useAuth();
+  const { language, changeLanguage, dir } = useLanguage();
+
+  const resolveMenuLabel = useCallback(
+    (item) => {
+      if (!item) return "";
+      return language === "en"
+        ? item.label_en || item.label_fa || item.href || ""
+        : item.label_fa || item.label_en || item.href || "";
+    },
+    [language],
+  );
   const canAccessSale =
     !!user?.is_superuser ||
     !!user?.is_staff ||
@@ -578,7 +627,7 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
   const themedStyle = configured
     ? navWidgetCssVars(rawSettings, { viewport })
     : undefined;
-  const currentDate = usePersianDate(isMobile);
+  const currentDate = useBarDate(isMobile, language);
 
   const [newsItems, setNewsItems] = useState([]);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -602,7 +651,18 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
   const menuCloseTimer = useRef(null);
   const showTicker = !configured || settings.show_ticker !== false;
   const sheetMs = configured ? settings.sheet_ms : 350;
-  const { textRef, cursorRef } = useTypewriter(newsItems, showTicker);
+  const tickerItems = useMemo(() => {
+    const preferEn = language === "en";
+    return (newsItems || [])
+      .map((item) => {
+        const fa = String(item.text || "").trim();
+        const en = String(item.text_en || "").trim();
+        const text = preferEn ? en || fa : fa || en;
+        return { id: item.id, text };
+      })
+      .filter((item) => item.text);
+  }, [newsItems, language]);
+  const { textRef, cursorRef } = useTypewriter(tickerItems, showTicker);
 
   useEffect(() => {
     if (!showTicker) return undefined;
@@ -621,8 +681,9 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
           .map((item, i) => ({
             id: item.id ?? i,
             text: String(item.text || "").trim(),
+            text_en: String(item.text_en || "").trim(),
           }))
-          .filter((item) => item.text);
+          .filter((item) => item.text || item.text_en);
         setNewsItems(mapped);
       } catch {
         if (!cancelled) setNewsItems([]);
@@ -1203,24 +1264,31 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
       );
     }
 
+    const loginLabel =
+      language === "en"
+        ? (configured && settings.guest_label_en) ||
+          (configured && settings.guest_label) ||
+          "Login"
+        : (configured && settings.guest_label) || LABELS.login;
+
     if (configured) {
       if (!settings.guest_visible) return null;
       return (
         <Link
           href={settings.guest_href || "/login"}
           className={styles.loginButton}
-          aria-label={settings.guest_label || LABELS.login}
+          aria-label={loginLabel}
         >
           <GuestIcon size={14} />
-          <span>{settings.guest_label || LABELS.login}</span>
+          <span>{loginLabel}</span>
         </Link>
       );
     }
 
     return (
-      <Link href="/login" className={styles.loginButton} aria-label={LABELS.login}>
+      <Link href="/login" className={styles.loginButton} aria-label={loginLabel}>
         <LogIn size={14} />
-        <span>{LABELS.login}</span>
+        <span>{loginLabel}</span>
       </Link>
     );
   };
@@ -1361,6 +1429,8 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
       ) : null}
     <div
       ref={barRef}
+      dir={dir}
+      lang={language === "en" ? "en" : "fa"}
       className={[
         styles.breakingNews,
         configured ? styles.breakingNewsConfigured : "",
@@ -1430,7 +1500,7 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
                     className={styles.inlineMenuLink}
                   >
                     {showMenuIcons ? <Icon size={13} /> : null}
-                    <span>{item.label_fa || item.label_en}</span>
+                    <span>{resolveMenuLabel(item)}</span>
                   </Link>
                 );
               })}
@@ -1473,9 +1543,52 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
             <NavCartIcon settings={settings} />
           ) : null}
 
+          {configured && settings?.show_lang ? (
+            <div
+              className={styles.langSwitch}
+              role="group"
+              aria-label="Language / زبان"
+            >
+              <button
+                type="button"
+                className={[
+                  styles.langBtn,
+                  language === "fa" ? styles.langBtnActive : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                aria-pressed={language === "fa"}
+                onClick={() => changeLanguage("fa")}
+              >
+                فا
+              </button>
+              <button
+                type="button"
+                className={[
+                  styles.langBtn,
+                  language === "en" ? styles.langBtnActive : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                aria-pressed={language === "en"}
+                onClick={() => changeLanguage("en")}
+              >
+                EN
+              </button>
+            </div>
+          ) : null}
+
           {(!configured || settings.show_date !== false) &&
           (!configured || !isMobile) ? (
-            <div className={styles.datetime} title={currentDate}>
+            <div
+              className={[
+                styles.datetime,
+                language === "en" ? styles.datetimeEn : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              title={currentDate}
+            >
               <span className={styles.dateText}>{currentDate}</span>
             </div>
           ) : null}
@@ -1499,6 +1612,8 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
         ? createPortal(
             <div
               className={styles.menuPortalRoot}
+              dir={dir}
+              lang={language === "en" ? "en" : "fa"}
               style={{
                 ...(themedStyle || {}),
                 "--bn-sheet-ms": `${sheetMs}ms`,
@@ -1521,15 +1636,21 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
                 aria-label="فهرست منو"
               >
                 <div className={styles.menuDrawerHead}>
-                  <strong>منو</strong>
-                  <button type="button" onClick={closeMenu} aria-label="بستن">
+                  <strong>{language === "en" ? "Menu" : "منو"}</strong>
+                  <button
+                    type="button"
+                    onClick={closeMenu}
+                    aria-label={language === "en" ? "Close" : "بستن"}
+                  >
                     <X size={18} />
                   </button>
                 </div>
                 <ul className={styles.menuDrawerList}>
                   {menuItems.length === 0 ? (
                     <li className={styles.menuDrawerEmpty}>
-                      آیتمی در این فهرست نیست
+                      {language === "en"
+                        ? "No items in this menu"
+                        : "آیتمی در این فهرست نیست"}
                     </li>
                   ) : (
                     menuItems.map((item) => {
@@ -1542,7 +1663,7 @@ const BreakingNews = ({ settings: rawSettings = null } = {}) => {
                             onClick={closeMenu}
                           >
                             <Icon size={16} />
-                            <span>{item.label_fa || item.label_en}</span>
+                            <span>{resolveMenuLabel(item)}</span>
                           </Link>
                         </li>
                       );

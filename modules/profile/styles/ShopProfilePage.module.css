@@ -1,3 +1,8 @@
+.page[lang='en'],
+.page[lang='en'] * {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
 .page {
   --ink: var(--page-ink, #12241f);
   --muted: var(--page-muted, rgba(18, 36, 31, 0.62));

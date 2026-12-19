@@ -1,6 +1,10 @@
 // config/modulePageLayouts.js — کاتالوگ صفحات داخلی قابل‌چیدمان در adminsettings
 import { SITE_MODULE_KEYS } from '@/config/siteModules'
-import { normalizeHomeLayout } from '@/config/homeLayout'
+import {
+  DEFAULT_NEWS_SINGLE_LAYOUT,
+  DEFAULT_PRODUCT_SINGLE_LAYOUT,
+  normalizeHomeLayout,
+} from '@/config/homeLayout'
 
 /**
  * چیدمان مشترک همه صفحات داخلی (به‌جز صفحه اصلی و صفحات keepOwnChrome).
@@ -27,6 +31,7 @@ export const SHARED_INTERNAL_LAYOUT_EVENT =
  *   ownChromeWhenSchool?: boolean,
  *   ownChromeWhenFestival?: boolean,
  *   relatedPaths?: string[],
+ *   previewPath?: string,
  * }} ModulePageDef
  */
 
@@ -138,7 +143,7 @@ export const MODULE_PAGE_DEFS = [
     path: '/shop',
     label: 'صفحه فروشگاه',
     desc:
-      'لیست فروشگاه (/shop) — هدر و منو را با سوییچ روشن کنید؛ جزئیات چیدمان لیست/سینگل در تب «طراحی فروشگاه» هم هست',
+      'چیدمان لیست فروشگاه /shop را خودتان با سکشن و ویجت بچینید. سینگل فروشگاه صفحه جدا دارد',
     moduleKey: SITE_MODULE_KEYS.SHOP,
     altModuleKeys: [
       SITE_MODULE_KEYS.SHOP_LISTINGS,
@@ -148,6 +153,22 @@ export const MODULE_PAGE_DEFS = [
     event: 'shop-list-layout-changed',
     /** چیدمان از shop_list_layout ذخیره می‌شود نه module_page_layouts */
     usesShopListLayout: true,
+    keepOwnChrome: false,
+  },
+  {
+    key: 'shop_single',
+    path: '/shop/products/[id]',
+    previewPath: '/shop',
+    label: 'سینگل فروشگاه',
+    desc: 'چیدمان صفحه محصول را جدا از لیست /shop بچینید — ویجت سینگل محصول و محصولات مشابه',
+    moduleKey: SITE_MODULE_KEYS.SHOP,
+    altModuleKeys: [
+      SITE_MODULE_KEYS.SHOP_PRODUCT,
+      SITE_MODULE_KEYS.SHOP_LISTINGS,
+    ],
+    contentWidget: 'product_article',
+    event: 'product-single-layout-changed',
+    usesProductSingleLayout: true,
     keepOwnChrome: false,
   },
   {
@@ -176,10 +197,22 @@ export const MODULE_PAGE_DEFS = [
     key: 'news',
     path: '/news',
     label: 'صفحه اخبار',
-    desc: 'لیست اخبار — در قالب مدرسه جای خبر فوری و منو روی همین صفحه تنظیم می‌شود',
+    desc: 'چیدمان لیست مجله /news را خودتان با سکشن و ویجت بچینید',
     moduleKey: SITE_MODULE_KEYS.NEWS,
     contentWidget: 'news_list_content',
     event: 'module-page-layout-changed:news',
+    ownChromeWhenSchool: true,
+  },
+  {
+    key: 'news_single',
+    path: '/news/[slug]',
+    previewPath: '/news',
+    label: 'سینگل مجله',
+    desc: 'چیدمان صفحه مطلب مجله را جدا از لیست /news بچینید — ویجت سینگل مجله و مطالب مرتبط',
+    moduleKey: SITE_MODULE_KEYS.NEWS,
+    contentWidget: 'news_article',
+    event: 'news-single-layout-changed',
+    usesNewsSingleLayout: true,
     ownChromeWhenSchool: true,
   },
   {
@@ -329,6 +362,12 @@ export function getModulePageDef(key) {
 export function getModulePageDefForPath(pathname) {
   const p = String(pathname || '').replace(/\/+$/, '') || ''
   if (!p || p === '/') return null
+  if (/^\/news\/[^/]+$/.test(p)) {
+    return getModulePageDef('news_single')
+  }
+  if (/^\/shop\/products\/[^/]+$/.test(p)) {
+    return getModulePageDef('shop_single')
+  }
   let best = null
   let bestLen = -1
   for (const def of MODULE_PAGE_DEFS) {
@@ -443,6 +482,12 @@ export function sharedInternalLayoutHasContent(raw) {
 export function createDefaultModulePageLayout(pageKey) {
   if (isSharedInternalLayoutKey(pageKey)) {
     return createDefaultSharedInternalLayout()
+  }
+  if (pageKey === 'news_single') {
+    return normalizeHomeLayout(DEFAULT_NEWS_SINGLE_LAYOUT)
+  }
+  if (pageKey === 'shop_single') {
+    return normalizeHomeLayout(DEFAULT_PRODUCT_SINGLE_LAYOUT)
   }
   const def = getModulePageDef(pageKey)
   const widgetType = def?.contentWidget || 'module_page'

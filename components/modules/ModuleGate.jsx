@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useCallback, useEffect, useState } from 'react'
-import { notFound } from 'next/navigation'
 import { isSiteModuleActive } from '@/services/siteModules'
 
 const CHANGED_EVENT = 'site-modules-changed'
@@ -10,7 +9,7 @@ const CHANGED_EVENT = 'site-modules-changed'
  * اگر ماژول (با درنظر گرفتن والد) فعال باشد children را نشان می‌دهد.
  * اگر unlessKey داده شود، وقتی آن ماژول فعال باشد children مخفی می‌شود
  * (مثلاً هدر کاریابی وقتی header_by_menu_top روشن است).
- * notFoundWhenInactive: به‌جای fallback، notFound() واقعی Next.
+ * notFoundWhenInactive: پیام غیرفعال (نه notFound() کلاینت — در App Router می‌تواند ۵۰۰ بدهد).
  */
 export default function ModuleGate({
   moduleKey,
@@ -30,12 +29,33 @@ export default function ModuleGate({
       }
       setActive(!!v && !blocked)
     } catch {
-      setActive(false)
+      // fail-open: گیر کردن روی لودینگ / notFound-۵۰۰ بدتر از نمایش صفحه است
+      setActive(true)
     }
   }, [moduleKey, unlessKey])
 
   useEffect(() => {
-    load()
+    let cancelled = false
+    ;(async () => {
+      try {
+        const v = await isSiteModuleActive(moduleKey, { force: true })
+        let blocked = false
+        if (unlessKey) {
+          blocked = await isSiteModuleActive(unlessKey, { force: true })
+        }
+        if (!cancelled) setActive(!!v && !blocked)
+      } catch {
+        if (!cancelled) setActive(true)
+      }
+    })()
+
+    // اگر API آویزان شد، بعد از چند ثانیه صفحه را باز کن
+    const watchdog = window.setTimeout(() => {
+      if (!cancelled) {
+        setActive((prev) => (prev === null ? true : prev))
+      }
+    }, 4000)
+
     const onChanged = () => {
       load()
     }
@@ -49,16 +69,39 @@ export default function ModuleGate({
     window.addEventListener('storage', onStorage)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
+      cancelled = true
+      window.clearTimeout(watchdog)
       window.removeEventListener(CHANGED_EVENT, onChanged)
       window.removeEventListener('storage', onStorage)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [load])
+  }, [load, moduleKey, unlessKey])
 
-  if (active === null) return null
+  if (active === null) {
+    return (
+      fallback || (
+        <div dir="rtl" style={{ padding: '2.5rem 1.25rem', textAlign: 'center' }}>
+          در حال بارگذاری…
+        </div>
+      )
+    )
+  }
   if (!active) {
     if (notFoundWhenInactive) {
-      notFound()
+      return (
+        fallback || (
+          <div
+            dir="rtl"
+            style={{
+              padding: '2.5rem 1.25rem',
+              textAlign: 'center',
+              color: '#5b4636',
+            }}
+          >
+            این بخش در سایت فعال نیست.
+          </div>
+        )
+      )
     }
     return fallback
   }

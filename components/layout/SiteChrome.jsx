@@ -92,6 +92,9 @@ function resolveModuleBuilderDef(pathname, schoolNewsOwnChrome) {
   const p = pathname.replace(/\/+$/, '') || ''
   const def = getModulePageDefForPath(p)
   if (def) {
+    if (def.key === 'news_single' || def.key === 'shop_single') {
+      return { def: null, builder: false }
+    }
     if (def.key === 'news' && !schoolNewsOwnChrome) {
       return { def: null, builder: false }
     }

@@ -1,12 +1,10 @@
 'use client'
 
-import React, { Suspense, useEffect, useState } from 'react'
+import React, { Suspense, useCallback, useEffect, useState } from 'react'
 import VideoArchiveListPage from '@/components/Story/VideoArchiveListPage'
 import PageBuilderRenderer from '@/components/layout/PageBuilderRenderer'
-import {
-  DEFAULT_NEWS_LIST_LAYOUT,
-  normalizeNewsListLayout,
-} from '@/config/homeLayout'
+import { DEFAULT_NEWS_LIST_LAYOUT } from '@/config/homeLayout'
+import { resolveNewsListLayoutWithChrome } from '@/config/siteChrome'
 import { fetchSiteSettings } from '@/services/siteSettings'
 import newsStyles from '@/components/News/News.module.css'
 
@@ -20,37 +18,52 @@ function VideosLoading() {
 }
 
 /**
- * صفحه /videos — دقیقاً همان چیدمان هدر /news (news_list_layout)
- * بدون اعمال دوبارهٔ کروم خانه تا هدر قاطی نشود.
+ * صفحه /videos — همان چیدمان هدر /news به‌همراه سوییچ هدر/منو
  */
 export default function VideosPageClient() {
   const [layout, setLayout] = useState(DEFAULT_NEWS_LIST_LAYOUT)
 
+  const reload = useCallback(async () => {
+    const s = await fetchSiteSettings({ force: true })
+    return resolveNewsListLayoutWithChrome(s)
+  }, [])
+
   useEffect(() => {
     let cancelled = false
-    ;(async () => {
-      try {
-        const s = await fetchSiteSettings({ force: true })
-        if (!cancelled) {
-          setLayout(normalizeNewsListLayout(s?.news_list_layout))
-        }
-      } catch {
-        if (!cancelled) setLayout(DEFAULT_NEWS_LIST_LAYOUT)
-      }
-    })()
-    const onLayout = (ev) => {
-      if (ev?.detail) setLayout(normalizeNewsListLayout(ev.detail))
+    const apply = () => {
+      reload()
+        .then((next) => {
+          if (!cancelled) setLayout(next)
+        })
+        .catch(() => {
+          if (!cancelled) setLayout(DEFAULT_NEWS_LIST_LAYOUT)
+        })
     }
-    window.addEventListener('news-list-layout-changed', onLayout)
+    apply()
+    window.addEventListener('news-list-layout-changed', apply)
+    window.addEventListener('module-page-layout-changed:news', apply)
+    window.addEventListener('module-page-layout-changed:chrome_header', apply)
+    window.addEventListener('module-page-layout-changed:chrome_menu', apply)
+    window.addEventListener('module-page-layout-changed:chrome_footer', apply)
     return () => {
       cancelled = true
-      window.removeEventListener('news-list-layout-changed', onLayout)
+      window.removeEventListener('news-list-layout-changed', apply)
+      window.removeEventListener('module-page-layout-changed:news', apply)
+      window.removeEventListener(
+        'module-page-layout-changed:chrome_header',
+        apply,
+      )
+      window.removeEventListener('module-page-layout-changed:chrome_menu', apply)
+      window.removeEventListener(
+        'module-page-layout-changed:chrome_footer',
+        apply,
+      )
     }
-  }, [])
+  }, [reload])
 
   return (
     <PageBuilderRenderer
-      layout={normalizeNewsListLayout(layout)}
+      layout={layout}
       articleSlot={
         <Suspense fallback={<VideosLoading />}>
           <VideoArchiveListPage />

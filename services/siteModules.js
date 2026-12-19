@@ -125,9 +125,9 @@ export async function fetchSiteModules({ force = false, soft = true } = {}) {
     } catch (err) {
       if (cache) return cache
       if (!soft) throw err
-      const failMap = Object.fromEntries(
-        SITE_MODULES_CATALOG.map((m) => [m.key, false])
-      )
+      // روی خطای شبکه همه را خاموش نکن — پیش‌فرض کاتالوگ را نگه دار
+      // تا صفحات gated (مثل /dashboard/my-shop) با notFound/۵۰۰ نشکنند
+      const failMap = catalogDefaultMap()
       return {
         list: SITE_MODULES_CATALOG.map((m) => ({
           key: m.key,
@@ -137,8 +137,8 @@ export async function fetchSiteModules({ force = false, soft = true } = {}) {
           category: m.category,
           parent_key: m.parentKey || null,
           is_group: !!m.isGroup,
-          is_active: false,
-          effective_active: false,
+          is_active: failMap[m.key] !== false,
+          effective_active: failMap[m.key] !== false,
           componentPath: m.componentPath,
         })),
         map: failMap,

@@ -151,14 +151,27 @@ export default function WidgetPickerDialog({
       typeof layoutMode === 'string' && layoutMode.startsWith('module:')
         ? layoutMode.slice('module:'.length)
         : ''
+    const pinTypes =
+      layoutMode === 'news_single' || layoutMode === 'module:news_single'
+        ? ['news_article', 'news_related']
+        : layoutMode === 'news_list'
+          ? ['news_page', 'news_related']
+          : layoutMode === 'module:news'
+            ? ['news_list_content', 'news_related']
+            : layoutMode === 'product_single' ||
+                layoutMode === 'module:shop_single' ||
+                String(layoutMode || '').startsWith('product_single:')
+              ? ['product_article', 'product_similar']
+              : null
     const pinType =
-      layoutMode === 'news_single'
+      layoutMode === 'news_single' || layoutMode === 'module:news_single'
         ? 'news_article'
         : layoutMode === 'news_list'
           ? 'news_page'
           : layoutMode === 'job_single'
             ? 'job_article'
             : layoutMode === 'product_single' ||
+                layoutMode === 'module:shop_single' ||
                 String(layoutMode || '').startsWith('product_single:')
               ? 'product_article'
               : layoutMode === 'shop_list' ||
@@ -167,7 +180,16 @@ export default function WidgetPickerDialog({
                 : moduleKey
                   ? getModulePageDef(moduleKey)?.contentWidget || null
                   : null
-    if (pinType) {
+    if (pinTypes?.length) {
+      list = [...list].sort((a, b) => {
+        const ai = pinTypes.indexOf(a.type)
+        const bi = pinTypes.indexOf(b.type)
+        if (ai === -1 && bi === -1) return 0
+        if (ai === -1) return 1
+        if (bi === -1) return -1
+        return ai - bi
+      })
+    } else if (pinType) {
       list = [...list].sort((a, b) => {
         if (a.type === pinType) return -1
         if (b.type === pinType) return 1

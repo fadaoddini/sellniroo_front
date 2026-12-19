@@ -2,6 +2,7 @@
 "use client";
 
 import { useRef, useEffect, useCallback } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import styles from "../styles/ProfileTabs.module.css";
 import {
   Briefcase,
@@ -58,6 +59,8 @@ const ICONS = {
 };
 
 const ProfileTabs = ({ tabs, activeTab, onChange, tone = "job" }) => {
+  const { language, dir } = useLanguage();
+  const isEn = String(language || "").toLowerCase().startsWith("en");
   const listRef = useRef(null);
   const btnRefs = useRef({});
   const toneClass =
@@ -95,8 +98,15 @@ const ProfileTabs = ({ tabs, activeTab, onChange, tone = "job" }) => {
       let next = idx;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
-        const dir = e.key === "ArrowLeft" ? 1 : -1; // RTL
-        next = (idx + dir + tabs.length) % tabs.length;
+        const step =
+          dir === "rtl"
+            ? e.key === "ArrowLeft"
+              ? 1
+              : -1
+            : e.key === "ArrowRight"
+              ? 1
+              : -1;
+        next = (idx + step + tabs.length) % tabs.length;
         onChange(tabs[next].key);
         btnRefs.current[tabs[next].key]?.focus();
       } else if (e.key === "Home") {
@@ -110,7 +120,7 @@ const ProfileTabs = ({ tabs, activeTab, onChange, tone = "job" }) => {
         btnRefs.current[last.key]?.focus();
       }
     },
-    [tabs, activeTab, onChange]
+    [tabs, activeTab, onChange, dir]
   );
 
   return (
@@ -119,7 +129,7 @@ const ProfileTabs = ({ tabs, activeTab, onChange, tone = "job" }) => {
         ref={listRef}
         className={styles.tabs}
         role="tablist"
-        aria-label="بخش‌های پروفایل"
+        aria-label={isEn ? "Profile sections" : "بخش‌های پروفایل"}
         onKeyDown={onKeyDown}
       >
         {tabs.map((tab) => {

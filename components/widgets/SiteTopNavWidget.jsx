@@ -138,6 +138,7 @@ function resolveSiteTopNavProfileChrome(raw = {}) {
     avatar_shape: r.avatar_shape === 'rounded' ? 'rounded' : 'circle',
     guest_visible: showGuest,
     guest_label: r.guest_label || 'ورود',
+    guest_label_en: r.guest_label_en || 'Login',
     guest_icon: r.guest_icon || 'LogIn',
     guest_href: r.guest_href || '/login',
     color_date: scrubProfileColor(r.color_date || r.color_icon, '#a7f3d0'),
@@ -224,13 +225,21 @@ function resolveNavCta(settings, moduleMap = {}) {
       return {
         ...settings,
         cta_href: '/login?next=/profile',
-        cta_label: 'ورود به سامانه',
+        cta_label: settings.cta_label || 'ورود به سامانه',
+        cta_label_en: settings.cta_label_en || 'Sign in',
         show_cta: true,
       }
     }
     return { ...settings, show_cta: false }
   }
   return settings
+}
+
+function resolveCtaLabel(settings, language) {
+  const fa = String(settings?.cta_label || '').trim()
+  const en = String(settings?.cta_label_en || '').trim()
+  if (language === 'en') return en || fa
+  return fa || en
 }
 
 function isJunkBrandLabel(name) {
@@ -293,9 +302,10 @@ const SiteTopNavWidget = memo(function SiteTopNavWidget({
   )
   const showAdminDashboard =
     !!isAuthenticated && (!!user?.is_superuser || !!user?.is_staff)
+  const ctaLabel = resolveCtaLabel(settings, language)
   const showCta =
     !!settings.show_cta &&
-    !!settings.cta_label &&
+    !!ctaLabel &&
     !(!!isAuthenticated && isLoginCtaHref(settings.cta_href))
 
   /* رنگ‌ها فقط از تنظیمات ویجت؛ ظاهر شرکتی داشبورد دیگر override نمی‌کند */
@@ -668,10 +678,12 @@ const SiteTopNavWidget = memo(function SiteTopNavWidget({
                     className={`${styles.dashboardBtn}${
                       useDrawer ? ` ${styles.ctaMobileHide}` : ''
                     }`}
-                    title="داشبورد"
+                    title={language === 'en' ? 'Dashboard' : 'داشبورد'}
                   >
                     <LayoutDashboard size={14} aria-hidden />
-                    <span>داشبورد</span>
+                    <span>
+                      {language === 'en' ? 'Dashboard' : 'داشبورد'}
+                    </span>
                   </Link>
                 ) : null}
 
@@ -683,7 +695,7 @@ const SiteTopNavWidget = memo(function SiteTopNavWidget({
                     }`}
                   >
                     <PlusCircle size={14} aria-hidden />
-                    <span>{settings.cta_label}</span>
+                    <span>{ctaLabel}</span>
                   </Link>
                 ) : null}
 
@@ -770,7 +782,7 @@ const SiteTopNavWidget = memo(function SiteTopNavWidget({
                         onClick={closeDrawer}
                       >
                         <LayoutDashboard size={16} aria-hidden />
-                        داشبورد
+                        {language === 'en' ? 'Dashboard' : 'داشبورد'}
                       </Link>
                     ) : null}
                     {showCta ? (
@@ -780,7 +792,7 @@ const SiteTopNavWidget = memo(function SiteTopNavWidget({
                         onClick={closeDrawer}
                       >
                         <PlusCircle size={16} aria-hidden />
-                        {settings.cta_label}
+                        {ctaLabel}
                       </Link>
                     ) : null}
                   </aside>

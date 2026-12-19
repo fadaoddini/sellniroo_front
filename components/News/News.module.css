@@ -1555,9 +1555,83 @@
   margin: 0 auto;
   padding: 0;
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 1.35rem 1.5rem;
   align-items: start;
+}
+
+.nlLayoutSolo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.nlShell[lang='en'],
+.nlShell[lang='en'] button,
+.nlShell[lang='en'] input,
+.nlShell[lang='en'] select {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.nlShell[style] {
+  font-family: var(--nl-font, var(--font-iran, 'iran', Tahoma, sans-serif));
+  font-size: var(--nl-font-size, 16px);
+}
+
+.nlShell[style],
+.nlShell[style] *,
+.nlShell[style] button,
+.nlShell[style] input,
+.nlShell[style] select {
+  font-family: var(--nl-font, var(--font-iran, 'iran', Tahoma, sans-serif)) !important;
+}
+
+.nlShell[lang='en'][style],
+.nlShell[lang='en'][style] *,
+.nlShell[lang='en'][style] button,
+.nlShell[lang='en'][style] input,
+.nlShell[lang='en'][style] select {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+.nlShell[style] .nlTitle {
+  font-size: var(--nl-title-size, 19px);
+}
+
+.nlShell[style] .magTitle,
+.nlShell[style] .cardTitle {
+  font-size: calc(0.95rem * var(--nl-font-scale, 1));
+}
+
+.nlShell[style] .nlCount,
+.nlShell[style] .nlPageHint,
+.nlShell[style] .nlChip,
+.nlShell[style] .nlQuickTab,
+.nlShell[style] .nlCatBtn,
+.nlShell[style] .nlSortBtn,
+.nlShell[style] .nlSpecialBtn,
+.nlShell[style] .nlSearchInput,
+.nlShell[style] .nlSearchSubmit,
+.nlShell[style] .nlFiltersTitle,
+.nlShell[style] .nlFilterLabel,
+.nlShell[style] .magExcerpt,
+.nlShell[style] .cardExcerpt,
+.nlShell[style] .cardMeta,
+.nlShell[style] .nlContributeBannerText p,
+.nlShell[style] .nlContributeBannerBtn {
+  font-size: calc(0.82rem * var(--nl-font-scale, 1));
+}
+
+.nlShell[style] .nlContributeBannerText strong {
+  font-size: calc(0.95rem * var(--nl-font-scale, 1));
+}
+
+.nlShell .newsGridCols2 {
+  gap: 1.15rem;
+}
+
+.nlShell .magCardShell {
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(42, 26, 14, 0.06);
 }
 
 @media (max-width: 767px) {

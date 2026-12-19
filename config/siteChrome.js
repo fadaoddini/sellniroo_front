@@ -2,7 +2,14 @@
  * هدر / منو / فوتر سراسری — طراحی جدا در adminsettings
  * و انتخاب اختیاری روی هر صفحه (خانه، داخلی، پروفایل).
  */
-import { normalizeHomeLayout, createColumn, createWidgetInstance } from '@/config/homeLayout'
+import {
+  normalizeHomeLayout,
+  normalizeNewsListLayout,
+  normalizeNewsSingleLayout,
+  normalizeProductSingleLayout,
+  createColumn,
+  createWidgetInstance,
+} from '@/config/homeLayout'
 import {
   normalizeModulePageLayout,
   normalizeSharedInternalLayout,
@@ -13,6 +20,7 @@ import {
   buildChromeRow,
   extractChromeWidgets,
 } from '@/config/chromeThemeSync'
+import { resolveProductSingleLayoutForMode } from '@/config/shopLayoutModes'
 
 export const CHROME_LAYOUT_KEYS = {
   header: 'chrome_header',
@@ -352,6 +360,91 @@ export function composeWithSiteChrome(pageLayout, settings, options = {}) {
     chrome_over_hero: packed.overlayActive || undefined,
     rows,
   })
+}
+
+/**
+ * سوییچ هدر/منو در adminsettings?tab=pages برای /news روی module_page_layouts.news
+ * ذخیره می‌شود. اگر چیدمان صفحات داخلی محتوا داشته باشد همان منبع صفحهٔ عمومی است.
+ */
+export function resolveNewsPageChrome(settings, pageLayout) {
+  const moduleNews = settings?.module_page_layouts?.news
+  if (layoutHasChromeOpts(moduleNews)) {
+    return normalizePageChrome(moduleNews.chrome)
+  }
+  if (layoutHasChromeOpts(pageLayout)) {
+    return normalizePageChrome(pageLayout.chrome)
+  }
+  return null
+}
+
+function newsLayoutHasWidgets(layout) {
+  return (layout?.rows || []).some((row) =>
+    (row.columns || []).some((col) => (col.widgets || []).length > 0),
+  )
+}
+
+/** آیا چیدمان صفحه‌ساز بیش از یک ستون دارد؟ */
+export function newsLayoutHasMultipleColumns(layout) {
+  return (layout?.rows || []).some((row) => (row.columns || []).length > 1)
+}
+
+/**
+ * چیدمان محتوای /news — اول صفحات داخلی (همان چیزی که در tab=pages ذخیره می‌شود)،
+ * بعد news_list_layout قدیمی.
+ */
+export function resolveNewsPublicListLayout(settings) {
+  const rawModule = settings?.module_page_layouts?.news
+  if (rawModule) {
+    const moduleLayout = normalizeModulePageLayout(rawModule, 'news')
+    if (newsLayoutHasWidgets(moduleLayout)) {
+      return moduleLayout
+    }
+  }
+  return normalizeNewsListLayout(settings?.news_list_layout)
+}
+
+/** چیدمان عمومی /news به‌همراه هدر/منوی سراسری در صورت روشن بودن سوییچ */
+export function resolveNewsListLayoutWithChrome(settings) {
+  const list = normalizeNewsListLayout(settings?.news_list_layout)
+  const chrome = resolveNewsPageChrome(settings, list)
+  const pageLayout = chrome ? { ...list, chrome } : list
+  return composeHomeWithSiteChrome(pageLayout, settings)
+}
+
+/** چیدمان صفحهٔ عمومی /news از طراحی صفحات داخلی + کروم */
+export function resolveNewsPublicListLayoutWithChrome(settings) {
+  const list = resolveNewsPublicListLayout(settings)
+  let chrome = resolveNewsPageChrome(settings, list)
+  if (!chrome && layoutHasChromeOpts(settings?.news_list_layout)) {
+    chrome = normalizePageChrome(settings.news_list_layout.chrome)
+  }
+  const pageLayout = chrome ? { ...list, chrome } : list
+  return composeHomeWithSiteChrome(pageLayout, settings)
+}
+
+/** چیدمان سینگل خبر به‌همراه هدر/منوی سراسری در صورت روشن بودن سوییچ */
+export function resolveNewsSingleLayoutWithChrome(settings) {
+  const single = normalizeNewsSingleLayout(settings?.news_single_layout)
+  const chrome = layoutHasChromeOpts(single)
+    ? normalizePageChrome(single.chrome)
+    : resolveNewsPageChrome(settings, single)
+  const pageLayout = chrome ? { ...single, chrome } : single
+  return composeHomeWithSiteChrome(pageLayout, settings)
+}
+
+/** چیدمان سینگل فروشگاه به‌همراه هدر/منوی سراسری در صورت روشن بودن سوییچ */
+export function resolveProductSingleLayoutWithChrome(
+  settings,
+  modeOrModuleMap = 'default',
+) {
+  const single = normalizeProductSingleLayout(
+    resolveProductSingleLayoutForMode(settings, modeOrModuleMap),
+  )
+  const chrome = layoutHasChromeOpts(single)
+    ? normalizePageChrome(single.chrome)
+    : null
+  const pageLayout = chrome ? { ...single, chrome } : single
+  return composeHomeWithSiteChrome(pageLayout, settings)
 }
 
 /** خانه — همان منطق، بدون اجبار contentWidget */

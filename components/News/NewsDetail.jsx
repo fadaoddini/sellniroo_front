@@ -38,48 +38,49 @@ import {
   newsSinglePageCssVars,
   resolveNewsSingleComposition,
 } from '@/config/newsSinglePageSettings';
-import {
-  normalizeNewsSingleLayout,
-  DEFAULT_NEWS_SINGLE_LAYOUT,
-} from '@/config/homeLayout';
+import { DEFAULT_NEWS_SINGLE_LAYOUT } from '@/config/homeLayout';
+import { resolveNewsSingleLayoutWithChrome } from '@/config/siteChrome';
 import PageBuilderRenderer from '@/components/layout/PageBuilderRenderer';
 import { iranShareTargets } from '@/utils/iranShare';
 import { getNewsHref, getNewsSlug } from '@/utils/newsSlug';
+import { useLanguage } from '@/contexts/LanguageContext';
+import {
+  formatNewsCount,
+  formatNewsDate,
+  isNewsEn,
+  newsStatusLabel,
+  pickNewsText,
+} from '@/utils/newsI18n';
 import styles from './NewsDetail.module.css';
 
 // ✅ لینک ثابت به صفحه ال‌اس‌اف
 const LSF_PAGE_URL = 'https://ariastudholding.com/%D8%A7%D9%84%D9%80%D8%A7%D8%B3%D9%80%D8%A7%D9%81';
 
-// ✅ فرمت تاریخ
-const formatDate = (dateStr) => {
-  if (!dateStr) return '';
-  try {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('fa-IR', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  } catch {
-    return dateStr;
-  }
-};
+const formatDate = (dateStr, language) =>
+  formatNewsDate(dateStr, language, true);
 
-// ✅ فرمت زمان نسبی
-const timeAgo = (dateStr) => {
+const timeAgo = (dateStr, language) => {
   if (!dateStr) return '';
+  const en = isNewsEn(language);
   try {
     const date = new Date(dateStr);
     const now = new Date();
     const diff = Math.floor((now - date) / 1000);
-    
-    if (diff < 60) return 'چند لحظه پیش';
-    if (diff < 3600) return `${Math.floor(diff / 60)} دقیقه پیش`;
-    if (diff < 86400) return `${Math.floor(diff / 3600)} ساعت پیش`;
-    if (diff < 604800) return `${Math.floor(diff / 86400)} روز پیش`;
-    return formatDate(dateStr);
+
+    if (diff < 60) return en ? 'Just now' : 'چند لحظه پیش';
+    if (diff < 3600) {
+      const n = Math.floor(diff / 60);
+      return en ? `${n} min ago` : `${n} دقیقه پیش`;
+    }
+    if (diff < 86400) {
+      const n = Math.floor(diff / 3600);
+      return en ? `${n} h ago` : `${n} ساعت پیش`;
+    }
+    if (diff < 604800) {
+      const n = Math.floor(diff / 86400);
+      return en ? `${n} d ago` : `${n} روز پیش`;
+    }
+    return formatDate(dateStr, language);
   } catch {
     return dateStr;
   }
@@ -104,7 +105,7 @@ const getFullImageUrl = (imagePath, baseUrl) => {
 // ============================================================
 // 🔹 کامپوننت Dialog/Modal سفارشی
 // ============================================================
-const ConfirmDialog = ({ isOpen, onClose, onConfirm, title, message, confirmText, cancelText, type = 'danger' }) => {
+const ConfirmDialog = ({ isOpen, onClose, onConfirm, title, message, confirmText, cancelText, type = 'danger', isEn = false }) => {
   if (!isOpen) return null;
 
   const handleOverlayClick = (e) => {
@@ -126,10 +127,10 @@ const ConfirmDialog = ({ isOpen, onClose, onConfirm, title, message, confirmText
         <p className={styles.dialogMessage}>{message}</p>
         <div className={styles.dialogActions}>
           <button className={styles.dialogCancel} onClick={onClose}>
-            {cancelText || 'لغو'}
+            {cancelText || (isEn ? 'Cancel' : 'لغو')}
           </button>
           <button className={`${styles.dialogConfirm} ${styles[type]}`} onClick={onConfirm}>
-            {confirmText || 'تأیید'}
+            {confirmText || (isEn ? 'Confirm' : 'تأیید')}
           </button>
         </div>
       </div>
@@ -164,7 +165,8 @@ const Toast = ({ message, type = 'success', onClose }) => {
 // ============================================================
 // 🔹 کامپوننت کامنت
 // ============================================================
-const CommentItem = ({ comment, depth = 0, onReply, onLike, onDelete, currentUser, isAdmin }) => {
+const CommentItem = ({ comment, depth = 0, onReply, onLike, onDelete, currentUser, isAdmin, language = 'fa' }) => {
+  const isEn = isNewsEn(language);
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [replyText, setReplyText] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -205,8 +207,8 @@ const CommentItem = ({ comment, depth = 0, onReply, onLike, onDelete, currentUse
             )}
           </div>
           <div className={styles.commentUserInfo}>
-            <span className={styles.commentUserName}>{comment.display_name || 'کاربر ناشناس'}</span>
-            <span className={styles.commentDate}>{comment.time_ago || timeAgo(comment.created_at)}</span>
+            <span className={styles.commentUserName}>{comment.display_name || (isEn ? 'Anonymous' : 'کاربر ناشناس')}</span>
+            <span className={styles.commentDate}>{comment.time_ago || timeAgo(comment.created_at, language)}</span>
           </div>
         </div>
         <div className={styles.commentActions}>
@@ -226,7 +228,7 @@ const CommentItem = ({ comment, depth = 0, onReply, onLike, onDelete, currentUse
             onClick={() => setShowReplyForm(!showReplyForm)}
           >
             <Reply size={14} />
-            پاسخ
+            {isEn ? 'Reply' : 'پاسخ'}
           </button>
         ) : null}
         {(isOwner || isAdmin) && (
@@ -235,7 +237,7 @@ const CommentItem = ({ comment, depth = 0, onReply, onLike, onDelete, currentUse
             onClick={() => onDelete(comment.id)}
           >
             <Trash2 size={14} />
-            حذف
+            {isEn ? 'Delete' : 'حذف'}
           </button>
         )}
         {isAdmin && comment.status === 'pending' && (
@@ -244,7 +246,7 @@ const CommentItem = ({ comment, depth = 0, onReply, onLike, onDelete, currentUse
             onClick={() => onDelete(comment.id, 'approve')}
           >
             <Check size={14} />
-            تایید
+            {isEn ? 'Approve' : 'تایید'}
           </button>
         )}
       </div>
@@ -254,7 +256,7 @@ const CommentItem = ({ comment, depth = 0, onReply, onLike, onDelete, currentUse
           <textarea
             value={replyText}
             onChange={(e) => setReplyText(e.target.value)}
-            placeholder="پاسخ خود را بنویسید..."
+            placeholder={isEn ? 'Write your reply…' : 'پاسخ خود را بنویسید...'}
             rows="2"
           />
           <div className={styles.replyFormActions}>
@@ -263,13 +265,13 @@ const CommentItem = ({ comment, depth = 0, onReply, onLike, onDelete, currentUse
               onClick={handleSubmitReply}
               disabled={submitting || !replyText.trim()}
             >
-              {submitting ? <Loader2 size={16} className={styles.spinner} /> : 'ارسال پاسخ'}
+              {submitting ? <Loader2 size={16} className={styles.spinner} /> : (isEn ? 'Send reply' : 'ارسال پاسخ')}
             </button>
             <button 
               className={styles.replyCancelBtn}
               onClick={() => setShowReplyForm(false)}
             >
-              لغو
+              {isEn ? 'Cancel' : 'لغو'}
             </button>
           </div>
         </div>
@@ -287,6 +289,7 @@ const CommentItem = ({ comment, depth = 0, onReply, onLike, onDelete, currentUse
               onDelete={onDelete}
               currentUser={currentUser}
               isAdmin={isAdmin}
+              language={language}
             />
           ))}
         </div>
@@ -300,6 +303,8 @@ const CommentItem = ({ comment, depth = 0, onReply, onLike, onDelete, currentUse
 // ============================================================
 const NewsDetail = ({ slug }) => {
   const { user, isAuthenticated } = useAuth();
+  const { language, dir } = useLanguage();
+  const isEn = isNewsEn(language);
   const [news, setNews] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -332,7 +337,7 @@ const NewsDetail = ({ slug }) => {
     setIsAdmin(user?.is_staff || user?.is_superuser || false);
   }, [user]);
 
-  // تنظیمات + چیدمان صفحه سینگل — فقط از AdminWeb / news_single_layout
+  // تنظیمات + چیدمان صفحه سینگل — از adminsettings?tab=pages → سینگل مجله
   useEffect(() => {
     let cancelled = false;
     const apply = (s) => {
@@ -342,29 +347,42 @@ const NewsDetail = ({ slug }) => {
           s?.news_single_page || DEFAULT_NEWS_SINGLE_PAGE_SETTINGS
         )
       );
-      setSingleLayout(normalizeNewsSingleLayout(s?.news_single_layout));
+      setSingleLayout(resolveNewsSingleLayoutWithChrome(s));
     };
-    fetchSiteSettings()
-      .then(apply)
-      .catch(() => {
-        if (!cancelled) setSingleLayout(DEFAULT_NEWS_SINGLE_LAYOUT);
-      });
-    const onLayout = (ev) => {
-      if (cancelled) return;
-      setSingleLayout(normalizeNewsSingleLayout(ev?.detail));
+    const reload = () => {
+      fetchSiteSettings({ force: true })
+        .then(apply)
+        .catch(() => {
+          if (!cancelled) setSingleLayout(DEFAULT_NEWS_SINGLE_LAYOUT);
+        });
     };
+    reload();
     const onPage = (ev) => {
       if (cancelled) return;
       if (ev?.detail) {
         setPageSettings(normalizeNewsSinglePageSettings(ev.detail));
       }
     };
-    window.addEventListener('news-single-layout-changed', onLayout);
+    window.addEventListener('news-single-layout-changed', reload);
     window.addEventListener('news-single-page-changed', onPage);
+    window.addEventListener('module-page-layout-changed:news', reload);
+    window.addEventListener('module-page-layout-changed:chrome_header', reload);
+    window.addEventListener('module-page-layout-changed:chrome_menu', reload);
+    window.addEventListener('module-page-layout-changed:chrome_footer', reload);
     return () => {
       cancelled = true;
-      window.removeEventListener('news-single-layout-changed', onLayout);
+      window.removeEventListener('news-single-layout-changed', reload);
       window.removeEventListener('news-single-page-changed', onPage);
+      window.removeEventListener('module-page-layout-changed:news', reload);
+      window.removeEventListener(
+        'module-page-layout-changed:chrome_header',
+        reload
+      );
+      window.removeEventListener('module-page-layout-changed:chrome_menu', reload);
+      window.removeEventListener(
+        'module-page-layout-changed:chrome_footer',
+        reload
+      );
     };
   }, []);
 
@@ -372,7 +390,7 @@ const NewsDetail = ({ slug }) => {
   useEffect(() => {
     const fetchNews = async () => {
       if (!slug) {
-        setError('شناسه خبر معتبر نیست');
+        setError(isEn ? 'Invalid article id' : 'شناسه خبر معتبر نیست');
         setLoading(false);
         return;
       }
@@ -391,23 +409,23 @@ const NewsDetail = ({ slug }) => {
           
           // دریافت کامنت‌ها از API
           await fetchComments(result.data.id);
-          
+
           // افزایش بازدید (slug یا id)
           const key = getNewsSlug(result.data) || slug;
           await newsService.incrementView(key).catch(() => {});
         } else {
-          setError(result.error || 'خبر یافت نشد');
+          setError(result.error || (isEn ? 'Article not found' : 'خبر یافت نشد'));
         }
       } catch (err) {
         console.error('Error loading news:', err);
-        setError('خطا در دریافت خبر');
+        setError(isEn ? 'Failed to load article' : 'خطا در دریافت خبر');
       } finally {
         setLoading(false);
       }
     };
 
     fetchNews();
-  }, [slug]);
+  }, [slug, isEn]);
 
   // دریافت کامنت‌ها
   const fetchComments = useCallback(async (newsId) => {
@@ -481,12 +499,18 @@ const NewsDetail = ({ slug }) => {
     try {
       await navigator.clipboard.writeText(url);
       setShareCopied(true);
-      setToast({ message: 'لینک خبر کپی شد!', type: 'success' });
+      setToast({
+        message: isEn ? 'Article link copied' : 'لینک خبر کپی شد!',
+        type: 'success',
+      });
       window.setTimeout(() => setShareCopied(false), 1800);
     } catch {
-      setToast({ message: 'کپی لینک ناموفق بود', type: 'error' });
+      setToast({
+        message: isEn ? 'Could not copy link' : 'کپی لینک ناموفق بود',
+        type: 'error',
+      });
     }
-  }, [news, slug]);
+  }, [news, slug, isEn]);
 
   // ارسال کامنت
   const handleSubmitComment = useCallback(async () => {
@@ -504,7 +528,12 @@ const NewsDetail = ({ slug }) => {
       );
       
       if (result.success) {
-        showToast('نظر شما با موفقیت ثبت شد و پس از تایید نمایش داده می‌شود', 'success');
+        showToast(
+          isEn
+            ? 'Your comment was submitted and will appear after review'
+            : 'نظر شما با موفقیت ثبت شد و پس از تایید نمایش داده می‌شود',
+          'success'
+        );
         setCommentText('');
         setGuestName('');
         setGuestEmail('');
@@ -512,15 +541,15 @@ const NewsDetail = ({ slug }) => {
         // رفرش کامنت‌ها
         await fetchComments(newsId);
       } else {
-        showToast(result.error || 'خطا در ارسال نظر', 'error');
+        showToast(result.error || (isEn ? 'Could not send comment' : 'خطا در ارسال نظر'), 'error');
       }
     } catch (error) {
       console.error('Error submitting comment:', error);
-      showToast('خطا در ارسال نظر', 'error');
+      showToast(isEn ? 'Could not send comment' : 'خطا در ارسال نظر', 'error');
     } finally {
       setSubmittingComment(false);
     }
-  }, [commentText, newsId, isAuthenticated, guestName, guestEmail, fetchComments]);
+  }, [commentText, newsId, isAuthenticated, guestName, guestEmail, fetchComments, isEn]);
 
   // پاسخ به کامنت
   const handleReply = useCallback(async (commentId, replyText) => {
@@ -536,16 +565,16 @@ const NewsDetail = ({ slug }) => {
       );
       
       if (result.success) {
-        showToast('پاسخ شما با موفقیت ثبت شد', 'success');
+        showToast(isEn ? 'Reply submitted' : 'پاسخ شما با موفقیت ثبت شد', 'success');
         await fetchComments(newsId);
       } else {
-        showToast(result.error || 'خطا در ارسال پاسخ', 'error');
+        showToast(result.error || (isEn ? 'Could not send reply' : 'خطا در ارسال پاسخ'), 'error');
       }
     } catch (error) {
       console.error('Error replying:', error);
-      showToast('خطا در ارسال پاسخ', 'error');
+      showToast(isEn ? 'Could not send reply' : 'خطا در ارسال پاسخ', 'error');
     }
-  }, [newsId, isAuthenticated, guestName, guestEmail, fetchComments]);
+  }, [newsId, isAuthenticated, guestName, guestEmail, fetchComments, isEn]);
 
   // لایک کامنت
   const handleCommentLike = useCallback(async (commentId) => {
@@ -560,36 +589,38 @@ const NewsDetail = ({ slug }) => {
   const handleCommentAction = useCallback(async (commentId, action = 'delete') => {
     const actionMap = {
       delete: {
-        title: 'حذف کامنت',
-        message: 'آیا از حذف این کامنت اطمینان دارید؟ این عمل قابل بازگشت نیست.',
-        confirmText: 'حذف',
+        title: isEn ? 'Delete comment' : 'حذف کامنت',
+        message: isEn
+          ? 'Delete this comment? This cannot be undone.'
+          : 'آیا از حذف این کامنت اطمینان دارید؟ این عمل قابل بازگشت نیست.',
+        confirmText: isEn ? 'Delete' : 'حذف',
         type: 'danger',
         fn: async () => {
           await newsService.deleteComment(commentId);
           await fetchComments(newsId);
-          showToast('کامنت با موفقیت حذف شد', 'success');
+          showToast(isEn ? 'Comment deleted' : 'کامنت با موفقیت حذف شد', 'success');
         }
       },
       approve: {
-        title: 'تایید کامنت',
-        message: 'آیا از تایید این کامنت اطمینان دارید؟',
-        confirmText: 'تایید',
+        title: isEn ? 'Approve comment' : 'تایید کامنت',
+        message: isEn ? 'Approve this comment?' : 'آیا از تایید این کامنت اطمینان دارید؟',
+        confirmText: isEn ? 'Approve' : 'تایید',
         type: 'success',
         fn: async () => {
           await newsService.approveComment(commentId);
           await fetchComments(newsId);
-          showToast('کامنت با موفقیت تایید شد', 'success');
+          showToast(isEn ? 'Comment approved' : 'کامنت با موفقیت تایید شد', 'success');
         }
       },
       reject: {
-        title: 'رد کامنت',
-        message: 'آیا از رد این کامنت اطمینان دارید؟',
-        confirmText: 'رد',
+        title: isEn ? 'Reject comment' : 'رد کامنت',
+        message: isEn ? 'Reject this comment?' : 'آیا از رد این کامنت اطمینان دارید؟',
+        confirmText: isEn ? 'Reject' : 'رد',
         type: 'danger',
         fn: async () => {
           await newsService.rejectComment(commentId);
           await fetchComments(newsId);
-          showToast('کامنت با موفقیت رد شد', 'success');
+          showToast(isEn ? 'Comment rejected' : 'کامنت با موفقیت رد شد', 'success');
         }
       }
     };
@@ -603,7 +634,7 @@ const NewsDetail = ({ slug }) => {
     });
     
     setShowConfirmDialog(true);
-  }, [newsId, fetchComments]);
+  }, [newsId, fetchComments, isEn]);
 
   // نمایش Toast
   const showToast = useCallback((message, type = 'success') => {
@@ -628,7 +659,7 @@ const NewsDetail = ({ slug }) => {
   // حالت بارگذاری
   if (loading) {
     return (
-      <div className={styles.detailContainer}>
+      <div className={styles.detailContainer} dir={dir} lang={isEn ? 'en' : 'fa'}>
         <div className={styles.skeletonDetail}>
           <div className={styles.skeletonImage} />
           <div className={styles.skeletonContent}>
@@ -646,14 +677,14 @@ const NewsDetail = ({ slug }) => {
   // ❌ حالت خطا
   if (error || !news) {
     return (
-      <div className={styles.detailContainer}>
+      <div className={styles.detailContainer} dir={dir} lang={isEn ? 'en' : 'fa'}>
         <div className={styles.errorState}>
           <Newspaper size={60} className={styles.errorIcon} />
-          <h3>{error || 'خبر یافت نشد'}</h3>
-          <p>لطفاً به صفحه اخبار بازگردید</p>
+          <h3>{error || (isEn ? 'Article not found' : 'خبر یافت نشد')}</h3>
+          <p>{isEn ? 'Please return to the magazine' : 'لطفاً به صفحه اخبار بازگردید'}</p>
           <Link href="/news" className={styles.backBtn}>
-            <ArrowRight size={16} />
-            بازگشت به اخبار
+            {isEn ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
+            {isEn ? 'Back to magazine' : 'بازگشت به اخبار'}
           </Link>
         </div>
       </div>
@@ -662,9 +693,15 @@ const NewsDetail = ({ slug }) => {
 
   const {
     title,
+    title_en,
     subtitle,
+    subtitle_en,
     description,
+    description_en,
     excerpt,
+    excerpt_en,
+    lid,
+    lid_en,
     publish_date,
     source_name,
     source_link,
@@ -683,6 +720,17 @@ const NewsDetail = ({ slug }) => {
     category_detail
   } = news;
 
+  const displayTitle = pickNewsText(title, title_en, language, isEn ? 'Untitled' : 'بدون عنوان');
+  const displaySubtitle = pickNewsText(subtitle, subtitle_en, language);
+  const displayExcerpt = pickNewsText(excerpt || lid, excerpt_en || lid_en, language);
+  const displayBody = pickNewsText(description, description_en, language);
+  const displayStatus = newsStatusLabel(status, language, status_label);
+  const categoryName = pickNewsText(
+    category_detail?.name,
+    category_detail?.name_en,
+    language
+  );
+
   // ساخت گالری تصاویر
   const galleryImages = [];
   const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -693,7 +741,7 @@ const NewsDetail = ({ slug }) => {
     if (fullUrl) {
       galleryImages.push({
         url: fullUrl,
-        alt: title,
+        alt: displayTitle,
         isFeatured: true
       });
     }
@@ -706,7 +754,7 @@ const NewsDetail = ({ slug }) => {
       if (fullUrl && !galleryImages.some(g => g.url === fullUrl)) {
         galleryImages.push({
           url: fullUrl,
-          alt: img.alt_text || title,
+          alt: img.alt_text || displayTitle,
           isFeatured: false
         });
       }
@@ -717,9 +765,9 @@ const NewsDetail = ({ slug }) => {
 
   // برچسب‌های ویژه + وضعیت
   const badges = [];
-  if (is_featured) badges.push({ label: 'ویژه', className: styles.badgeFeatured });
-  if (is_breaking) badges.push({ label: 'فوری', className: styles.badgeBreaking });
-  if (is_exclusive) badges.push({ label: 'اختصاصی', className: styles.badgeExclusive });
+  if (is_featured) badges.push({ label: isEn ? 'Featured' : 'ویژه', className: styles.badgeFeatured });
+  if (is_breaking) badges.push({ label: isEn ? 'Breaking' : 'فوری', className: styles.badgeBreaking });
+  if (is_exclusive) badges.push({ label: isEn ? 'Exclusive' : 'اختصاصی', className: styles.badgeExclusive });
 
   const STATUS_BADGE_CLASS = {
     published: styles.badgePublished,
@@ -739,7 +787,7 @@ const NewsDetail = ({ slug }) => {
     typeof window !== 'undefined' && canonicalPath
       ? `${window.location.origin}${canonicalPath}`
       : '';
-  const shareTargets = iranShareTargets(shareUrl, news?.title || 'خبر', {
+  const shareTargets = iranShareTargets(shareUrl, displayTitle || (isEn ? 'Article' : 'خبر'), {
     share_bale: ps.share_bale,
     share_eitaa: ps.share_eitaa,
     share_rubika: ps.share_rubika,
@@ -754,7 +802,7 @@ const NewsDetail = ({ slug }) => {
     (ps.show_meta_writer && writer_name_display) ||
     (ps.show_meta_source && source_name) ||
     (ps.show_meta_category && category_detail);
-  const themeStyle = newsSinglePageCssVars(ps);
+  const themeStyle = newsSinglePageCssVars(ps, isEn);
   const composition = resolveNewsSingleComposition(ps);
   const layoutClass =
     composition.id === 'magazine'
@@ -787,7 +835,7 @@ const NewsDetail = ({ slug }) => {
             {badge.label}
           </span>
         ))}
-        {ps.show_status_badge && status_label ? (
+        {ps.show_status_badge && displayStatus ? (
           <span
             className={`${styles.badge} ${styles.badgeStatus} ${statusBadgeClass}`}
             style={
@@ -802,7 +850,7 @@ const NewsDetail = ({ slug }) => {
             }
           >
             <i className={styles.badgeDot} aria-hidden />
-            {status_label}
+            {displayStatus}
           </span>
         ) : null}
       </div>
@@ -811,10 +859,10 @@ const NewsDetail = ({ slug }) => {
   const titleBlock = (
     <>
       {ps.show_title ? (
-        <h1 className={styles.detailTitle}>{title}</h1>
+        <h1 className={styles.detailTitle}>{displayTitle}</h1>
       ) : null}
-      {ps.show_subtitle && subtitle ? (
-        <h2 className={styles.detailSubtitle}>{subtitle}</h2>
+      {ps.show_subtitle && displaySubtitle ? (
+        <h2 className={styles.detailSubtitle}>{displaySubtitle}</h2>
       ) : null}
     </>
   );
@@ -830,19 +878,25 @@ const NewsDetail = ({ slug }) => {
       {ps.show_meta_date ? (
         <span className={styles.metaItem}>
           <Calendar size={14} />
-          {formatDate(publish_date)}
+          {formatDate(publish_date, language)}
         </span>
       ) : null}
       {ps.show_meta_reading_time ? (
         <span className={styles.metaItem}>
           <Clock size={14} />
-          {reading_time ? `${reading_time} دقیقه مطالعه` : 'زمان مطالعه نامشخص'}
+          {reading_time
+            ? isEn
+              ? `${formatNewsCount(reading_time, language)} min read`
+              : `${formatNewsCount(reading_time, language)} دقیقه مطالعه`
+            : isEn
+              ? 'Read time unknown'
+              : 'زمان مطالعه نامشخص'}
         </span>
       ) : null}
       {ps.show_meta_views ? (
         <span className={styles.metaItem}>
           <Eye size={14} />
-          {viewCount || 0} بازدید
+          {formatNewsCount(viewCount || 0, language)} {isEn ? 'views' : 'بازدید'}
         </span>
       ) : null}
       {ps.show_meta_writer && writer_name_display ? (
@@ -862,15 +916,15 @@ const NewsDetail = ({ slug }) => {
               rel="noopener noreferrer"
               className={styles.sourceLink}
             >
-              (منبع)
+              {isEn ? '(source)' : '(منبع)'}
             </a>
           ) : null}
         </span>
       ) : null}
-      {ps.show_meta_category && category_detail ? (
+      {ps.show_meta_category && categoryName ? (
         <span className={styles.metaItem}>
           <Tag size={14} />
-          {category_detail.name}
+          {categoryName}
         </span>
       ) : null}
     </div>
@@ -882,6 +936,8 @@ const NewsDetail = ({ slug }) => {
   const articleNode = (
     <div
       className={`${styles.detailContainer} ${styles.detailInSlot} ${layoutClass}`}
+      dir={dir}
+      lang={isEn ? 'en' : 'fa'}
       style={themeStyle}
       data-nsd="1"
       data-article-slot="1"
@@ -900,11 +956,16 @@ const NewsDetail = ({ slug }) => {
         isOpen={showConfirmDialog}
         onClose={closeDialog}
         onConfirm={confirmAction}
-        title="حذف کامنت"
-        message="آیا از حذف این کامنت اطمینان دارید؟ این عمل قابل بازگشت نیست."
-        confirmText="حذف"
-        cancelText="لغو"
+        title={isEn ? 'Delete comment' : 'حذف کامنت'}
+        message={
+          isEn
+            ? 'Delete this comment? This cannot be undone.'
+            : 'آیا از حذف این کامنت اطمینان دارید؟ این عمل قابل بازگشت نیست.'
+        }
+        confirmText={isEn ? 'Delete' : 'حذف'}
+        cancelText={isEn ? 'Cancel' : 'لغو'}
         type="danger"
+        isEn={isEn}
       />
 
       {ps.show_json_ld ? (
@@ -914,8 +975,8 @@ const NewsDetail = ({ slug }) => {
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "NewsArticle",
-              "headline": title,
-              "description": excerpt || description?.substring(0, 200),
+              "headline": displayTitle,
+              "description": displayExcerpt || displayBody?.substring(0, 200),
               "datePublished": publish_date,
               "dateModified": publish_date,
               "author": {
@@ -943,8 +1004,8 @@ const NewsDetail = ({ slug }) => {
       {ps.show_back_link ? (
         <div className={styles.topBar}>
           <Link href="/news" className={styles.backLink}>
-            <ArrowRight size={16} />
-            بازگشت به لیست اخبار
+            {isEn ? <ArrowLeft size={16} /> : <ArrowRight size={16} />}
+            {isEn ? 'Back to magazine' : 'بازگشت به لیست اخبار'}
           </Link>
         </div>
       ) : null}
@@ -959,7 +1020,7 @@ const NewsDetail = ({ slug }) => {
                 <div className={styles.mainImage}>
                   <img
                     src={displayImage}
-                    alt={title}
+                    alt={displayTitle}
                     className={styles.mainImageInner}
                   />
                   {badgePlacement === 'on_image' ? badgesNode : null}
@@ -992,8 +1053,8 @@ const NewsDetail = ({ slug }) => {
             {placeMeta('below_title')}
             {metaBeside ? metaBlock : null}
             {placeMeta('above_excerpt')}
-            {leadBeside && ps.show_excerpt && excerpt ? (
-              <div className={styles.detailExcerpt}>{excerpt}</div>
+            {leadBeside && ps.show_excerpt && displayExcerpt ? (
+              <div className={styles.detailExcerpt}>{displayExcerpt}</div>
             ) : null}
           </div>
         </div>
@@ -1014,7 +1075,7 @@ const NewsDetail = ({ slug }) => {
             <div className={styles.mainImage}>
               <img
                 src={displayImage}
-                alt={title}
+                alt={displayTitle}
                 className={styles.mainImageInner}
               />
               {badgePlacement === 'on_image' ? badgesNode : null}
@@ -1049,7 +1110,7 @@ const NewsDetail = ({ slug }) => {
           <div className={styles.mainImage}>
             <img
               src={displayImage}
-              alt={title}
+              alt={displayTitle}
               className={styles.mainImageInner}
             />
             {badgePlacement === 'on_image' ? badgesNode : null}
@@ -1105,22 +1166,22 @@ const NewsDetail = ({ slug }) => {
           : null}
 
         {!(isSplit && leadBeside) ? placeMeta('above_excerpt') : null}
-        {!leadBeside && ps.show_excerpt && excerpt ? (
+        {!leadBeside && ps.show_excerpt && displayExcerpt ? (
           <div className={styles.detailExcerpt}>
-            {excerpt}
+            {displayExcerpt}
           </div>
         ) : null}
 
-        {ps.show_body && description ? (
+        {ps.show_body && displayBody ? (
           <div 
             className={styles.detailContentText}
-            dangerouslySetInnerHTML={{ __html: description }}
+            dangerouslySetInnerHTML={{ __html: displayBody }}
           />
         ) : null}
 
         {ps.show_keywords && keywords && keywords.length > 0 ? (
           <div className={styles.keywordsWrapper}>
-            <span className={styles.keywordsLabel}>کلمات کلیدی:</span>
+            <span className={styles.keywordsLabel}>{isEn ? 'Keywords:' : 'کلمات کلیدی:'}</span>
             <div className={styles.keywordsList}>
               {keywords.map((keyword, index) => (
                 <span key={index} className={styles.keywordTag}>
@@ -1139,7 +1200,7 @@ const NewsDetail = ({ slug }) => {
                 onClick={handleLike}
               >
                 {liked ? <Heart size={18} fill="currentColor" /> : <HeartOff size={18} />}
-                <span>{likeCount || 0}</span>
+                <span>{formatNewsCount(likeCount || 0, language)}</span>
               </button>
             ) : null}
             
@@ -1154,7 +1215,7 @@ const NewsDetail = ({ slug }) => {
                 }}
               >
                 <MessageCircle size={18} />
-                <span>{comments.length || 0}</span>
+                <span>{formatNewsCount(comments.length || 0, language)}</span>
               </button>
             ) : null}
             
@@ -1170,11 +1231,11 @@ const NewsDetail = ({ slug }) => {
                   aria-haspopup="menu"
                 >
                   <Share2 size={18} />
-                  <span>اشتراک‌گذاری</span>
+                  <span>{isEn ? 'Share' : 'اشتراک‌گذاری'}</span>
                 </button>
                 {shareOpen ? (
                   <div className={styles.shareMenu} role="menu">
-                    <p className={styles.shareMenuLabel}>اشتراک در پیام‌رسان</p>
+                    <p className={styles.shareMenuLabel}>{isEn ? 'Share on messengers' : 'اشتراک در پیام‌رسان'}</p>
                     <div className={styles.shareGrid}>
                       {shareTargets.map((s) => (
                         <a
@@ -1195,7 +1256,7 @@ const NewsDetail = ({ slug }) => {
                       className={styles.shareCopy}
                       onClick={handleCopyShare}
                     >
-                      {shareCopied ? 'کپی شد' : 'کپی لینک'}
+                      {shareCopied ? (isEn ? 'Copied' : 'کپی شد') : (isEn ? 'Copy link' : 'کپی لینک')}
                     </button>
                   </div>
                 ) : null}
@@ -1208,14 +1269,14 @@ const NewsDetail = ({ slug }) => {
           <div className={styles.commentFormWrapper}>
             <h3 className={styles.commentFormTitle}>
               <MessageCircle size={18} />
-              ارسال نظر
+              {isEn ? 'Leave a comment' : 'ارسال نظر'}
             </h3>
             
             {!isAuthenticated && ps.allow_guest_comments ? (
               <div className={styles.commentGuestFields}>
                 <input
                   type="text"
-                  placeholder="نام شما *"
+                  placeholder={isEn ? 'Your name *' : 'نام شما *'}
                   value={guestName}
                   onChange={(e) => setGuestName(e.target.value)}
                   className={styles.commentInput}
@@ -1223,7 +1284,7 @@ const NewsDetail = ({ slug }) => {
                 />
                 <input
                   type="email"
-                  placeholder="ایمیل (اختیاری)"
+                  placeholder={isEn ? 'Email (optional)' : 'ایمیل (اختیاری)'}
                   value={guestEmail}
                   onChange={(e) => setGuestEmail(e.target.value)}
                   className={styles.commentInput}
@@ -1233,7 +1294,7 @@ const NewsDetail = ({ slug }) => {
 
             {!isAuthenticated && !ps.allow_guest_comments ? (
               <p className={styles.commentGuestHint}>
-                برای ارسال نظر وارد حساب کاربری شوید.
+                {isEn ? 'Sign in to leave a comment.' : 'برای ارسال نظر وارد حساب کاربری شوید.'}
               </p>
             ) : (
               <>
@@ -1241,7 +1302,7 @@ const NewsDetail = ({ slug }) => {
                   ref={commentInputRef}
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
-                  placeholder="نظر خود را بنویسید..."
+                  placeholder={isEn ? 'Write your comment…' : 'نظر خود را بنویسید...'}
                   rows="4"
                   className={styles.commentTextarea}
                 />
@@ -1262,13 +1323,13 @@ const NewsDetail = ({ slug }) => {
                     ) : (
                       <ArrowLeft size={16} />
                     )}
-                    ارسال نظر
+                    {isEn ? 'Post comment' : 'ارسال نظر'}
                   </button>
                   <button 
                     className={styles.commentCancelBtn}
                     onClick={() => setShowCommentForm(false)}
                   >
-                    لغو
+                    {isEn ? 'Cancel' : 'لغو'}
                   </button>
                 </div>
               </>
@@ -1280,7 +1341,7 @@ const NewsDetail = ({ slug }) => {
           <div className={styles.commentsSection}>
             <h3 className={styles.commentsTitle}>
               <MessageCircle size={18} />
-              نظرات ({comments.length})
+              {isEn ? 'Comments' : 'نظرات'} ({formatNewsCount(comments.length, language)})
             </h3>
             <div className={styles.commentsList}>
               {comments.map((comment) => (
@@ -1292,6 +1353,7 @@ const NewsDetail = ({ slug }) => {
                   onDelete={(id, action) => handleCommentAction(id, action || 'delete')}
                   currentUser={user}
                   isAdmin={isAdmin}
+                  language={language}
                 />
               ))}
             </div>
@@ -1301,11 +1363,21 @@ const NewsDetail = ({ slug }) => {
     </div>
   );
 
+  const articleContext = {
+    id: news.id,
+    slug: getNewsSlug(news) || slug,
+    categorySlug: news.category_detail?.slug || '',
+  };
+
   /* فقط از چیدمان AdminWeb — بدون ظاهر پیش‌فرض قدیمی سایت */
   return (
     <PageBuilderRenderer
-      layout={normalizeNewsSingleLayout(singleLayout)}
+      layout={singleLayout}
       articleSlot={articleNode}
+      articleContext={articleContext}
+      dir={dir}
+      lang={isEn ? 'en' : 'fa'}
+      columnDir={dir === 'rtl' ? 'ltr' : 'rtl'}
     />
   );
 };

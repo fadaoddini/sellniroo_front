@@ -92,7 +92,10 @@ import { isPostJobButtonWidgetType } from '@/config/postJobButtonWidgetSettings'
 import { isCustomButtonWidgetType } from '@/config/customButtonWidgetSettings'
 import { isSecondhandMarketWidgetType } from '@/config/secondhandMarketWidgetSettings'
 import { isSliderWidgetType } from '@/config/sliderWidgetSettings'
-import { isNewsWidgetType } from '@/config/newsWidgetSettings'
+import {
+  isNewsPageContentWidgetType,
+  isNewsWidgetType,
+} from '@/config/newsWidgetSettings'
 import { isCtaWidgetType } from '@/config/ctaWidgetSettings'
 import { isJobBoardWidgetType } from '@/config/jobBoardWidgetSettings'
 import { isShopWidgetType } from '@/config/shopWidgetSettings'
@@ -123,6 +126,9 @@ import WidgetPostJobButtonSettings from './WidgetPostJobButtonSettings'
 import WidgetCustomButtonSettings from './WidgetCustomButtonSettings'
 import WidgetSecondhandMarketSettings from './WidgetSecondhandMarketSettings'
 import WidgetNewsSettings from './WidgetNewsSettings'
+import WidgetNewsPageSettings from './WidgetNewsPageSettings'
+import WidgetNewsArticleSettings from './WidgetNewsArticleSettings'
+import WidgetNewsRelatedSettings from './WidgetNewsRelatedSettings'
 import WidgetCtaSettings from './WidgetCtaSettings'
 import WidgetJobBoardSettings from './WidgetJobBoardSettings'
 import WidgetShopSettings from './WidgetShopSettings'
@@ -183,7 +189,7 @@ const LAYOUT_MODE_META = {
     save: saveNewsSingleLayout,
     event: 'news-single-layout-changed',
     title: 'طراحی صفحه سینگل خبر',
-    hint: 'نمایش سینگل فقط از این چیدمان است. ویجت «محتوای کامل سینگل» را بگذارید؛ برای موبایل ستون‌ها زیر هم می‌آیند.',
+    hint: 'نمایش سینگل فقط از این چیدمان است. ویجت سینگل مجله و ویجت مطالب مرتبط مجله را جدا بچینید؛ برای موبایل ستون‌ها زیر هم می‌آیند.',
     savedMsg: 'چیدمان صفحه سینگل ذخیره شد',
   },
   news_list: {
@@ -193,7 +199,7 @@ const LAYOUT_MODE_META = {
     save: saveNewsListLayout,
     event: 'news-list-layout-changed',
     title: 'طراحی صفحه لیست اخبار',
-    hint: 'چیدمان /news فقط از اینجاست. ویجت «محتوای کامل لیست اخبار» را بگذارید؛ می‌توانید استوری، منو و ویجت‌های دیگر را هم اضافه کنید.',
+    hint: 'چیدمان /news را خودتان بچینید. ویجت «محتوای کامل لیست اخبار» را بگذارید؛ در ستون کناری «ویجت مطالب مرتبط مجله» و ویجت‌های دیگر را هم می‌توانید اضافه کنید.',
     savedMsg: 'چیدمان صفحه لیست اخبار ذخیره شد',
   },
   job_single: {
@@ -284,6 +290,44 @@ function resolveLayoutModeMeta(layoutMode, moduleMap = {}) {
         isSharedInternal: true,
       }
     }
+    // سینگل مجله در صفحات داخلی — همان news_single_layout
+    if (pageKey === 'news_single') {
+      return {
+        empty: DEFAULT_NEWS_SINGLE_LAYOUT,
+        normalize: normalizeNewsSingleLayout,
+        settingsKey: 'news_single_layout',
+        getRaw: (settings) => settings?.news_single_layout,
+        save: (layout, headers) => saveNewsSingleLayout(layout, headers),
+        event: 'news-single-layout-changed',
+        title: 'طراحی سینگل مجله',
+        hint:
+          'چیدمان صفحه مطلب را خودتان بچینید. ویجت «سینگل مجله» را در ستون اصلی بگذارید و «مطالب مرتبط مجله» یا ویجت‌های دیگر را کنارش بچینید. هدر و منو را با سوییچ بالا روشن کنید.',
+        savedMsg: 'چیدمان سینگل مجله ذخیره شد',
+        modulePageKey: 'news_single',
+        contentWidget: 'news_article',
+        showChromeOptIn: true,
+        usesNewsSingleLayout: true,
+      }
+    }
+    // سینگل فروشگاه در صفحات داخلی — همان product_single_layout
+    if (pageKey === 'shop_single') {
+      return {
+        empty: DEFAULT_PRODUCT_SINGLE_LAYOUT,
+        normalize: normalizeProductSingleLayout,
+        settingsKey: 'product_single_layout',
+        getRaw: (settings) => settings?.product_single_layout,
+        save: (layout, headers) => saveProductSingleLayout(layout, headers),
+        event: 'product-single-layout-changed',
+        title: 'طراحی سینگل فروشگاه',
+        hint:
+          'چیدمان صفحه محصول را خودتان بچینید. ویجت «محتوای کامل سینگل محصول» را در ستون اصلی بگذارید و «محصولات مشابه» یا ویجت‌های دیگر را کنارش بچینید. هدر و منو را با سوییچ بالا روشن کنید.',
+        savedMsg: 'چیدمان سینگل فروشگاه ذخیره شد',
+        modulePageKey: 'shop_single',
+        contentWidget: 'product_article',
+        showChromeOptIn: true,
+        usesProductSingleLayout: true,
+      }
+    }
     // /shop در صفحات داخلی — همان shop_list_layout با سوییچ هدر/منو
     if (pageKey === 'shop') {
       return {
@@ -315,11 +359,13 @@ function resolveLayoutModeMeta(layoutMode, moduleMap = {}) {
       event: def?.event || `module-page-layout-changed:${pageKey}`,
       title: def ? `طراحی ${def.label}` : `طراحی صفحه ${pageKey}`,
       hint: def
-        ? isProfile
-          ? `محتوای ${def.path} را اینجا بچینید. هدر و منو را جدا با سوییچ‌های بالا روشن/خاموش کنید.`
-          : ownChrome
-            ? `محتوای ${def.path} را اینجا بچینید. با سوییچ‌های هدر/منو/فوتر مشخص کنید از طراحی سراسری استفاده شود یا نه.`
-            : `فقط محتوای اختصاصی ${def.path} را بچینید. هدر، منو و فوتر را با سوییچ بالای بوم روشن کنید.`
+        ? pageKey === 'news'
+          ? 'چیدمان لیست /news را خودتان بچینید. سکشن دو ستونه بسازید؛ در یک ستون «محتوای کامل صفحه اخبار» و در ستون دیگر ویجت‌های کناری را بگذارید. سینگل مجله صفحه جدا دارد. هدر و منو را با سوییچ بالا روشن کنید.'
+          : isProfile
+            ? `محتوای ${def.path} را اینجا بچینید. هدر و منو را جدا با سوییچ‌های بالا روشن/خاموش کنید.`
+            : ownChrome
+              ? `محتوای ${def.path} را اینجا بچینید. با سوییچ‌های هدر/منو/فوتر مشخص کنید از طراحی سراسری استفاده شود یا نه.`
+              : `فقط محتوای اختصاصی ${def.path} را بچینید. هدر، منو و فوتر را با سوییچ بالای بوم روشن کنید.`
         : 'چیدمان صفحه داخلی ماژول',
       savedMsg: def
         ? `چیدمان ${def.label} ذخیره شد`
@@ -989,6 +1035,38 @@ export default function SiteSkeletonStudio({
                 />
               ) : isSecondhandMarketWidgetType(selectedWidgetInfo.widget.type) ? (
                 <WidgetSecondhandMarketSettings
+                  settings={selectedWidgetInfo.widget.settings}
+                  onChange={(patch) => {
+                    if (!selectedWidgetRef) return
+                    updateRow(selectedWidgetRef.sectionId, (sec) =>
+                      updateWidgetSettings(
+                        sec,
+                        selectedWidgetRef.columnId,
+                        selectedWidgetRef.widgetId,
+                        patch
+                      )
+                    )
+                  }}
+                />
+              ) : selectedWidgetInfo.widget.type === 'news_article' ? (
+                <WidgetNewsArticleSettings />
+              ) : selectedWidgetInfo.widget.type === 'news_related' ? (
+                <WidgetNewsRelatedSettings
+                  settings={selectedWidgetInfo.widget.settings}
+                  onChange={(patch) => {
+                    if (!selectedWidgetRef) return
+                    updateRow(selectedWidgetRef.sectionId, (sec) =>
+                      updateWidgetSettings(
+                        sec,
+                        selectedWidgetRef.columnId,
+                        selectedWidgetRef.widgetId,
+                        patch
+                      )
+                    )
+                  }}
+                />
+              ) : isNewsPageContentWidgetType(selectedWidgetInfo.widget.type) ? (
+                <WidgetNewsPageSettings
                   settings={selectedWidgetInfo.widget.settings}
                   onChange={(patch) => {
                     if (!selectedWidgetRef) return

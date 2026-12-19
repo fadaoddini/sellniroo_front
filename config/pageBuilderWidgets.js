@@ -1751,13 +1751,23 @@ export const PAGE_BUILDER_WIDGETS = [
   }),
   w({
     type: 'news_article',
-    label: 'محتوای کامل سینگل',
-    desc: 'کل صفحه خبر (گالری، عنوان، متن، لایک، کامنت) — قابل چیدمان کنار تقویم و ویجت‌های دیگر',
+    label: 'ویجت سینگل مجله',
+    desc: 'بدنه مطلب مجله: گالری، عنوان، متن، لایک و کامنت — تنظیمات کامل و جدا از مطالب مرتبط',
     category: 'news',
     icon: 'Newspaper',
     status: 'ready',
     moduleKey: 'news',
-    builderModes: ['news_single'],
+    builderModes: ['news_single', 'module:news_single'],
+  }),
+  w({
+    type: 'news_related',
+    label: 'ویجت مطالب مرتبط مجله',
+    desc: 'ستون مطالب مجله — در سینگل مطالب مرتبط، در /news تازه‌ها یا همان دسته؛ منبع، تعداد، کارت و فونت جدا',
+    category: 'news',
+    icon: 'BookOpen',
+    status: 'ready',
+    moduleKey: 'news',
+    builderModes: ['news_single', 'module:news_single', 'news_list', 'module:news'],
   }),
   w({
     type: 'news_page',
@@ -1768,6 +1778,18 @@ export const PAGE_BUILDER_WIDGETS = [
     status: 'ready',
     moduleKey: 'news',
     builderModes: ['news_list'],
+    settingsPanel: 'news_page',
+  }),
+  w({
+    type: 'news_list_content',
+    label: 'محتوای کامل صفحه اخبار',
+    desc: 'مجله /news با فیلتر، کارت، صفحه‌بندی و متن‌های دوزبانه — کنترل کامل مثل نوار خبر فوری',
+    category: 'news',
+    icon: 'Newspaper',
+    status: 'ready',
+    moduleKey: 'news',
+    builderModes: ['module:news'],
+    settingsPanel: 'news_page',
   }),
   w({
     type: 'job_article',
@@ -1787,7 +1809,7 @@ export const PAGE_BUILDER_WIDGETS = [
     icon: 'ShoppingBag',
     status: 'ready',
     moduleKey: 'shop_product',
-    builderModes: ['product_single'],
+    builderModes: ['product_single', 'module:shop_single'],
   }),
   w({
     type: 'product_similar',
@@ -1797,7 +1819,7 @@ export const PAGE_BUILDER_WIDGETS = [
     icon: 'GalleryHorizontal',
     status: 'ready',
     moduleKey: 'shop_product',
-    builderModes: ['product_single'],
+    builderModes: ['product_single', 'module:shop_single'],
     settingsPanel: 'shop',
   }),
   w({
@@ -2037,6 +2059,7 @@ export function availableBuilderWidgets(moduleMap = {}, opts = {}) {
       mode === 'shop_list' || String(mode || '').startsWith('shop_list:')
     const productSingleMode =
       mode === 'product_single' ||
+      mode === 'module:shop_single' ||
       String(mode || '').startsWith('product_single:')
     if (Array.isArray(w.builderModes) && w.builderModes.length) {
       if (
@@ -2061,7 +2084,22 @@ export function availableBuilderWidgets(moduleMap = {}, opts = {}) {
     if (!w.moduleKey) return true
     if (moduleMap[w.moduleKey]) return true
     if (mode === 'news_list' && w.type === 'news_page') return true
-    if (mode === 'news_single' && w.type === 'news_article') return true
+    if (mode === 'module:news' && w.type === 'news_list_content') return true
+    if (
+      (mode === 'news_single' ||
+        mode === 'module:news_single' ||
+        mode === 'news_list' ||
+        mode === 'module:news') &&
+      w.type === 'news_related'
+    ) {
+      return true
+    }
+    if (
+      (mode === 'news_single' || mode === 'module:news_single') &&
+      (w.type === 'news_article' || w.type === 'news_related')
+    ) {
+      return true
+    }
     if (mode === 'job_single' && w.type === 'job_article') return true
     if (
       productSingleMode &&
@@ -2095,6 +2133,7 @@ export function availableBuilderWidgets(moduleMap = {}, opts = {}) {
     if (
       (mode === 'news_list' ||
         mode === 'news_single' ||
+        mode === 'module:news_single' ||
         mode === 'job_single' ||
         productSingleMode ||
         shopListMode) &&

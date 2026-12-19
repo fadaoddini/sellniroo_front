@@ -69,6 +69,7 @@ function isContentWidget(type) {
     t === 'job_single_content' ||
     t === 'job_article' ||
     t === 'news_article' ||
+    t === 'news_related' ||
     t === 'product_article' ||
     t.endsWith('_page') ||
     t.endsWith('_content')

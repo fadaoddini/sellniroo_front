@@ -28,6 +28,7 @@ import {
   normalizeShopListLayout,
 } from '@/config/homeLayout'
 import { resolveActiveShopLayoutMode } from '@/config/shopLayoutModes'
+import { useLanguage } from '@/contexts/LanguageContext'
 
 /** چیدمان /shop با هدر/منوی سراسری (مدل جدید) یا قرض از خانه (قدیمی) */
 function resolveShopListLayout(settings, moduleMap = {}) {
@@ -48,7 +49,19 @@ function resolveShopListLayout(settings, moduleMap = {}) {
   })
 }
 
+export function ShopPageFallback() {
+  const { language } = useLanguage()
+  const isEn = language === 'en'
+  return (
+    <div style={{ padding: '2rem', textAlign: 'center' }}>
+      {isEn ? 'Loading shop…' : 'بارگذاری فروشگاه…'}
+    </div>
+  )
+}
+
 export default function ShopPageClient() {
+  const { language, dir } = useLanguage()
+  const isEn = language === 'en'
   const searchParams = useSearchParams()
   const q = searchParams?.get('q') || ''
   const category = searchParams?.get('category') || ''
@@ -58,6 +71,11 @@ export default function ShopPageClient() {
   const [layout, setLayout] = useState(
     normalizeShopListLayout(DEFAULT_SHOP_LIST_LAYOUT)
   )
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    document.title = isEn ? 'Shop' : 'فروشگاه'
+  }, [isEn])
 
   const reload = useCallback(async () => {
     clearSiteSettingsCache()
@@ -156,7 +174,12 @@ export default function ShopPageClient() {
 
   return (
     <div className="shopListAppShell">
-      <PageBuilderRenderer layout={layout} articleSlot={slot} />
+      <PageBuilderRenderer
+        layout={layout}
+        articleSlot={slot}
+        dir={dir}
+        lang={isEn ? 'en' : 'fa'}
+      />
     </div>
   )
 }
