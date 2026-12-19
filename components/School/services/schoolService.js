@@ -126,29 +126,29 @@ const schoolService = {
   listAttempts: (params) => wrap(() => axios.get(Config.endpoints.school.quizAttempts(params), { headers: authHeaders() })),
 
   listBankQuestions: (params) => wrap(() => axios.get(Config.endpoints.school.bankQuestions(params), { headers: authHeaders() })),
-  createBankQuestion: (payload) => {
+  createBankQuestion: (payload, params = {}) => {
     const isFd = typeof FormData !== 'undefined' && payload instanceof FormData
     return wrap(() => axios.post(
-      Config.endpoints.school.bankQuestions(),
+      Config.endpoints.school.bankQuestions(params),
       payload,
       { headers: authHeaders(isFd) },
     ))
   },
-  updateBankQuestion: (id, payload) => {
+  updateBankQuestion: (id, payload, params = {}) => {
     const isFd = typeof FormData !== 'undefined' && payload instanceof FormData
     return wrap(() => axios.patch(
-      Config.endpoints.school.bankQuestion(id),
+      Config.endpoints.school.bankQuestion(id, params),
       payload,
       { headers: authHeaders(isFd) },
     ))
   },
-  deleteBankQuestion: (id) => wrap(() => axios.delete(Config.endpoints.school.bankQuestion(id), { headers: authHeaders() })),
+  deleteBankQuestion: (id, params = {}) => wrap(() => axios.delete(Config.endpoints.school.bankQuestion(id, params), { headers: authHeaders() })),
   bankAvailability: (params) => wrap(() => axios.get(Config.endpoints.school.bankAvailability(params), { headers: authHeaders() })),
 
   listExams: (params) => wrap(() => axios.get(Config.endpoints.school.exams(params), { headers: authHeaders() })),
-  createExam: (payload) => wrap(() => axios.post(Config.endpoints.school.exams(), payload, { headers: authHeaders() })),
-  getExam: (id) => wrap(() => axios.get(Config.endpoints.school.exam(id), { headers: authHeaders() })),
-  deleteExam: (id) => wrap(() => axios.delete(Config.endpoints.school.exam(id), { headers: authHeaders() })),
+  createExam: (payload, params = {}) => wrap(() => axios.post(Config.endpoints.school.exams(params), payload, { headers: authHeaders() })),
+  getExam: (id, params = {}) => wrap(() => axios.get(Config.endpoints.school.exam(id, params), { headers: authHeaders() })),
+  deleteExam: (id, params = {}) => wrap(() => axios.delete(Config.endpoints.school.exam(id, params), { headers: authHeaders() })),
   startExamPaper: (paperId, extra = {}) => wrap(() => axios.post(
     Config.endpoints.school.examStart(),
     { paper_id: paperId, ...extra },

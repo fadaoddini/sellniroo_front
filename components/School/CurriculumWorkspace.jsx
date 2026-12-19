@@ -8,6 +8,9 @@ import {
 import dynamic from 'next/dynamic'
 import schoolService from '@/components/School/services/schoolService'
 import DropZone from '@/components/School/DropZone'
+import LessonAudioPanel from '@/components/School/LessonAudioPanel'
+import ExerciseCreateDialog from '@/components/School/ExerciseCreateDialog'
+import { lessonFileItems } from '@/components/School/lessonAudio'
 import styles from './School.module.css'
 
 const CKEditorWrapper = dynamic(
@@ -51,11 +54,15 @@ export default function CurriculumWorkspace({
   onReload,
   onNotify,
   onAddAttachment,
+  onAddAudio,
   onAddExercise,
+  onCreateExercise,
   onDeleteExercise,
   onDeleteAttachment,
 }) {
   const [subjectTitle, setSubjectTitle] = useState('')
+  const [exerciseDialogOpen, setExerciseDialogOpen] = useState(false)
+  const [creatingExercise, setCreatingExercise] = useState(false)
   const [addingChapterFor, setAddingChapterFor] = useState(null)
   const [chapterTitle, setChapterTitle] = useState('')
   const [addingLessonFor, setAddingLessonFor] = useState(null)
@@ -406,7 +413,7 @@ export default function CurriculumWorkspace({
             <strong>ویرایش درس</strong>
             <p>
               از ستون ساختار یک درس را انتخاب کنید، یا با + روی فصل، درس جدید بسازید.
-              محتوا، تصویر، ویدیو و تمرین‌ها همین‌جا ویرایش می‌شوند.
+              محتوا، تصویر، ویدیو، صدا و تمرین‌ها همین‌جا ویرایش می‌شوند.
             </p>
           </div>
         ) : (
@@ -509,6 +516,13 @@ export default function CurriculumWorkspace({
               </div>
             </div>
 
+            <LessonAudioPanel
+              key={selectedLesson.id}
+              attachments={selectedLesson.attachments || []}
+              onAdd={onAddAudio}
+              onDelete={onDeleteAttachment}
+            />
+
             <div className={styles.sideBlock}>
               <div className={styles.sideBlockHead}>
                 <div className={styles.sideBlockTitle}>
@@ -518,7 +532,7 @@ export default function CurriculumWorkspace({
                     <p>PDF، ورد، تصویر و سایر فایل‌های درس</p>
                   </div>
                 </div>
-                <span className={styles.pill}>{(selectedLesson.attachments || []).length} فایل</span>
+                <span className={styles.pill}>{lessonFileItems(selectedLesson.attachments).length} فایل</span>
               </div>
 
               <label className={styles.attachDrop}>
@@ -539,7 +553,7 @@ export default function CurriculumWorkspace({
               </label>
 
               <div className={styles.attachGrid}>
-                {(selectedLesson.attachments || []).map((a) => (
+                {lessonFileItems(selectedLesson.attachments).map((a) => (
                   <div key={a.id} className={styles.attachCard}>
                     <span className={styles.attachCardIcon}><FileText size={16} /></span>
                     <div className={styles.attachCardBody}>
@@ -557,7 +571,7 @@ export default function CurriculumWorkspace({
                   </div>
                 ))}
               </div>
-              {!(selectedLesson.attachments || []).length ? (
+              {!lessonFileItems(selectedLesson.attachments).length ? (
                 <p className={styles.sideBlockEmpty}>هنوز فایلی پیوست نشده</p>
               ) : null}
             </div>
@@ -571,7 +585,11 @@ export default function CurriculumWorkspace({
                     <p>تکالیفی که دانش‌آموز باید انجام دهد</p>
                   </div>
                 </div>
-                <button type="button" className={styles.btnAccent} onClick={onAddExercise}>
+                <button
+                  type="button"
+                  className={styles.exAddBtn}
+                  onClick={() => setExerciseDialogOpen(true)}
+                >
                   <Plus size={14} /> تمرین جدید
                 </button>
               </div>
@@ -587,6 +605,11 @@ export default function CurriculumWorkspace({
                       ) : (
                         <p className={styles.exMuted}>بدون توضیح</p>
                       )}
+                      <p className={styles.exMuted}>
+                        {ex.due_hours
+                          ? `مهلت ارسال: ${Number(ex.due_hours).toLocaleString('fa-IR')} ساعت`
+                          : 'بدون مهلت ارسال'}
+                      </p>
                     </div>
                     <button
                       type="button"
@@ -604,6 +627,13 @@ export default function CurriculumWorkspace({
                   <ClipboardList size={20} />
                   <strong>تمرینی ثبت نشده</strong>
                   <p>با دکمه «تمرین جدید» اولین تکلیف این درس را بسازید.</p>
+                  <button
+                    type="button"
+                    className={styles.exAddBtn}
+                    onClick={() => setExerciseDialogOpen(true)}
+                  >
+                    <Plus size={14} /> ساخت تمرین
+                  </button>
                 </div>
               ) : null}
             </div>
@@ -614,6 +644,25 @@ export default function CurriculumWorkspace({
           </div>
         )}
       </section>
+
+      <ExerciseCreateDialog
+        open={exerciseDialogOpen && !!selectedLesson}
+        lessonTitle={selectedLesson?.title || lessonForm?.title || ''}
+        saving={creatingExercise}
+        onClose={() => !creatingExercise && setExerciseDialogOpen(false)}
+        onSubmit={async (payload) => {
+          setCreatingExercise(true)
+          try {
+            const ok = onCreateExercise
+              ? await onCreateExercise(payload)
+              : await onAddExercise?.(payload)
+            if (ok !== false) setExerciseDialogOpen(false)
+            return ok
+          } finally {
+            setCreatingExercise(false)
+          }
+        }}
+      />
     </div>
   )
 }

@@ -9,6 +9,11 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import schoolService from '@/components/School/services/schoolService'
+import StudentsPanel, {
+  canonicalIranMobile,
+  composeStudentDisplayName,
+  detectIranMobileOperator,
+} from '@/components/School/StudentsPanel'
 import AdminAttendancePanel from '@/components/School/AdminAttendancePanel'
 import AdminSubjectsPanel from '@/components/School/AdminSubjectsPanel'
 import AdminOverviewCharts from '@/components/School/AdminOverviewCharts'
@@ -22,11 +27,6 @@ import {
   SCHOOL_MANAGE_TOUR_STORAGE_KEY,
 } from '@/components/School/schoolManageTour'
 import styles from './School.module.css'
-
-const RANK_FA = {
-  bronze: 'برنزی', silver: 'نقره‌ای', gold: 'طلایی',
-  platinum: 'پلاتینیوم', diamond: 'الماس',
-}
 
 export default function SchoolManage({ embedded = false } = {}) {
   const router = useRouter()
@@ -42,7 +42,12 @@ export default function SchoolManage({ embedded = false } = {}) {
   const [counselorForm, setCounselorForm] = useState({ mobile: '', display_name: '', specialty: '' })
   const [counselors, setCounselors] = useState([])
   const [teachers, setTeachers] = useState([])
-  const [studentForm, setStudentForm] = useState({ mobile: '', display_name: '', grade: '', teacher_ids: [] })
+  const [studentMobile, setStudentMobile] = useState('')
+  const [studentFirstName, setStudentFirstName] = useState('')
+  const [studentLastName, setStudentLastName] = useState('')
+  const [studentClassId, setStudentClassId] = useState('')
+  const [classes, setClasses] = useState([])
+  const [studentSaving, setStudentSaving] = useState(false)
   const [editTeacherId, setEditTeacherId] = useState(null)
   const [editCounselorId, setEditCounselorId] = useState(null)
   const [removeTarget, setRemoveTarget] = useState(null) // { kind: 'teacher'|'counselor', id, name }
@@ -64,11 +69,12 @@ export default function SchoolManage({ embedded = false } = {}) {
 
   const load = useCallback(async () => {
     setErr(null)
-    const [ov, st, cs, ts] = await Promise.all([
+    const [ov, st, cs, ts, cl] = await Promise.all([
       schoolService.overview(),
       schoolService.settings(),
       schoolService.listCounselors({ include_inactive: 1 }),
       schoolService.listTeachers({ include_inactive: 1 }),
+      schoolService.classes(),
     ])
     if (!ov.success) {
       setErr(ov.error || 'دسترسی ندارید')
@@ -78,6 +84,7 @@ export default function SchoolManage({ embedded = false } = {}) {
     if (st.success) setSettings(st.data || {})
     if (cs.success) setCounselors(cs.data || [])
     if (ts.success) setTeachers(ts.data || [])
+    if (cl.success) setClasses(cl.data || [])
   }, [])
 
   useEffect(() => {
@@ -151,15 +158,38 @@ export default function SchoolManage({ embedded = false } = {}) {
   }
 
   const addStudent = async () => {
-    const res = await schoolService.createStudent(studentForm)
+    const mobile = canonicalIranMobile(studentMobile)
+    if (!mobile || !detectIranMobileOperator(mobile)) {
+      setErr('شماره موبایل استاندارد ۱۱ رقمی وارد کنید')
+      return
+    }
+    const firstName = studentFirstName.trim()
+    const lastName = studentLastName.trim()
+    if (!firstName || !lastName) {
+      setErr('نام و نام خانوادگی را وارد کنید')
+      return
+    }
+    if (!studentClassId) {
+      setErr('کلاس را انتخاب کنید')
+      return
+    }
+    setStudentSaving(true)
+    const res = await schoolService.createStudent({
+      mobile,
+      first_name: firstName,
+      last_name: lastName,
+      display_name: composeStudentDisplayName(firstName, lastName),
+      school_class: Number(studentClassId),
+    })
+    setStudentSaving(false)
     if (res.success) {
-      setStudentForm({ mobile: '', display_name: '', grade: '', teacher_ids: [] })
-      setMsg('دانش‌آموز اضافه شد')
+      setStudentMobile('')
+      setStudentFirstName('')
+      setStudentLastName('')
+      setMsg(res.message || 'دانش‌آموز به کلاس اضافه شد')
       load()
     } else setErr(res.error)
   }
-
-  const activeTeachers = (teachers.length ? teachers : data?.teachers || []).filter((t) => t.is_active !== false)
 
   const closeRemoveModal = useCallback(() => {
     if (removeBusy) return
@@ -363,7 +393,7 @@ export default function SchoolManage({ embedded = false } = {}) {
         {tab === 'subjects' ? (
           <div className={styles.panel} data-tour="sm-subjects">
             <AdminSubjectsPanel
-              teachers={data?.teachers || []}
+              teachers={teachers.length ? teachers : (data?.teachers || [])}
               onNotify={notifyPanel}
             />
           </div>
@@ -560,45 +590,24 @@ export default function SchoolManage({ embedded = false } = {}) {
         ) : null}
 
         {tab === 'students' ? (
-          <div className={styles.panel} data-tour="sm-students">
-            <h2 className={styles.panelTitle}>افزودن دانش‌آموز</h2>
-            <div className={styles.formRow}>
-              <div className={styles.field}><label>موبایل</label><input dir="ltr" value={studentForm.mobile} onChange={(e) => setStudentForm((p) => ({ ...p, mobile: e.target.value }))} /></div>
-              <div className={styles.field}><label>نام</label><input value={studentForm.display_name} onChange={(e) => setStudentForm((p) => ({ ...p, display_name: e.target.value }))} /></div>
-            </div>
-            <div className={styles.formRow} style={{ marginTop: 8 }}>
-              <div className={styles.field}><label>پایه</label><input value={studentForm.grade} onChange={(e) => setStudentForm((p) => ({ ...p, grade: e.target.value }))} /></div>
-              <div className={styles.field}>
-                <label>معلم</label>
-                <select
-                  value={studentForm.teacher_ids[0] || ''}
-                  onChange={(e) => setStudentForm((p) => ({
-                    ...p,
-                    teacher_ids: e.target.value ? [Number(e.target.value)] : [],
-                  }))}
-                >
-                  <option value="">انتخاب</option>
-                  {activeTeachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}
-                </select>
-              </div>
-            </div>
-            <button type="button" className={styles.btnAccent} style={{ marginTop: 10 }} onClick={addStudent}><Plus size={14} /> افزودن</button>
-            <div className={styles.tableWrap} style={{ marginTop: 16 }}>
-              <table className={styles.table}>
-                <thead><tr><th>نام</th><th>موبایل</th><th>امتیاز</th><th>رتبه</th><th>معدل</th></tr></thead>
-                <tbody>
-                  {(data?.students || []).map((s) => (
-                    <tr key={s.id}>
-                      <td>{s.display_name}</td>
-                      <td dir="ltr">{s.mobile}</td>
-                      <td>{s.activity_points}</td>
-                      <td><span className={styles.pill}>{RANK_FA[s.rank_tier] || s.rank_tier}</span></td>
-                      <td>{s.average_percent}٪</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <div data-tour="sm-students">
+            <StudentsPanel
+              manage
+              students={data?.students || []}
+              classes={classes}
+              studentMobile={studentMobile}
+              studentFirstName={studentFirstName}
+              studentLastName={studentLastName}
+              studentClassId={studentClassId}
+              onMobileChange={setStudentMobile}
+              onFirstNameChange={setStudentFirstName}
+              onLastNameChange={setStudentLastName}
+              onClassChange={setStudentClassId}
+              onAdd={addStudent}
+              onReload={load}
+              busy={studentSaving}
+              onNotify={notifyPanel}
+            />
           </div>
         ) : null}
 
@@ -630,9 +639,13 @@ export default function SchoolManage({ embedded = false } = {}) {
                   <div>{s.exercise_title}</div>
                   {s.proof_url ? (
                     <a href={s.proof_url} target="_blank" rel="noreferrer">مشاهده تصویر</a>
-                  ) : (
-                    <span className={styles.pillWarn}>بدون تصویر</span>
-                  )}
+                  ) : null}
+                  {s.proof_audio_url ? (
+                    <audio controls preload="metadata" src={s.proof_audio_url} style={{ width: '100%', marginTop: 6 }} />
+                  ) : null}
+                  {!s.proof_url && !s.proof_audio_url ? (
+                    <span className={styles.pillWarn}>بدون تصویر یا صدا</span>
+                  ) : null}
                 </div>
               ))}
               {!(data.pending_submissions || []).length ? <p className={styles.empty}>تکلیف معلقی نیست</p> : null}

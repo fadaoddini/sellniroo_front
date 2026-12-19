@@ -5,18 +5,20 @@ import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import {
-  BookOpen, RefreshCw, CheckSquare, Play, ClipboardList,
-  Sparkles, ChevronLeft, Timer, ImagePlus, CircleCheck,
+  BookOpen, RefreshCw, Play, ClipboardList,
+  Sparkles, ChevronLeft, Timer, CircleCheck,
   GraduationCap, Home, ArrowUpLeft, X, Paperclip, ExternalLink,
-  Trophy, UserRound,
+  Trophy, UserRound, Volume2,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import Config from '@/config/config'
 import schoolService from '@/components/School/services/schoolService'
-import DropZone from '@/components/School/DropZone'
+import HomeworkProofDialog from '@/components/School/HomeworkProofDialog'
+import StudentHomeworkBoard, { homeworkRemain } from '@/components/School/StudentHomeworkBoard'
 import StudentCharts from '@/components/School/StudentCharts'
 import ExamResultsPanel from '@/components/School/ExamResultsPanel'
 import LessonVideoPlayer, { LessonShareBar } from '@/components/School/LessonVideoPlayer'
+import { lessonAudioItems, lessonFileItems } from '@/components/School/lessonAudio'
 import StudentAttendancePanel from '@/components/School/StudentAttendancePanel'
 import MySchedulePanel from '@/components/School/MySchedulePanel'
 import StudentCounselingPanel from '@/components/School/StudentCounselingPanel'
@@ -142,7 +144,6 @@ export default function StudentDashboard({
   const [examStartPrompt, setExamStartPrompt] = useState(null) // { kind: 'exam'|'quiz', id }
   const [examAbortPrompt, setExamAbortPrompt] = useState(false)
   const [hwProofEx, setHwProofEx] = useState(null)
-  const [hwConfirmEx, setHwConfirmEx] = useState(null)
   const [hwBusy, setHwBusy] = useState(false)
   const [msg, setMsg] = useState(null)
   const [err, setErr] = useState(null)
@@ -264,24 +265,34 @@ export default function StudentDashboard({
     setTab('lessons')
   }
 
-  const submitExercise = async (exerciseId, file) => {
+  const submitExercise = async (exerciseId, proof) => {
     setHwBusy(true)
     setErr(null)
     setMsg(null)
+    const image = proof?.image || (proof instanceof File ? proof : null)
+    const audio = proof?.audio || null
     let res
-    if (file) {
+    if (image || audio) {
       const fd = new FormData()
       fd.append('is_done', 'true')
-      fd.append('proof_image', file)
+      if (image) fd.append('proof_image', image)
+      if (audio) fd.append('proof_audio', audio)
       res = await schoolService.submitExercise(exerciseId, fd)
     } else {
       res = await schoolService.submitExercise(exerciseId, { is_done: true })
     }
     setHwBusy(false)
     if (res.success) {
-      setMsg(file ? 'مدرک تکلیف ارسال شد' : 'تکلیف به‌عنوان انجام‌شده ثبت شد')
+      setMsg(
+        audio && image
+          ? 'تصویر و صدای تکلیف ارسال شد'
+          : audio
+            ? 'صدای تکلیف ارسال شد'
+            : image
+              ? 'مدرک تکلیف ارسال شد'
+              : 'تکلیف به‌عنوان انجام‌شده ثبت شد',
+      )
       setHwProofEx(null)
-      setHwConfirmEx(null)
       if (lesson) await openLesson(lesson.id)
       await load()
     } else {
@@ -583,19 +594,11 @@ export default function StudentDashboard({
   const homeworkScores = data?.homework_scores || []
   const homeworkScoreTotal = Number(data?.homework_score_total) || 0
   const charts = data?.charts || {}
-  const hwBySubject = useMemo(() => {
-    const map = new Map()
-    pendingHw.forEach((ex) => {
-      const id = ex.subject_id ?? 'other'
-      const title = ex.subject_title || 'سایر'
-      const color = ex.subject_color || '#e8b800'
-      if (!map.has(id)) {
-        map.set(id, { id, title, color, items: [] })
-      }
-      map.get(id).items.push(ex)
-    })
-    return Array.from(map.values())
-  }, [pendingHw])
+  const homeworkBoard = data?.homework_board || {
+    open: pendingHw,
+    submitted: [],
+    archived: [],
+  }
 
   const quizBySubject = useMemo(() => {
     const map = new Map()
@@ -1371,8 +1374,8 @@ export default function StudentDashboard({
                 <h2 className={styles.hwBarTitle}>تکالیف</h2>
                 <p className={styles.hwBarSub}>
                   {pendingHw.length
-                    ? `${faNum(pendingHw.length)} تکلیف در ${faNum(hwBySubject.length)} بخش`
-                    : 'تکلیف بازی ندارید'}
+                    ? `${faNum(pendingHw.length)} تکلیف انجام‌نشده`
+                    : 'تکلیف انجام‌نشده‌ای ندارید'}
                 </p>
               </div>
             </div>
@@ -1383,13 +1386,11 @@ export default function StudentDashboard({
                   <Trophy size={22} strokeWidth={2.1} />
                 </span>
                 <div>
-                  <strong>مرکز امتیاز تکالیف</strong>
-                  <p>مجموع امتیازهایی که معلم برای تکالیف بررسی‌شده ثبت کرده</p>
+                  <strong>مرکز نمره تکالیف</strong>
+                  <p>نمره‌هایی که معلم برای تکالیف بررسی‌شده از ۲۰ ثبت کرده</p>
                 </div>
                 <em className={homeworkScoreTotal >= 0 ? styles.hwScorePos : styles.hwScoreNeg}>
-                  {homeworkScoreTotal > 0
-                    ? `+${faNum(homeworkScoreTotal)}`
-                    : faNum(homeworkScoreTotal)}
+                  {faNum(homeworkScoreTotal)}
                 </em>
               </div>
               {homeworkScores.length ? (
@@ -1406,7 +1407,7 @@ export default function StudentDashboard({
                           </p>
                         </div>
                         <span className={s >= 0 ? styles.hwScoreChipPos : styles.hwScoreChipNeg}>
-                          {s > 0 ? `+${faNum(s)}` : faNum(s)}
+                          {s >= 0 && s <= 20 ? `${faNum(s)} از ۲۰` : (s > 0 ? `+${faNum(s)}` : faNum(s))}
                         </span>
                       </article>
                     )
@@ -1414,95 +1415,17 @@ export default function StudentDashboard({
                 </div>
               ) : (
                 <p className={styles.hwScoreEmpty}>
-                  هنوز امتیازی برای تکالیف ثبت نشده است
+                  هنوز نمره‌ای برای تکالیف ثبت نشده است
                 </p>
               )}
             </section>
 
-            {hwBySubject.length ? (
-              <div className={styles.hwSections}>
-                {hwBySubject.map((section) => (
-                  <section key={section.id} className={styles.hwSection}>
-                    <header className={styles.hwSectionHead}>
-                      <span
-                        className={styles.hwSectionDot}
-                        style={{ background: section.color }}
-                        aria-hidden
-                      />
-                      <div className={styles.hwSectionTitles}>
-                        <h3 className={styles.hwSectionTitle}>{section.title}</h3>
-                        <p className={styles.hwSectionMeta}>
-                          {faNum(section.items.length)} تکلیف
-                        </p>
-                      </div>
-                    </header>
-                    <div className={styles.hwGrid}>
-                      {section.items.map((ex) => (
-                        <article key={ex.id} className={styles.hwCard}>
-                          <div
-                            className={styles.hwCardAccent}
-                            style={{ background: section.color }}
-                            aria-hidden
-                          />
-                          <div className={styles.hwCardInner}>
-                            <div className={styles.hwCardTop}>
-                              <strong className={styles.hwCardTitle}>{ex.title}</strong>
-                              {ex.lesson_title ? (
-                                <button
-                                  type="button"
-                                  className={styles.hwCardLesson}
-                                  onClick={() => ex.lesson && openLesson(ex.lesson)}
-                                >
-                                  <BookOpen size={12} />
-                                  {ex.lesson_title}
-                                </button>
-                              ) : null}
-                            </div>
-                            {ex.description ? (
-                              <p className={styles.hwCardDesc}>{ex.description}</p>
-                            ) : (
-                              <p className={styles.hwCardDescMuted}>بدون توضیح</p>
-                            )}
-                            <div className={styles.hwCardActions}>
-                              <button
-                                type="button"
-                                className={styles.hwProofBtn}
-                                onClick={() => setHwProofEx(ex)}
-                              >
-                                <ImagePlus size={15} />
-                                ارسال مدرک
-                              </button>
-                              <button
-                                type="button"
-                                className={styles.hwDoneBtn}
-                                onClick={() => setHwConfirmEx(ex)}
-                              >
-                                <CheckSquare size={15} />
-                                انجام دادم
-                              </button>
-                            </div>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  </section>
-                ))}
-              </div>
-            ) : (
-              <div className={styles.hwEmpty}>
-                <span className={styles.hwEmptyIcon}><CircleCheck size={26} /></span>
-                <strong>همه تکالیف انجام شده‌اند</strong>
-                <p>فعلاً تکلیف بازی باقی نمانده.</p>
-                <div className={styles.hwEmptyActions}>
-                  <button type="button" className={styles.btnGhost} onClick={() => setTab('lessons')}>
-                    دروس
-                  </button>
-                  <button type="button" className={styles.btnAccent} onClick={() => setTab('quiz')}>
-                    آزمون‌ها
-                  </button>
-                </div>
-              </div>
-            )}
+            <StudentHomeworkBoard
+              board={homeworkBoard}
+              onOpenLesson={openLesson}
+              onProof={setHwProofEx}
+              onExpired={load}
+            />
           </div>
         ) : null}
 
@@ -1777,14 +1700,18 @@ export default function StudentDashboard({
                       {exercises.map((ex) => {
                         const done = !!ex.my_submission?.is_done
                         const status = ex.my_submission?.status
-                        const needsAction = !done || status === 'rejected'
-                        const statusLabel = !done
-                          ? 'در انتظار'
-                          : status === 'approved'
-                            ? 'تأیید شده'
-                            : status === 'rejected'
-                              ? 'رد شده'
-                              : 'در انتظار بررسی'
+                        const remain = homeworkRemain(ex.due_at)
+                        const expired = remain.kind === 'expired' || !!ex.my_submission?.missed
+                        const needsAction = (!done || status === 'rejected') && !expired
+                        const statusLabel = ex.my_submission?.missed
+                          ? 'مهلت تمام شد'
+                          : !done
+                            ? 'در انتظار'
+                            : status === 'approved'
+                              ? 'تأیید شده'
+                              : status === 'rejected'
+                                ? 'رد شده · ارسال مجدد'
+                                : 'در انتظار بررسی'
                         return (
                           <article
                             key={ex.id}
@@ -1815,6 +1742,9 @@ export default function StudentDashboard({
                               {ex.description ? (
                                 <p className={styles.hwCardDesc}>{ex.description}</p>
                               ) : null}
+                              <div className={`${styles.hwDueChip} ${styles[`hwDue_${remain.kind}`] || ''}`}>
+                                <span>{remain.label}</span>
+                              </div>
                               {ex.my_submission?.teacher_note ? (
                                 <p className={`${styles.teacherFeedback} ${
                                   status === 'rejected' ? styles.teacherFeedbackReject : ''
@@ -1822,8 +1752,19 @@ export default function StudentDashboard({
                                   پیام معلم: {ex.my_submission.teacher_note}
                                 </p>
                               ) : null}
+                              {ex.my_submission?.proof_audio_url ? (
+                                <audio
+                                  className={styles.hwStudentProofAudio}
+                                  controls
+                                  preload="metadata"
+                                  src={ex.my_submission.proof_audio_url}
+                                />
+                              ) : null}
+                              {expired && needsAction === false && (!done || status === 'rejected') ? (
+                                <p className={styles.hwDueClosed}>مهلت تمام شده و دیگر نمی‌توانید ارسال کنید.</p>
+                              ) : null}
                               {needsAction ? (
-                                <div className={styles.hwCardActions}>
+                                <div className={`${styles.hwCardActions} ${styles.hwCardActionsSingle}`}>
                                   <button
                                     type="button"
                                     className={styles.hwProofBtn}
@@ -1832,19 +1773,8 @@ export default function StudentDashboard({
                                       subject_title: lesson.subject_title,
                                     })}
                                   >
-                                    <ImagePlus size={15} />
-                                    ارسال مدرک
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className={styles.hwDoneBtn}
-                                    onClick={() => setHwConfirmEx({
-                                      ...ex,
-                                      subject_title: lesson.subject_title,
-                                    })}
-                                  >
-                                    <CheckSquare size={15} />
-                                    انجام دادم
+                                    <ClipboardList size={15} />
+                                    ارسال مدرک تمرین
                                   </button>
                                 </div>
                               ) : null}
@@ -1906,14 +1836,34 @@ export default function StudentDashboard({
                       </section>
                     ) : null}
 
-                    {(lesson.attachments || []).length ? (
+                    {lessonAudioItems(lesson.attachments).length ? (
+                      <section className={styles.lessonBlock}>
+                        <h3 className={styles.lessonBlockTitle}>
+                          صدای درس
+                          <em>{faNum(lessonAudioItems(lesson.attachments).length)}</em>
+                        </h3>
+                        <div className={styles.lessonStudentAudioList}>
+                          {lessonAudioItems(lesson.attachments).map((a, idx) => (
+                            <article key={a.id} className={styles.lessonStudentAudioCard}>
+                              <div className={styles.lessonStudentAudioHead}>
+                                <span className={styles.lessonAttachIcon}><Volume2 size={15} /></span>
+                                <strong>{a.title || `صدای درس ${faNum(idx + 1)}`}</strong>
+                              </div>
+                              <audio controls preload="metadata" src={a.file_url} />
+                            </article>
+                          ))}
+                        </div>
+                      </section>
+                    ) : null}
+
+                    {lessonFileItems(lesson.attachments).length ? (
                       <section className={styles.lessonBlock}>
                         <h3 className={styles.lessonBlockTitle}>
                           فایل‌های پیوست
-                          <em>{faNum(lesson.attachments.length)}</em>
+                          <em>{faNum(lessonFileItems(lesson.attachments).length)}</em>
                         </h3>
                         <div className={styles.lessonAttachGrid}>
-                          {lesson.attachments.map((a) => (
+                          {lessonFileItems(lesson.attachments).map((a) => (
                             <a
                               key={a.id}
                               href={a.file_url}
@@ -1993,111 +1943,13 @@ export default function StudentDashboard({
         })() : null}
 
         {hwProofEx ? (
-          <div
-            className={styles.hwModalBackdrop}
-            role="presentation"
-            onClick={() => !hwBusy && setHwProofEx(null)}
-          >
-            <div
-              className={styles.hwStudentModal}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="hw-proof-title"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className={styles.hwStudentModalHead}>
-                <div>
-                  <h3 id="hw-proof-title">ارسال مدرک</h3>
-                  <p>
-                    {[hwProofEx.subject_title, hwProofEx.title].filter(Boolean).join(' · ')}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className={styles.hwModalClose}
-                  disabled={hwBusy}
-                  onClick={() => setHwProofEx(null)}
-                  aria-label="بستن"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-              <p className={styles.hwStudentModalHint}>
-                تصویر تکلیف را انتخاب یا رها کنید تا برای معلم ارسال شود.
-              </p>
-              <DropZone
-                accept="image/*"
-                label="تصویر را اینجا رها کنید یا انتخاب کنید"
-                onFile={(f) => {
-                  if (!hwBusy) submitExercise(hwProofEx.id, f)
-                }}
-              />
-              <button
-                type="button"
-                className={styles.btnGhost}
-                disabled={hwBusy}
-                onClick={() => setHwProofEx(null)}
-              >
-                انصراف
-              </button>
-            </div>
-          </div>
-        ) : null}
-
-        {hwConfirmEx ? (
-          <div
-            className={styles.hwModalBackdrop}
-            role="presentation"
-            onClick={() => !hwBusy && setHwConfirmEx(null)}
-          >
-            <div
-              className={styles.hwStudentModal}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="hw-confirm-title"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className={styles.hwStudentModalHead}>
-                <div>
-                  <h3 id="hw-confirm-title">ثبت انجام تکلیف</h3>
-                  <p>
-                    {[hwConfirmEx.subject_title, hwConfirmEx.title].filter(Boolean).join(' · ')}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className={styles.hwModalClose}
-                  disabled={hwBusy}
-                  onClick={() => setHwConfirmEx(null)}
-                  aria-label="بستن"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-              <p className={styles.hwStudentModalHint}>
-                آیا از ثبت انجام این تکلیف اطمینان دارید؟
-              </p>
-              {err ? <div className={styles.err}>{err}</div> : null}
-              <div className={styles.hwStudentModalActions}>
-                <button
-                  type="button"
-                  className={styles.btnGhost}
-                  disabled={hwBusy}
-                  onClick={() => setHwConfirmEx(null)}
-                >
-                  انصراف
-                </button>
-                <button
-                  type="button"
-                  className={styles.btnAccent}
-                  disabled={hwBusy}
-                  onClick={() => submitExercise(hwConfirmEx.id)}
-                >
-                  {hwBusy ? 'در حال ثبت…' : 'بله، انجام دادم'}
-                </button>
-              </div>
-            </div>
-          </div>
+          <HomeworkProofDialog
+            exercise={hwProofEx}
+            busy={hwBusy}
+            error={err}
+            onClose={() => !hwBusy && setHwProofEx(null)}
+            onSubmit={(proof) => submitExercise(hwProofEx.id, proof)}
+          />
         ) : null}
 
         {examStartPrompt ? (

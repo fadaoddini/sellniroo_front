@@ -7,6 +7,7 @@ import {
   ArchiveRestore,
   Check,
   ImageIcon,
+  Mic,
   RefreshCw,
   RotateCcw,
   Search,
@@ -23,14 +24,49 @@ const APPROVE_PRESETS = [
 ]
 const REJECT_PRESETS = [
   '📷 لطفاً تصویر واضح‌تری دوباره بفرست.',
+  '🔊 صدا واضح نیست؛ لطفاً دوباره ضبط کن و بفرست.',
   '✏️ تکلیف ناقص است؛ بخش‌های باقی‌مانده را کامل کن.',
   '🔍 با دقت بیشتر حل کن و مجدد ارسال کن.',
   '📝 پاسخ با صورت‌سؤال هم‌خوان نیست؛ دوباره بفرست.',
+]
+const RETRY_PRESETS = [
+  { hours: 6, label: '۶ ساعت' },
+  { hours: 12, label: '۱۲ ساعت' },
+  { hours: 24, label: '۲۴ ساعت' },
+  { hours: 48, label: '۴۸ ساعت' },
+  { hours: 72, label: '۷۲ ساعت' },
+  { hours: 0, label: 'بدون مهلت' },
 ]
 
 function faNum(n) {
   if (n == null || Number.isNaN(Number(n))) return '—'
   return Number(n).toLocaleString('fa-IR')
+}
+
+const SCORE_MIN = 0
+const SCORE_MAX = 20
+const SCORE_DEFAULT = 20
+
+function formatHomeworkScore(score) {
+  const n = Number(score)
+  if (!Number.isFinite(n)) return ''
+  if (n >= SCORE_MIN && n <= SCORE_MAX) return `${faNum(n)} از ${faNum(SCORE_MAX)}`
+  return n > 0 ? `+${faNum(n)}` : faNum(n)
+}
+
+function retryRemainLabel(item) {
+  if (!item?.retry_open) return ''
+  if (!item.retry_due_at) return 'بدون مهلت ارسال مجدد'
+  const ms = new Date(item.retry_due_at).getTime() - Date.now()
+  if (!Number.isFinite(ms)) return ''
+  if (ms <= 0) return 'مهلت ارسال مجدد تمام شد'
+  const totalMin = Math.max(1, Math.ceil(ms / 60000))
+  const days = Math.floor(totalMin / (60 * 24))
+  const hours = Math.floor((totalMin % (60 * 24)) / 60)
+  const mins = totalMin % 60
+  if (days) return hours ? `${faNum(days)} روز و ${faNum(hours)} ساعت مانده` : `${faNum(days)} روز مانده`
+  if (hours) return mins ? `${faNum(hours)} ساعت و ${faNum(mins)} دقیقه مانده` : `${faNum(hours)} ساعت مانده`
+  return `${faNum(mins)} دقیقه مانده`
 }
 
 function TodoCard({
@@ -66,7 +102,9 @@ function TodoCard({
           <span className={styles.hwTodoDot} aria-hidden>·</span>
           <em className={styles.hwTodoTitle}>{item.exercise_title || 'تکلیف'}</em>
           {locked ? (
-            <span className={styles.hwTodoWait}>منتظر ارسال مجدد</span>
+            <span className={styles.hwTodoWait}>
+              {retryRemainLabel(item) || 'منتظر ارسال مجدد'}
+            </span>
           ) : null}
         </div>
       </>
@@ -130,7 +168,7 @@ function TodoCard({
           {item.lesson_title ? ` · ${item.lesson_title}` : ''}
           {item.score != null ? (
             <span className={Number(item.score) >= 0 ? styles.hwScoreChipPos : styles.hwScoreChipNeg}>
-              {Number(item.score) > 0 ? ` +${item.score}` : ` ${item.score}`}
+              {` ${formatHomeworkScore(item.score)}`}
             </span>
           ) : null}
         </p>
@@ -152,6 +190,10 @@ function TodoCard({
         ) : item.proof_url && isRejected ? (
           <span className={`${styles.hwTodoThumb} ${styles.hwTodoThumbLocked}`} title="تا ارسال مجدد قابل مشاهده نیست">
             <img src={item.proof_url} alt="" />
+          </span>
+        ) : item.proof_audio_url ? (
+          <span className={styles.hwTodoThumbEmpty} title="صدای تکلیف">
+            <Mic size={13} />
           </span>
         ) : (
           <span className={styles.hwTodoThumbEmpty}>
@@ -252,7 +294,9 @@ export default function HomeworkReviewPanel({
   const [confirm, setConfirm] = useState(null) // { type, item }
   const [lightbox, setLightbox] = useState(null)
   const [note, setNote] = useState('')
-  const [score, setScore] = useState(10)
+  const [score, setScore] = useState(SCORE_DEFAULT)
+  const [retryHours, setRetryHours] = useState(24)
+  const [customRetry, setCustomRetry] = useState('')
   const [busy, setBusy] = useState(false)
   const [portalReady, setPortalReady] = useState(false)
 
@@ -267,8 +311,8 @@ export default function HomeworkReviewPanel({
 
   const clampScore = (raw) => {
     const n = Math.round(Number(raw))
-    if (!Number.isFinite(n)) return 0
-    return Math.min(100, Math.max(-100, n))
+    if (!Number.isFinite(n)) return SCORE_DEFAULT
+    return Math.min(SCORE_MAX, Math.max(SCORE_MIN, n))
   }
 
   const loadBoard = useCallback(async () => {
@@ -325,8 +369,21 @@ export default function HomeworkReviewPanel({
   const openReview = (sub) => {
     setReviewing(sub)
     setNote(sub?.teacher_note || '')
-    const prev = Number(sub?.score)
-    setScore(Number.isFinite(prev) ? clampScore(prev) : 10)
+    const prev = sub?.score
+    setScore(prev == null || prev === '' ? SCORE_DEFAULT : clampScore(prev))
+    setRetryHours(24)
+    setCustomRetry('')
+  }
+
+  const resolveRetryHours = () => {
+    if (customRetry.trim()) {
+      const n = Number(customRetry)
+      if (!Number.isFinite(n) || n < 1 || n > 720) return null
+      return Math.round(n)
+    }
+    const n = Number(retryHours)
+    if (!Number.isFinite(n) || n < 0 || n > 720) return null
+    return Math.round(n)
   }
 
   const applyPreset = (text) => {
@@ -345,9 +402,18 @@ export default function HomeworkReviewPanel({
       teacher_note: trimmed,
     }
     let finalScore = null
+    let nextRetryHours = null
     if (status === 'approved') {
       finalScore = clampScore(score)
       payload.score = finalScore
+    }
+    if (status === 'rejected') {
+      nextRetryHours = resolveRetryHours()
+      if (nextRetryHours == null) {
+        onNotify?.('مهلت ارسال مجدد را بین ۱ تا ۷۲۰ ساعت وارد کنید', true)
+        return
+      }
+      payload.retry_hours = nextRetryHours
     }
     setBusy(true)
     const res = await schoolService.reviewSubmission(reviewing.id, payload)
@@ -357,14 +423,17 @@ export default function HomeworkReviewPanel({
       return
     }
     if (status === 'approved') {
-      const scoreLabel = finalScore > 0 ? `+${finalScore}` : `${finalScore}`
-      onNotify?.(`تأیید شد · امتیاز ${scoreLabel}`)
+      onNotify?.(`تأیید شد · نمره ${formatHomeworkScore(finalScore)}`)
+    } else if (nextRetryHours) {
+      onNotify?.(`رد شد · ${faNum(nextRetryHours)} ساعت فرصت ارسال مجدد`)
     } else {
-      onNotify?.('رد شد · منتظر ارسال دوباره')
+      onNotify?.('رد شد · ارسال مجدد بدون مهلت')
     }
     setReviewing(null)
     setNote('')
-    setScore(10)
+    setScore(SCORE_DEFAULT)
+    setRetryHours(24)
+    setCustomRetry('')
     if (compact) onDone?.()
     else {
       await loadBoard()
@@ -434,6 +503,10 @@ export default function HomeworkReviewPanel({
             >
               <img src={reviewing.proof_url} alt="" />
             </button>
+          ) : reviewing.proof_audio_url ? (
+            <span className={styles.hwReviewThumbEmpty} title="صدای تکلیف">
+              <Mic size={18} />
+            </span>
           ) : (
             <span className={styles.hwReviewThumbEmpty}>
               <ImageIcon size={18} />
@@ -463,45 +536,58 @@ export default function HomeworkReviewPanel({
 
         <div className={styles.hwReviewBody}>
           <div className={styles.hwReviewMain}>
-            <div className={styles.hwScoreCompact} title="امتیاز فقط با تأیید ثبت می‌شود">
+            {reviewing.proof_audio_url ? (
+              <div className={styles.hwReviewAudio}>
+                <strong>صدای دانش‌آموز</strong>
+                <audio controls preload="metadata" src={reviewing.proof_audio_url} />
+              </div>
+            ) : null}
+            <div className={styles.hwScoreCompact} title="نمره فقط با تأیید ثبت می‌شود">
+              <div className={styles.hwScoreHead}>
+                <strong>نمره از ۲۰</strong>
+                <span>۰ تا ۲۰</span>
+              </div>
               <button
                 type="button"
                 className={styles.hwScoreStep}
-                onClick={() => setScore(clampScore(Number(score) - 5))}
-                aria-label="کاهش امتیاز"
+                onClick={() => setScore(clampScore(Number(score) - 1))}
+                aria-label="کاهش نمره"
               >
                 −
               </button>
-              <input
-                type="number"
-                min={-100}
-                max={100}
-                value={score}
-                onChange={(e) => setScore(e.target.value)}
-                onBlur={() => setScore(clampScore(score))}
-                className={[
-                  styles.hwScoreValue,
-                  Number(score) >= 0 ? styles.hwScorePos : styles.hwScoreNeg,
-                ].join(' ')}
-                aria-label="امتیاز تأیید"
-              />
+              <label className={styles.hwScoreValueWrap}>
+                <input
+                  type="number"
+                  min={SCORE_MIN}
+                  max={SCORE_MAX}
+                  value={score}
+                  onChange={(e) => setScore(e.target.value)}
+                  onBlur={() => setScore(clampScore(score))}
+                  className={[
+                    styles.hwScoreValue,
+                    styles.hwScorePos,
+                  ].join(' ')}
+                  aria-label="نمره از ۲۰"
+                />
+                <em>از ۲۰</em>
+              </label>
               <button
                 type="button"
                 className={styles.hwScoreStep}
-                onClick={() => setScore(clampScore(Number(score) + 5))}
-                aria-label="افزایش امتیاز"
+                onClick={() => setScore(clampScore(Number(score) + 1))}
+                aria-label="افزایش نمره"
               >
                 +
               </button>
               <input
                 type="range"
-                min={-100}
-                max={100}
+                min={SCORE_MIN}
+                max={SCORE_MAX}
                 step={1}
-                value={Number(score) || 0}
+                value={Number.isFinite(Number(score)) ? clampScore(score) : SCORE_DEFAULT}
                 onChange={(e) => setScore(clampScore(e.target.value))}
                 className={styles.hwScoreRange}
-                style={{ '--hw-score-pct': `${(((Number(score) || 0) + 100) / 200) * 100}%` }}
+                style={{ '--hw-score-pct': `${((Number(score) || 0) / SCORE_MAX) * 100}%` }}
               />
             </div>
 
@@ -514,6 +600,36 @@ export default function HomeworkReviewPanel({
               />
             </div>
 
+            <div className={styles.hwRetryDue}>
+              <div className={styles.hwRetryDueHead}>
+                <strong>مهلت ارسال مجدد</strong>
+                <span>اگر رد کنید، دانش‌آموز تا این زمان فرصت دارد</span>
+              </div>
+              <div className={styles.exDuePresets}>
+                {RETRY_PRESETS.map((item) => (
+                  <button
+                    key={item.hours}
+                    type="button"
+                    className={`${styles.exDueChip} ${!customRetry && Number(retryHours) === item.hours ? styles.exDueChipOn : ''}`}
+                    onClick={() => {
+                      setRetryHours(item.hours)
+                      setCustomRetry('')
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="number"
+                min={1}
+                max={720}
+                value={customRetry}
+                placeholder="یا ساعت دلخواه، مثلاً ۳۶"
+                onChange={(e) => setCustomRetry(e.target.value)}
+              />
+            </div>
+
             <div className={styles.hwReviewFooterDual}>
               <button
                 type="button"
@@ -522,7 +638,7 @@ export default function HomeworkReviewPanel({
                 onClick={() => submitReview('approved')}
               >
                 <Check size={15} />
-                {busy ? '…' : 'تأیید و ثبت امتیاز'}
+                {busy ? '…' : 'تأیید و ثبت نمره'}
               </button>
               <button
                 type="button"

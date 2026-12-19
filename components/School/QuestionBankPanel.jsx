@@ -121,7 +121,7 @@ function MediaPicker({ label, hint, previewUrl, file, onFile, onClear }) {
   )
 }
 
-export default function QuestionBankPanel({ tree = [], onNotify }) {
+export default function QuestionBankPanel({ tree = [], onNotify, teacherId = null }) {
   const [items, setItems] = useState([])
   const [filterSubject, setFilterSubject] = useState('')
   const [filterChapter, setFilterChapter] = useState('')
@@ -145,17 +145,30 @@ export default function QuestionBankPanel({ tree = [], onNotify }) {
     return sub?.chapters || []
   }, [tree, filterSubject])
 
+  const teacherParams = useMemo(
+    () => (teacherId ? { teacher: teacherId } : {}),
+    [teacherId],
+  )
+
   const load = useCallback(async () => {
-    const params = {}
+    const params = { ...teacherParams }
     if (filterSubject) params.subject = filterSubject
     if (filterChapter) params.chapter = filterChapter
     if (filterDiff) params.difficulty = filterDiff
     const res = await schoolService.listBankQuestions(params)
     if (res.success) setItems(res.data || [])
     else onNotify?.(res.error, true)
-  }, [filterSubject, filterChapter, filterDiff, onNotify])
+  }, [filterSubject, filterChapter, filterDiff, onNotify, teacherParams])
 
   useEffect(() => { load() }, [load])
+
+  useEffect(() => {
+    setFilterSubject('')
+    setFilterChapter('')
+    setFilterDiff('')
+    setEditingId(null)
+    setForm(emptyForm())
+  }, [teacherId])
 
   const pickImage = (file, apply) => {
     if (!file) return
@@ -262,8 +275,8 @@ export default function QuestionBankPanel({ tree = [], onNotify }) {
       else if (form.clear_explanation_image) fd.append('clear_explanation_image', '1')
 
       const res = editingId
-        ? await schoolService.updateBankQuestion(editingId, fd)
-        : await schoolService.createBankQuestion(fd)
+        ? await schoolService.updateBankQuestion(editingId, fd, teacherParams)
+        : await schoolService.createBankQuestion(fd, teacherParams)
       if (!res.success) {
         onNotify?.(res.error || 'خطا در ذخیره', true)
         return
@@ -292,7 +305,7 @@ export default function QuestionBankPanel({ tree = [], onNotify }) {
   const remove = async (id, e) => {
     e?.stopPropagation?.()
     if (!window.confirm('حذف این سوال؟')) return
-    const res = await schoolService.deleteBankQuestion(id)
+    const res = await schoolService.deleteBankQuestion(id, teacherParams)
     if (res.success) {
       onNotify?.('حذف شد')
       if (editingId === id) startNew()

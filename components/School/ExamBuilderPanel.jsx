@@ -241,7 +241,11 @@ function TimeLever({ label, value, fallback = TIME_EASY, tone = 'blue', onChange
   )
 }
 
-export default function ExamBuilderPanel({ tree = [], students = [], onNotify }) {
+export default function ExamBuilderPanel({ tree = [], students = [], onNotify, teacherId = null }) {
+  const teacherParams = useMemo(
+    () => (teacherId ? { teacher: teacherId } : {}),
+    [teacherId],
+  )
   const [exams, setExams] = useState([])
   const [busy, setBusy] = useState(false)
   const [avail, setAvail] = useState({ easy: 0, medium: 0, hard: 0, total: 0 })
@@ -252,10 +256,10 @@ export default function ExamBuilderPanel({ tree = [], students = [], onNotify })
   const [studentQ, setStudentQ] = useState('')
 
   const loadExams = useCallback(async () => {
-    const res = await schoolService.listExams()
+    const res = await schoolService.listExams(teacherParams)
     if (res.success) setExams(res.data || [])
     else onNotify?.(res.error, true)
-  }, [onNotify])
+  }, [onNotify, teacherParams])
 
   useEffect(() => {
     loadExams()
@@ -283,7 +287,7 @@ export default function ExamBuilderPanel({ tree = [], students = [], onNotify })
   }, [students, studentQ])
 
   const refreshAvail = useCallback(async () => {
-    const params = {}
+    const params = { ...teacherParams }
     if (form.subject_ids.length) params.subjects = form.subject_ids.join(',')
     if (form.chapter_ids.length) params.chapters = form.chapter_ids.join(',')
     const res = await schoolService.bankAvailability(params)
@@ -294,7 +298,7 @@ export default function ExamBuilderPanel({ tree = [], students = [], onNotify })
       ...p,
       ...suggestCountsFromAvail(next),
     }))
-  }, [form.subject_ids, form.chapter_ids])
+  }, [form.subject_ids, form.chapter_ids, teacherParams])
 
   useEffect(() => {
     refreshAvail()
@@ -378,7 +382,7 @@ export default function ExamBuilderPanel({ tree = [], students = [], onNotify })
       same_questions: !!form.same_questions,
       shuffle_options: !!form.shuffle_options,
       allow_back: !!form.allow_back,
-    })
+    }, teacherParams)
     setBusy(false)
     if (!res.success) {
       onNotify?.(res.error || 'ایجاد آزمون ناموفق', true)
@@ -401,7 +405,7 @@ export default function ExamBuilderPanel({ tree = [], students = [], onNotify })
   const openExam = async (id) => {
     setSelectedId(id)
     setMode('detail')
-    const res = await schoolService.getExam(id)
+    const res = await schoolService.getExam(id, teacherParams)
     if (res.success) setDetail(res.data)
     else onNotify?.(res.error, true)
   }
@@ -409,7 +413,7 @@ export default function ExamBuilderPanel({ tree = [], students = [], onNotify })
   const removeExam = async (id, e) => {
     e?.stopPropagation?.()
     if (!window.confirm('حذف آزمون و همه برگه‌های دانش‌آموزان؟')) return
-    const res = await schoolService.deleteExam(id)
+    const res = await schoolService.deleteExam(id, teacherParams)
     if (res.success) {
       onNotify?.('حذف شد')
       if (selectedId === id) startCreate()

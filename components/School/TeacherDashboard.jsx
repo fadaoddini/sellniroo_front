@@ -9,7 +9,11 @@ import QuestionBankPanel from '@/components/School/QuestionBankPanel'
 import ExamBuilderPanel from '@/components/School/ExamBuilderPanel'
 import CurriculumWorkspace from '@/components/School/CurriculumWorkspace'
 import HomeworkReviewPanel from '@/components/School/HomeworkReviewPanel'
-import StudentsPanel from '@/components/School/StudentsPanel'
+import StudentsPanel, {
+  canonicalIranMobile,
+  composeStudentDisplayName,
+  detectIranMobileOperator,
+} from '@/components/School/StudentsPanel'
 import ExamResultsPanel from '@/components/School/ExamResultsPanel'
 import TeacherOverviewCharts from '@/components/School/TeacherOverviewCharts'
 import TeacherSupportPanel from '@/components/School/TeacherSupportPanel'
@@ -43,7 +47,8 @@ export default function TeacherDashboard({
   const [saving, setSaving] = useState(false)
 
   const [studentMobile, setStudentMobile] = useState('')
-  const [studentName, setStudentName] = useState('')
+  const [studentFirstName, setStudentFirstName] = useState('')
+  const [studentLastName, setStudentLastName] = useState('')
   const [previewTeacherIdLocal, setPreviewTeacherIdLocal] = useState('')
   const previewControlled = previewTeacherIdProp !== undefined
   const previewTeacherId = previewControlled
@@ -209,49 +214,63 @@ export default function TeacherDashboard({
 
   const activeTeacherId = previewTeacherId || data?.profile?.id
 
-  const addAttachment = async (file) => {
-    if (!selectedLesson || !file) return
+  const addAttachment = async (file, extra = {}) => {
+    if (!selectedLesson || !file) return false
     const fd = new FormData()
     fd.append('lesson', selectedLesson.id)
     fd.append('file', file)
-    fd.append('title', file.name)
+    fd.append('title', extra.title || file.name)
+    fd.append('kind', extra.kind || 'file')
     const res = await schoolService.addAttachment(fd)
     if (res.success) {
-      setMsg('فایل پیوست شد')
+      setMsg(extra.kind === 'audio' ? 'صدا برای این درس ذخیره شد' : 'فایل پیوست شد')
       openLesson(selectedLesson.id)
-    } else setErr(res.error)
+      return true
+    }
+    setErr(res.error)
+    return false
   }
 
-  const addExercise = async () => {
-    const title = window.prompt('عنوان تمرین')
-    if (!title) return
-    const description = window.prompt('شرح تمرین') || ''
+  const addExercise = async ({ title, description, due_hours } = {}) => {
+    if (!selectedLesson || !title?.trim()) return false
     const res = await schoolService.createExercise({
       lesson: selectedLesson.id,
-      title,
-      description,
+      title: title.trim(),
+      description: (description || '').trim(),
+      due_hours: due_hours || null,
       order: (exercises.length + 1) * 10,
     })
     if (res.success) {
       setMsg('تمرین اضافه شد')
       openLesson(selectedLesson.id)
-    } else setErr(res.error)
+      return true
+    }
+    setErr(res.error)
+    return false
   }
 
   const addStudent = async () => {
-    if (!studentMobile.trim()) return
-    const digits = String(studentMobile).replace(/\D/g, '')
-    const dup = (data?.students || []).find((s) => {
-      const m = String(s.mobile || '').replace(/\D/g, '')
-      return m && digits && m === digits
-    })
+    const mobile = canonicalIranMobile(studentMobile)
+    if (!mobile || !detectIranMobileOperator(mobile)) {
+      setErr('شماره موبایل استاندارد ۱۱ رقمی وارد کنید')
+      return
+    }
+    const firstName = studentFirstName.trim()
+    const lastName = studentLastName.trim()
+    if (!firstName || !lastName) {
+      setErr('نام و نام خانوادگی را وارد کنید')
+      return
+    }
+    const dup = (data?.students || []).find((s) => canonicalIranMobile(s.mobile) === mobile)
     if (dup) {
       setErr('این شماره از قبل در این کلاس ثبت شده است')
       return
     }
     const payload = {
-      mobile: studentMobile.trim(),
-      display_name: studentName.trim(),
+      mobile,
+      first_name: firstName,
+      last_name: lastName,
+      display_name: composeStudentDisplayName(firstName, lastName),
     }
     if (activeTeacherId) payload.teacher_ids = [Number(activeTeacherId)]
     setSaving(true)
@@ -259,7 +278,8 @@ export default function TeacherDashboard({
     setSaving(false)
     if (res.success) {
       setStudentMobile('')
-      setStudentName('')
+      setStudentFirstName('')
+      setStudentLastName('')
       setMsg(res.message || 'دانش‌آموز اضافه شد')
       setErr(null)
       load()
@@ -450,6 +470,7 @@ export default function TeacherDashboard({
           <div data-tour="st-bank">
             <QuestionBankPanel
               tree={tree}
+              teacherId={activeTeacherId || null}
               onNotify={notifyPanel}
             />
           </div>
@@ -460,6 +481,7 @@ export default function TeacherDashboard({
             <ExamBuilderPanel
               tree={tree}
               students={data.students || []}
+              teacherId={activeTeacherId || null}
               onNotify={notifyPanel}
             />
           </div>
@@ -514,7 +536,9 @@ export default function TeacherDashboard({
               onReload={load}
               onNotify={notifyPanel}
               onAddAttachment={addAttachment}
+              onAddAudio={(file, title) => addAttachment(file, { kind: 'audio', title })}
               onAddExercise={addExercise}
+              onCreateExercise={addExercise}
               onDeleteExercise={async (id) => {
                 await schoolService.deleteExercise(id)
                 if (selectedLesson) openLesson(selectedLesson.id)
@@ -542,9 +566,11 @@ export default function TeacherDashboard({
             <StudentsPanel
               students={data.students || []}
               studentMobile={studentMobile}
-              studentName={studentName}
+              studentFirstName={studentFirstName}
+              studentLastName={studentLastName}
               onMobileChange={setStudentMobile}
-              onNameChange={setStudentName}
+              onFirstNameChange={setStudentFirstName}
+              onLastNameChange={setStudentLastName}
               onAdd={addStudent}
               onReload={load}
               busy={saving}
